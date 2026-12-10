@@ -13,7 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/eldenbeta-icon.svg"/>
 <link rel="apple-touch-icon" href="assets/eldenbeta-icon.svg"/>
 <title>The Lands Between — Система отряда</title>
-<link rel="stylesheet" href="css/site.css?v=20261211-5">
+<link rel="stylesheet" href="css/site.css?v=20261211-6">
 
 
 
@@ -67,17 +67,15 @@
     <div class="sheet-hero-stat"><span>БОЕВЫЕ ОЧКИ</span><strong id="heroBattlePoints">0/0</strong></div>
   </div>
 </div>
-  <details class="sheet-section-dropdown" id="sheetSectionDropdown">
-    <summary><span id="sheetSectionCurrent">АТАКИ И БОЙ</span><span class="sheet-dropdown-caret">⌄</span></summary>
-    <div class="sheet-section-options">
-      <button type="button" data-sheet-section="stats">Характеристики и навыки</button>
-      <button type="button" data-sheet-section="attacks" class="active">Атаки и бой</button>
-      <button type="button" data-sheet-section="equipment">Снаряжение</button>
-      <button type="button" data-sheet-section="personality">Личность</button>
-      <button type="button" data-sheet-section="notes">Заметки</button>
-      <button type="button" data-sheet-section="spells">Заклинания</button>
-    </div>
-  </details>
+  <nav class="sheet-section-nav" id="sheetSectionNav" aria-label="Разделы листа персонажа">
+    <button type="button" data-sheet-section="stats">Характеристики</button>
+    <button type="button" data-sheet-section="attacks" class="active">Атаки и бой</button>
+    <button type="button" data-sheet-section="equipment">Снаряжение</button>
+    <button type="button" data-sheet-section="personality">Личность</button>
+    <button type="button" data-sheet-section="notes">Заметки</button>
+    <button type="button" data-sheet-section="spells">Заклинания</button>
+  </nav>
+  <div id="sheetSectionCurrent" class="visually-hidden">АТАКИ И БОЙ</div>
 <div class="sheet-columns"><div class="sheet-left-column"><div class="tabpage sheet-abilities-fixed" id="sheet-ability-sidebar"><div class="sheet-section-heading">Характеристики и навыки</div><div class="sheet-ability-content"><div class="small sheet-ability-note">Нажми на проверку, спасбросок или навык, чтобы бросить к20.</div><div class="grid" id="abilities"></div></div></div></div><div class="sheet-right-column">
 
   <div class="notice sheet-roll-result" id="sheetRollResult">Нажми на характеристику, спасбросок или навык слева, чтобы бросить к20 с учётом модификаторов.</div>
@@ -295,7 +293,7 @@
 <div class="footer">✧ ПУСТЬ БЛАГОДАТЬ УКАЗЫВАЕТ ТЕБЕ ПУТЬ ✧</div>
 <script src="data/07-spell-catalog.js"></script><script src="data/08-builtin-bestiary.js"></script><script src="data/09-er-extra.js"></script><script src="js/02.js?v=20261211-3"></script>
 <script src="data/06-raceData.js"></script>
-<script id="db-index-renderer-v11" src="js/03-db-index-renderer-v11.js"></script>
+<script id="db-index-renderer-v11" src="js/03-db-index-renderer-v11.js?v=20261211-6"></script>
 <script id="catalog-add-to-character-v12" src="js/04-catalog-add-to-character-v12.js"></script>
 
 <script src="js/05.js"></script><script src="js/06.js"></script>
@@ -352,8 +350,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js?v=20261211-5"></script>
 <script id="eldenbeta-default-sheet-section" src="js/14-default-sheet-section.js?v=20261211-2"></script>
-<script id="eldenbeta-sheet-swipe-and-compact-auth" src="js/15-sheet-swipe-and-compact-auth.js?v=20261211-5"></script>
+<script id="eldenbeta-sheet-swipe-and-compact-auth" src="js/15-sheet-swipe-and-compact-auth.js?v=20261211-6"></script>
 <script id="eldenbeta-sheet-section-transitions" src="js/16-sheet-section-transitions.js?v=20261211-2"></script>
 <script id="eldenbeta-avatar-crop" src="js/17-avatar-crop.js?v=20261211-3"></script>
+<script id="eldenbeta-reliability-fixes" src="js/18-reliability-fixes.js?v=20261211-1"></script>
 </body>
 </html>
