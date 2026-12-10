@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - ".assistant-patches/*.patch"
+      - ".github/workflows/apply-site-patch.yml"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +63,9 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+
+      - name: Wait for Pages artifact registration
+        run: sleep 20
 
       - name: Deploy site
         id: deployment
