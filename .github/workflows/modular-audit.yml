@@ -1,0 +1,25 @@
+name: Eldenbeta modularization audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [refactor/modular-architecture]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Inventory monolithic HTML
+        run: python3 scripts/audit_site.py | tee audit-report.md
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eldenbeta-html-inventory
+          path: audit-report.md
