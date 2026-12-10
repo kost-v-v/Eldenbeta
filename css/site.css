@@ -680,3 +680,32 @@ select, select option{text-transform:capitalize}
 @media(max-width:380px){
  #sheet .combat-ability-row .combat-ability-settings{grid-template-columns:minmax(0,1fr)!important;}
 }
+
+
+/* Shared campaign authentication and sync status */
+.cloud-auth-panel{margin:18px 0 22px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(190,155,91,.10),rgba(20,18,16,.32));box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.cloud-auth-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cloud-auth-heading strong{display:block;color:var(--gold2);font-size:1.08rem;letter-spacing:.03em}
+.cloud-auth-heading p{margin:6px 0 0;max-width:760px}
+.cloud-auth-form{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;gap:12px;align-items:end;margin-top:16px}
+.cloud-auth-form label{display:grid;gap:6px;color:var(--muted);font-size:.82rem}
+.cloud-auth-form input{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.22);color:var(--text);font:inherit}
+.cloud-auth-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cloud-auth-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.cloud-auth-footer p{flex-basis:100%;margin:0;color:var(--muted);font-size:.85rem}
+#cloudAuthMessage[data-kind="success"]{color:#b7c99b}
+#cloudAuthMessage[data-kind="error"]{color:#df9b82}
+#cloudAuthMessage[data-kind="pending"]{color:var(--gold2)}
+#cloudAuthStatus{white-space:nowrap}
+body:not(.cloud-ready) .layout{display:none}
+body.cloud-ready .cloud-auth-panel{padding:10px 14px}
+body.cloud-ready .cloud-auth-heading{align-items:center}
+body.cloud-ready .cloud-auth-heading p{display:none}
+body.cloud-ready .cloud-auth-form{display:none}
+body.cloud-ready .cloud-auth-footer{margin-top:6px}
+body.cloud-ready .cloud-auth-footer p{flex-basis:auto}
+@media(max-width:760px){
+ .cloud-auth-heading{display:grid}
+ .cloud-auth-form{grid-template-columns:1fr}
+ .cloud-auth-actions .btn{flex:1}
+}
