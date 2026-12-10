@@ -17,6 +17,7 @@
   const signupButton = document.getElementById('cloudSignupButton');
   const logoutButton = document.getElementById('cloudLogoutButton');
   let activeUser = null;
+  let startingUserId = null;
   let channel = null;
   let saveTimer = null;
   let writing = false;
@@ -33,7 +34,7 @@
   }
   function showAuth(session) {
     const signedIn = !!session?.user;
-    document.body.classList.toggle('cloud-ready', signedIn);
+    document.body.classList.toggle('cloud-ready', signedIn && loadedFromServer);
     panel.classList.toggle('signed-in', signedIn);
     status.textContent = signedIn ? 'ОБЛАКО · ' + (session.user.email || 'ВЫ В СЕТИ') : 'ОБЛАКО · НЕ ВОЙДЕН';
     document.getElementById('cloudSignedEmail').textContent = signedIn ? session.user.email : '';
@@ -109,6 +110,10 @@
       });
   }
   async function startSession(session) {
+    if (!session?.user) return;
+    if (startingUserId === session.user.id) return;
+    if (activeUser?.id === session.user.id && loadedFromServer) return;
+    startingUserId = session.user.id;
     activeUser = session.user;
     showAuth(session);
     say('Загружаем общие данные кампании…', 'pending');
@@ -119,6 +124,7 @@
         data = row.data;
         localStorage.setItem('lb_party_v2', JSON.stringify(data));
         loadedFromServer = true;
+        showAuth(session);
         refreshViews();
         connectRealtime();
         say('Общие данные кампании загружены.', 'success');
@@ -134,6 +140,7 @@
         data = snapshot;
         localStorage.setItem('lb_party_v2', JSON.stringify(data));
         loadedFromServer = true;
+        showAuth(session);
         lastOwnUpdate = rows[0].updated_at;
         refreshViews();
         connectRealtime();
@@ -141,8 +148,9 @@
       }
     } catch (error) {
       loadedFromServer = false;
+      showAuth(null);
       say('Ошибка подключения к кампании: ' + (error.message || error), 'error');
-    }
+    } finally { startingUserId = null; }
   }
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
