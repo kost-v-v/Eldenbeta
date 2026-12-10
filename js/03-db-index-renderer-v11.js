@@ -1,20 +1,18 @@
-/* v14: initialize every catalogue after all payloads are available; tolerate one broken section. */
+/* v15: initialize every catalogue after all payloads are available; tolerate one broken section. */
 (()=>{
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const norm=s=>String(s??'').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
- const plainParagraphs=s=>String(s??'').replace(/\\r/g,'').split(/\\n\\s*\\n+/).map(p=>p.replace(/[ \\t]*\\n[ \\t]*/g,' ').replace(/\\s+/g,' ').trim()).filter(Boolean);
- const dataMap=window.ELDEN_CATALOG_DATA||{};
- const title=x=>String(x?.title||x?.ash||'');
+ const norm=s=>String(s??'').replace(/\s+/g,' ').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const plainParagraphs=s=>String(s??'').replace(/\r/g,'').split(/\n\s*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
  const keys=['weaponry','artifact','ash','spirit','subclass','race'];
- const loadData=kind=>{
-  const direct=dataMap[kind];if(Array.isArray(direct)&&direct.length)return direct;
+ const title=x=>String(x?.title||x?.ash||'');
+ let datasets={};
+ function loadData(kind){
+  const direct=window.ELDEN_CATALOG_DATA?.[kind];if(Array.isArray(direct)&&direct.length)return direct;
   const node=document.getElementById(kind+'Data');
   if(node){try{const parsed=JSON.parse(node.textContent||'[]');if(Array.isArray(parsed))return parsed}catch(e){console.error('Catalogue payload parse error:',kind,e)}}
   return [];
- };
- const datasets=Object.fromEntries(keys.map(k=>[k,loadData(k)]));
- const spiritTitles=(datasets.spirit||[]).map(title).filter(Boolean);
+ }
  function renderRoot(root){
   const kind=root.id.replace(/Index$/,'');
   const results=document.getElementById(kind+'Results');
@@ -26,7 +24,8 @@
   if(!data.length){results.innerHTML='<div class="db-empty">Данные справочника не загрузились. Проверь подключение файлов каталога.</div>';return}
   const seen=new Set(),unique=data.filter(x=>{const k=norm(title(x));if(!k||seen.has(k))return false;seen.add(k);return true});
   const allText=x=>Object.values(x||{}).filter(v=>typeof v==='string'||typeof v==='number').join(' ');
-  const spiritBody=x=>{let b=String(x.body||'').split('Полный текст страницы источника:')[0].trim();const cuts=spiritTitles.filter(t=>t!==title(x)).map(t=>b.indexOf('\\n'+t)).filter(i=>i>0);if(cuts.length)b=b.slice(0,Math.min(...cuts)).trim();return b};
+  const spiritTitles=(datasets.spirit||[]).map(title).filter(Boolean);
+  const spiritBody=x=>{let b=String(x.body||'').split('Полный текст страницы источника:')[0].trim();const cuts=spiritTitles.filter(t=>t!==title(x)).map(t=>b.indexOf('\n'+t)).filter(i=>i>0);if(cuts.length)b=b.slice(0,Math.min(...cuts)).trim();return b};
   const render=()=>{
    const q=norm(search.value),list=unique.filter(x=>!q||norm(allText(x)).includes(q));
    list.sort((a,b)=>sort.value==='page'?(Number(a.page)||0)-(Number(b.page)||0):title(a).localeCompare(title(b),'ru'));
@@ -36,22 +35,30 @@
     if(kind==='ash'){
      body='<div class="ash-fields"><div><span class="ash-label">Пепел</span><b>'+esc(x.ash||x.title)+'</b></div><div><span class="ash-label">Сродство</span><b>'+esc(x.affinity||'—')+'</b></div><div><span class="ash-label">Совместимое оружие</span><b>'+esc(x.compatible||'—')+'</b></div><div><span class="ash-label">Навык</span><b>'+esc(x.skillName||'—')+'</b><span class="db-tag">'+esc(x.skillCost||'—')+' ОЗ</span></div><div class="ash-description"><span class="ash-label">Описание эффекта</span><div class="db-entry-body">'+plainParagraphs(x.skillDescription||'Описание эффекта не указано.').map(p=>'<p>'+esc(p)+'</p>').join('')+'</div><span class="db-tag">'+esc(x.skillSource||x.source||'Источник не указан')+(x.skillPage?' · стр. '+esc(x.skillPage):'')+'</span></div></div>';
     }else if(kind==='spirit'){
-     const b=spiritBody(x).replace(/^Прах духов\\s*\\([^)]+\\)\\s*/,'');
-     const cost=(String(x.body||'').match(/Прах духов\\s*\\([^)]+\\)/)||[])[0]||'Прах духов';
+     const b=spiritBody(x).replace(/^Прах духов\s*\([^)]+\)\s*/,'');
+     const cost=(String(x.body||'').match(/Прах духов\s*\([^)]+\)/)||[])[0]||'Прах духов';
      body='<div class="spirit-detail"><span class="db-tag">'+esc(cost)+'</span><div class="db-entry-body">'+plainParagraphs(b).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div></div>';
     }else if(kind==='subclass'){
-     const t=String(x.body||'').replace(/^Подклассы\\s*\\n/i,'');
+     const t=String(x.body||'').replace(/^Подклассы\s*\n/i,'');
      body='<div class="subclass-class">'+esc(x.className||'Класс не указан')+' · Подкласс</div><div class="subclass-text">'+plainParagraphs(t).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
     }else if(kind==='race'){
-     const raw=String(x.body||'').replace(/^<p>|<\\/p>$/g,'').replace(/<b>(.*?)<\\/b>/g,'**$1**');
-     const paras=plainParagraphs(raw);
-     body='<div class="race-detail"><div class="race-detail-heading"><div class="race-detail-title">'+esc(x.title)+'</div><span class="race-page">Книга игрока · стр. '+esc(x.page||'—')+'</span></div><div class="race-detail-text">'+paras.map(p=>'<p>'+esc(p).replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>')+'</p>').join('')+'</div>'+(x.image?'<img class="race-illustration" src="'+esc(x.image)+'" alt="Иллюстрация: '+esc(x.title)+'">':'')+'</div>';
+     const raw=String(x.body||'').replace(/^<p>|<\/p>$/g,'').replace(/<b>(.*?)<\/b>/g,'**$1**');
+     body='<div class="race-detail"><div class="race-detail-heading"><div class="race-detail-title">'+esc(x.title)+'</div><span class="race-page">Книга игрока · стр. '+esc(x.page||'—')+'</span></div><div class="race-detail-text">'+plainParagraphs(raw).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')+'</div>'+(x.image?'<img class="race-illustration" src="'+esc(x.image)+'" alt="Иллюстрация: '+esc(x.title)+'">':'')+'</div>';
     }else{
      body='<div class="db-entry-body">'+plainParagraphs(x.body||'Описание отсутствует.').map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
     }
-    const add=['ash','spirit'].includes(kind)?'<div class="catalog-actions"><button class="btn add-to-sheet" onclick="addCatalogItem(\\''+kind+'\\','+ix+')">＋ Добавить персонажу</button><button class="btn secondary" onclick="sendCatalogToTreasury(\\''+kind+'\\','+ix+')">＋ В общую сокровищницу</button>'+(kind==='ash'?'<button class="btn secondary" onclick="useWeaponSkill('+ix+')">Использовать навык · ОЗ</button>':'')+'</div>':'';
+    const add=['ash','spirit'].includes(kind)?'<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="'+kind+'" data-catalog-index="'+ix+'">＋ Добавить персонажу</button><button class="btn secondary" data-catalog-action="treasury" data-catalog-kind="'+kind+'" data-catalog-index="'+ix+'">＋ В общую сокровищницу</button>'+(kind==='ash'?'<button class="btn secondary" data-catalog-action="skill" data-catalog-index="'+ix+'">Использовать навык · ОЗ</button>':'')+'</div>':'';
     return '<details class="db-entry '+(kind==='subclass'?'db-subclass-entry':kind==='race'?'db-race-entry':'')+'"><summary><div><div class="db-entry-title">'+esc(title(x))+'</div><div class="db-entry-meta"><span class="db-tag">'+esc(x.category||'')+'</span><span class="db-tag">'+esc(x.source||'')+(x.page?' · стр. '+esc(x.page):'')+'</span></div></div></summary>'+body+add+'</details>';
    }).join('');
+   results.querySelectorAll('[data-catalog-action]').forEach(button=>{
+    if(button.dataset.bound)return;button.dataset.bound='1';
+    button.addEventListener('click',()=>{
+     const index=Number(button.dataset.catalogIndex),action=button.dataset.catalogAction,kind=button.dataset.catalogKind;
+     if(action==='add'&&typeof window.addCatalogItem==='function')window.addCatalogItem(kind,index);
+     if(action==='treasury'&&typeof window.sendCatalogToTreasury==='function')window.sendCatalogToTreasury(kind,index);
+     if(action==='skill'&&typeof window.useWeaponSkill==='function')window.useWeaponSkill(index);
+    });
+   });
   };
   if(!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',render)}
   if(!sort.dataset.catalogBound){sort.dataset.catalogBound='1';sort.addEventListener('change',render)}
@@ -60,12 +67,12 @@
  function renderSpellbook(){
   const root=document.getElementById('spellCatalog');if(!root)return;
   try{
-   if(typeof renderSpellCatalog==='function'){
+   if(typeof window.renderSpellCatalog==='function'){
     const search=document.getElementById('spellSearch');
-    if(search&&!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',()=>renderSpellCatalog())}
-    ['spellType','spellLevelFilter','spellSchool'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.catalogBound){el.dataset.catalogBound='1';el.addEventListener('change',()=>renderSpellCatalog())}});
-    if(typeof initSpellbook==='function'&&document.getElementById('spellSchool')?.options.length<=1)initSpellbook();
-    else renderSpellCatalog();
+    if(search&&!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',()=>window.renderSpellCatalog())}
+    ['spellType','spellLevelFilter','spellSchool'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.catalogBound){el.dataset.catalogBound='1';el.addEventListener('change',()=>window.renderSpellCatalog())}});
+    if(typeof window.initSpellbook==='function'&&document.getElementById('spellSchool')?.options.length<=1)window.initSpellbook();
+    else window.renderSpellCatalog();
     return;
    }
    const spells=typeof SPELL_CATALOG!=='undefined'?SPELL_CATALOG:[];
@@ -75,6 +82,7 @@
   }catch(e){console.error('Spell catalogue recovery failed',e);root.innerHTML='<div class="db-empty">Не удалось отобразить гримуар. Подробности в консоли браузера.</div>'}
  }
  function boot(){
+  datasets=Object.fromEntries(keys.map(k=>[k,loadData(k)]));
   keys.forEach(k=>{const root=document.getElementById(k+'Index');if(root){try{renderRoot(root)}catch(e){console.error('Catalogue render failed:',k,e);const out=document.getElementById(k+'Results');if(out)out.innerHTML='<div class="db-empty">Ошибка загрузки каталога.</div>'}}});
   renderSpellbook();
  }
