@@ -3,7 +3,7 @@
 'use strict';
 const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
-let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[];
+let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false;
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const meaningful=x=>!!x&&typeof x==='object'&&Object.keys(x).length>0;
@@ -34,23 +34,95 @@ function renderAssignments(){
  root.innerHTML='<h3>Доступ к листам персонажей</h3><p class="small muted">Назначай зарегистрированного участника на слот. Мастер видит все листы, игрок — только назначенный ему.</p>'+Array.from({length:6},(_,i)=>{const slot=i+1,c=data.chars.find(x=>Number(x._slot)===slot);return '<label class="row between" style="margin:10px 0">Слот '+slot+' · '+escapeHtml(c?.name||'Персонаж')+'<select data-slot="'+slot+'" style="max-width:360px">'+opts+'</select></label>'}).join('');
  root.querySelectorAll('select[data-slot]').forEach(sel=>{const slot=Number(sel.dataset.slot),c=data.chars.find(x=>Number(x._slot)===slot);sel.value=c?c._owner||'':'';sel.addEventListener('change',async()=>{sel.disabled=true;try{const r=await client.from('campaign_characters').update({owner_user_id:sel.value||null}).eq('slot',slot).select('slot');if(r.error)throw r.error;if(!r.data?.length)throw Error('Назначение не сохранено');await reloadChars();say('Доступ к слоту '+slot+' обновлён','success')}catch(e){say('Ошибка назначения: '+e.message,'error')}finally{sel.disabled=false}})})
 }
-function refresh(){try{renderPublicParty()}catch(e){console.warn(e)}try{if(data.chars.length&&typeof renderSheet==='function')renderSheet()}catch(e){console.warn(e)}for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins','renderShared','renderTreasury'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party')}
-async function reloadChars(){data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;backup();refresh()}
-async function saveCloud(snapshot){
- if(!user||!loaded||writing)return;writing=true;const stamp=new Date().toISOString();
- try{
-  const r=await client.from('campaign_state').update({data:shared(snapshot),updated_at:stamp,updated_by:user.id}).eq('id','main').select('updated_at');
-  if(r.error)throw r.error;if(!r.data?.length)throw Error('Нет прав на запись общих данных');lastUpdate=r.data[0].updated_at;
-  for(const c of(snapshot.chars||[])){const slot=Number(c._slot);if(!slot)continue;const cd={...c};delete cd._slot;delete cd._owner;const u=await client.from('campaign_characters').update({character_data:cd,updated_at:stamp}).eq('slot',slot).select('slot');if(u.error)throw u.error;if(!u.data?.length)throw Error('Нет прав на изменение листа слота '+slot)}
-  say('Общие данные и доступные листы сохранены','success')
- }catch(e){console.error(e);say('Ошибка облачного сохранения: '+e.message,'error')}finally{writing=false}
+const clone=x=>JSON.parse(JSON.stringify(x??{}));
+const charPayload=c=>{const x={...(c||{})};delete x._slot;delete x._owner;return x};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mergeRemote(base,local,remote){
+ const out={...(remote||{})},keys=new Set([...Object.keys(base||{}),...Object.keys(local||{}),...Object.keys(remote||{})]);
+ for(const key of keys){if(!same(local?.[key],base?.[key])){if(Object.prototype.hasOwnProperty.call(local||{},key))out[key]=local[key];else delete out[key]}}
+ return out;
 }
-function queueSave(){if(!user||!loaded)return;clearTimeout(timer);timer=setTimeout(()=>{try{saveCloud(JSON.parse(JSON.stringify(data)))}catch(e){say(e.message,'error')}},650);say('Есть несохранённые изменения…','pending')}
+function setSyncBase(snapshot){
+ lastSharedSnapshot=clone(shared(snapshot));lastSharedSerialized=JSON.stringify(lastSharedSnapshot);
+ lastCharSnapshot=new Map((snapshot.chars||[]).filter(c=>Number(c._slot)).map(c=>[Number(c._slot),clone(charPayload(c))]));
+}
+function refresh(renderCurrent=true){
+ try{renderPublicParty()}catch(e){console.warn(e)}
+ if(renderCurrent&&data.chars.length&&typeof renderSheet==='function'){
+  if(document.querySelector('#sheet :focus'))pendingSheetRefresh=true;
+  else try{renderSheet()}catch(e){console.warn(e)}
+ }
+ for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins','renderShared','renderTreasury'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}
+ renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);
+ if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party');
+}
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{renderSheet()}catch(e){console.warn(e)}}},0)});
+async function reloadChars(){
+ if(pendingSnapshot||writing){pendingCharReload=true;return}
+ const before=JSON.stringify(charPayload(data.chars?.[current]));
+ const remote=await getChars(),merged=[];let dirty=false;
+ for(const rc of remote){
+  const slot=Number(rc._slot),local=data.chars.find(c=>Number(c._slot)===slot),base=lastCharSnapshot.get(slot)||charPayload(rc);
+  const mergedPayload=mergeRemote(base,charPayload(local||rc),charPayload(rc));
+  if(!same(mergedPayload,charPayload(rc)))dirty=true;
+  merged.push({...mergedPayload,_slot:rc._slot,_owner:rc._owner});
+  lastCharSnapshot.set(slot,clone(charPayload(rc)));
+ }
+ data.chars=merged;await getPublicCards();
+ if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;
+ backup();
+ const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
+ refresh(changed);
+ if(dirty)queueSave();
+}
+async function saveCloud(snapshot){
+ if(!user||!loaded)return;
+ const stamp=new Date().toISOString(),sharedPayload=shared(snapshot),sharedSerialized=JSON.stringify(sharedPayload);
+ if(sharedSerialized!==lastSharedSerialized){
+  const r=await client.from('campaign_state').update({data:sharedPayload,updated_at:stamp,updated_by:user.id}).eq('id','main').select('updated_at');
+  if(r.error)throw r.error;if(!r.data?.length)throw Error('Нет прав на запись общих данных');
+  lastUpdate=r.data[0].updated_at;lastSharedSnapshot=clone(sharedPayload);lastSharedSerialized=sharedSerialized;
+ }
+ for(const c of(snapshot.chars||[])){
+  const slot=Number(c._slot);if(!slot)continue;
+  const cd=charPayload(c),serialized=JSON.stringify(cd);
+  if(serialized===JSON.stringify(lastCharSnapshot.get(slot)))continue;
+  const u=await client.from('campaign_characters').update({character_data:cd,updated_at:stamp}).eq('slot',slot).select('slot');
+  if(u.error)throw u.error;if(!u.data?.length)throw Error('Нет прав на изменение листа слота '+slot);
+  lastCharSnapshot.set(slot,clone(cd));
+ }
+}
+async function flushSaveQueue(){
+ if(!user||!loaded||!pendingSnapshot)return;
+ if(writing){clearTimeout(timer);timer=setTimeout(flushSaveQueue,180);return}
+ const snapshot=pendingSnapshot;pendingSnapshot=null;writing=true;
+ try{await saveCloud(snapshot);say('Изменения сохранены','success')}
+ catch(e){console.error(e);if(!pendingSnapshot)pendingSnapshot=snapshot;say('Ошибка облачного сохранения: '+e.message,'error')}
+ finally{
+  writing=false;
+  if(pendingSnapshot){clearTimeout(timer);timer=setTimeout(flushSaveQueue,180)}
+  else if(pendingCharReload){pendingCharReload=false;reloadChars().catch(console.warn)}
+ }
+}
+function queueSave(){
+ if(!user||!loaded)return;
+ pendingSnapshot=clone(data);backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
+}
 function connectRealtime(){
  if(channel)client.removeChannel(channel);
  channel=client.channel('eldenbeta-campaign')
- .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaign_state',filter:'id=eq.main'},p=>{if(!p.new||!meaningful(p.new.data)||writing||(lastUpdate&&p.new.updated_at===lastUpdate))return;clearTimeout(timer);data={...p.new.data,chars:data.chars};backup();refresh();say('Получены изменения общей кампании','success')})
- .on('postgres_changes',{event:'*',schema:'public',table:'campaign_characters'},()=>{if(!writing)reloadChars().catch(console.warn)})
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaign_state',filter:'id=eq.main'},p=>{
+  if(!p.new||!meaningful(p.new.data)||p.new.updated_by===user?.id)return;
+  const remote=p.new.data,local=shared(data),base=lastSharedSnapshot||{},merged=mergeRemote(base,local,remote);
+  const localChanges=!same(merged,remote);
+  lastSharedSnapshot=clone(remote);lastSharedSerialized=JSON.stringify(remote);lastUpdate=p.new.updated_at;
+  data={...merged,chars:data.chars};backup();refresh(false);
+  if(localChanges)queueSave();else say('Получены изменения общей кампании','success');
+ })
+ .on('postgres_changes',{event:'*',schema:'public',table:'campaign_characters'},()=>{
+  if(writing||pendingSnapshot){pendingCharReload=true;return}
+  reloadChars().catch(console.warn)
+ })
  .on('postgres_changes',{event:'*',schema:'public',table:'campaign_character_public'},()=>{getPublicCards().then(renderPublicParty).catch(console.warn)})
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_members'},()=>{if(isMaster)getMembers().then(renderAssignments).catch(console.warn)})
  .subscribe(s=>{if(s==='SUBSCRIBED')say('Облако подключено. Листы защищены правами базы данных.','success');if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')say('Потеряно соединение с обновлениями…','error')})
@@ -63,7 +135,7 @@ async function start(session){
   const row=await getShared();
   if(meaningful(row?.data)){data={...row.data};lastUpdate=row.updated_at||null;}
   else{const local=localStorage.getItem('lb_party_v2'),old=local?JSON.parse(local):data,s=shared(old);const w=await client.from('campaign_state').update({data:s,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main').select('updated_at');if(w.error)throw w.error;if(!w.data?.length)throw Error('Не удалось загрузить начальные данные');data=s;lastUpdate=w.data[0].updated_at}
-  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;backup();authUI(session);refresh();connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
+  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
  }catch(e){console.error(e);user=null;isMaster=false;loaded=false;authUI(null);say('Ошибка подключения: '+e.message,'error')}finally{starting=null}
 }
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
