@@ -23,4 +23,4 @@
 Это рефакторинг структуры, а не подключение облачного хранилища. В исходном файле нет интеграции Supabase; сохранение данных по-прежнему использует `localStorage` браузера. Поведение доступа и сохранения здесь не менялось.
 
 
-CI: modular-site validation checks JavaScript syntax and local HTML/CSS references on branch updates.
+CI: modular-site validation checks JavaScript syntax, local HTML/CSS references, and a Chromium browser smoke test on branch updates.
