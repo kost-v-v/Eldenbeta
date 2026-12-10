@@ -1,0 +1,52 @@
+name: Import modular Eldenbeta archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout modular branch
+        uses: actions/checkout@v4
+        with:
+          ref: refactor/modular-architecture
+          fetch-depth: 0
+
+      - name: Verify archive
+        run: |
+          test -f incoming/Eldenbeta_modular.zip
+          unzip -t incoming/Eldenbeta_modular.zip
+
+      - name: Extract modular site
+        run: |
+          rm -rf /tmp/eldenbeta-import
+          mkdir -p /tmp/eldenbeta-import
+          unzip -q incoming/Eldenbeta_modular.zip -d /tmp/eldenbeta-import
+          test -f /tmp/eldenbeta-import/Eldenbeta_modular/index.html
+          cp -a /tmp/eldenbeta-import/Eldenbeta_modular/. .
+          rm -rf incoming
+
+      - name: Check entry point and module references
+        run: |
+          test -s index.html
+          grep -q 'css/site.css' index.html
+          grep -q 'js/02.js' index.html
+          test -d assets/images
+          test -d data
+          test -d js
+
+      - name: Commit modular site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "refactor: import modular Eldenbeta site"
+            git push origin HEAD:refactor/modular-architecture
+          fi
