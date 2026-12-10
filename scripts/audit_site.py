@@ -63,7 +63,10 @@ for match in re.finditer(r'data:([^;,\s]+)?([^,]*),([A-Za-z0-9+/=\r\\n%]+)', sou
             decoded_size = 0
     else:
         decoded_size = len(payload)
-    data_urls.append((decoded_size, mime, header[:80]))
+    line_no = source.count("\n", 0, match.start()) + 1
+    context = source[max(0, match.start()-180):match.start()]
+    context = re.sub(r"\s+", " ", context)[-180:]
+    data_urls.append((decoded_size, mime, header[:80], line_no, context))
 data_urls.sort(reverse=True)
 
 print("# Eldenbeta HTML inventory")
@@ -80,8 +83,8 @@ print(f"- External CSS files: {len(parser.external_styles)}")
 print(f"- Data URLs: {len(data_urls)}; decoded payload total: {sum(x[0] for x in data_urls):,} bytes")
 if data_urls:
     print("\n## Largest embedded data URLs")
-    for decoded, mime, header in data_urls[:25]:
-        print(f"- {decoded:,} bytes | {mime} | {header}")
+    for decoded, mime, header, line_no, context in data_urls[:25]:
+        print(f"- {decoded:,} bytes | {mime} | line {line_no} | before: ...{context} | {header}")
 print("\n## Script block inventory")
 for ident, typ, body_size in script_inventory:
     print(f"- {ident} | {typ} | {body_size:,} bytes")
