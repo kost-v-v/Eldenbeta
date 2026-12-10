@@ -20,30 +20,29 @@
     const originalShow=window.show;
     window.show=function(view){const result=originalShow.apply(this,arguments);if(view==='sheet')setTimeout(selectStats,0);return result;};
   }
-  // Horizontal swipe changes the active sheet section. Ignore form controls and
-  // interactive widgets so editing fields and using controls remains reliable.
+  // Swipe is tracked across the entire character-sheet surface, including
+  // cards and controls. Vertical movement remains native page scrolling.
   let startX=0,startY=0,startAt=0;
   const sheet=()=>document.getElementById('sheet');
-  document.addEventListener('touchstart',function(event){
-    if(!sheet()?.classList.contains('active')||event.touches.length!==1)return;
-    const target=event.target;
-    if(target.closest('input,textarea,select,button,a,summary,[contenteditable="true"],.sheet-section-dropdown')){startAt=0;return;}
-    startX=event.touches[0].clientX;startY=event.touches[0].clientY;startAt=Date.now();
-  },{passive:true});
-  document.addEventListener('touchend',function(event){
-    if(!startAt||!sheet()?.classList.contains('active')||!event.changedTouches.length)return;
+  function finishSwipe(event){
+    if(!startAt||!sheet()?.classList.contains('active')||!event.changedTouches?.length){startAt=0;return}
     const dx=event.changedTouches[0].clientX-startX,dy=event.changedTouches[0].clientY-startY;
     const elapsed=Date.now()-startAt;startAt=0;
-    if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35||elapsed>850)return;
+    if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.2||elapsed>1000)return;
     const active=document.querySelector('#sheet [data-sheet-section].active');
-    let index=sections.findIndex(x=>x[0]===active?.dataset.sheetSection);
-    if(index<0)index=0;
+    let index=sections.findIndex(x=>x[0]===active?.dataset.sheetSection);if(index<0)index=0;
     const next=(index+(dx>0?-1:1)+sections.length)%sections.length;
     if(next!==index&&typeof window.selectSheetSection==='function'){
       document.documentElement.dataset.sheetNavDirection=dx<0?'left':'right';
       window.selectSheetSection(sections[next][0],sections[next][1]);
     }
-  },{passive:true});
+  }
+  document.addEventListener('touchstart',function(event){
+    if(!sheet()?.classList.contains('active')||event.touches.length!==1||document.getElementById('avatarCropModal')?.hidden===false)return;
+    startX=event.touches[0].clientX;startY=event.touches[0].clientY;startAt=Date.now();
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',finishSwipe,{passive:true,capture:true});
+  document.addEventListener('touchcancel',()=>{startAt=0},{passive:true,capture:true});
   // Once authenticated, remove the large cloud panel from the page. Keep a
   // compact sign-out control in the existing header for account management.
   function compactAuthPanel(){
