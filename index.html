@@ -13,7 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/eldenbeta-icon.svg"/>
 <link rel="apple-touch-icon" href="assets/eldenbeta-icon.svg"/>
 <title>The Lands Between — Система отряда</title>
-<link rel="stylesheet" href="css/site.css?v=20261211-4">
+<link rel="stylesheet" href="css/site.css?v=20261211-5">
 
 
 
@@ -58,7 +58,7 @@
 <button class="navbtn" data-view="gm">☼ Панель мастера</button></aside><main>
 <section class="view active" id="party"><div class="eyebrow">ПАНЕЛЬ ПРИКЛЮЧЕНЦЕВ</div><h2>Ваш отряд</h2><p class="muted">Шесть мест для героев и отдельный доступ мастера. Выберите персонажа, чтобы открыть его лист.</p><div class="grid" id="partyCards"></div><div class="notice">Изменения синхронизируются между вошедшими участниками. На этом устройстве также сохраняется локальная резервная копия.</div></section><section class="view" id="sheet"><div class="eyebrow">ЛИСТ ПЕРСОНАЖА</div><div class="row between sheet-title-row"><h2 id="sheetName">Персонаж</h2><select id="charSelect" onchange="selectChar(this.value)"></select></div>
 <div class="sheet-hero" id="sheetHero">
-  <div class="sheet-hero-main"><label class="sheet-avatar-upload" title="Загрузить портрет персонажа"><div class="sheet-avatar" id="heroAvatar">✦</div><input id="characterPhotoInput" type="file" accept="image/*" onchange="handleCharacterPhoto(event)"/><span class="avatar-edit-mark">＋</span></label><div class="sheet-hero-identity"><strong id="heroName">Персонаж</strong><span id="heroMeta">Раса — Класс</span><div class="sheet-hero-sub"><button type="button" id="heroLevel" class="hero-level-trigger" onclick="toggleLevelUp()" aria-expanded="false" title="Нажми, чтобы повысить уровень">1 УРОВЕНЬ</button><span id="heroRunes">0 рун</span></div><div id="levelUpPanel" class="level-up-panel" hidden></div></div></div>
+  <div class="sheet-hero-main"><div class="sheet-avatar-wrap"><div class="sheet-avatar" id="heroAvatar">✦</div><button class="avatar-preview-button" type="button" onclick="openAvatarPreview()" aria-label="Открыть портрет в полном размере" title="Открыть портрет">⤢</button><label class="sheet-avatar-upload" title="Загрузить новый портрет"><input id="characterPhotoInput" type="file" accept="image/*" onchange="handleCharacterPhoto(event)"/><span class="avatar-edit-mark">＋</span></label></div><div class="sheet-hero-identity"><strong id="heroName">Персонаж</strong><span id="heroMeta">Раса — Класс</span><div class="sheet-hero-sub"><button type="button" id="heroLevel" class="hero-level-trigger" onclick="toggleLevelUp()" aria-expanded="false" title="Нажми, чтобы повысить уровень">1 УРОВЕНЬ</button><span id="heroRunes">0 рун</span></div><div id="levelUpPanel" class="level-up-panel" hidden></div></div></div>
   <div class="sheet-hero-stats">
     <div class="sheet-hero-stat armor"><span>КЛАСС ДОСПЕХА</span><strong id="ac">10</strong><label>Изменить КД<input data-key="ac" id="c-ac" type="number" min="0" max="40"/></label></div>
     <div class="sheet-hero-stat hero-speed-edit"><span>СКОРОСТЬ</span><input data-key="speed" id="c-speed" type="text" aria-label="Скорость передвижения" placeholder="30 футов"/></div>
@@ -78,7 +78,7 @@
       <button type="button" data-sheet-section="spells">Заклинания</button>
     </div>
   </details>
-<div class="sheet-columns"><div class="sheet-left-column"><div class="tabpage sheet-abilities-fixed" id="sheet-ability-sidebar"><button class="sheet-section-toggle" type="button" onclick="toggleSheetStats()"><span>Характеристики и навыки</span><span class="sheet-toggle-mark">☷</span></button><div class="sheet-ability-content"><div class="small sheet-ability-note">Нажми на проверку, спасбросок или навык, чтобы бросить к20.</div><div class="grid" id="abilities"></div></div></div></div><div class="sheet-right-column">
+<div class="sheet-columns"><div class="sheet-left-column"><div class="tabpage sheet-abilities-fixed" id="sheet-ability-sidebar"><div class="sheet-section-heading">Характеристики и навыки</div><div class="sheet-ability-content"><div class="small sheet-ability-note">Нажми на проверку, спасбросок или навык, чтобы бросить к20.</div><div class="grid" id="abilities"></div></div></div></div><div class="sheet-right-column">
 
   <div class="notice sheet-roll-result" id="sheetRollResult">Нажми на характеристику, спасбросок или навык слева, чтобы бросить к20 с учётом модификаторов.</div>
   <div class="tabpage" id="tab-attacks"><div class="panel"><h3>Здоровье</h3><div class="grid"><label>Текущие хиты<input data-key="hp" id="c-hp" type="number"/></label><label>Временные хиты<input data-key="thp" id="c-thp" type="number"/></label></div><div class="hpbar"><span id="hpbar" style="width:100%"></span></div><div class="grid2" style="margin-top:12px"><label>Кость хитов<input data-key="hitdie" id="c-hitdie" placeholder="d8"/></label></div><div class="row hp-actions"><button class="btn secondary" onclick="adjustHP(-1)" type="button">− 1 хит</button><button class="btn secondary" onclick="adjustHP(1)" type="button">+ 1 хит</button><button class="btn danger" onclick="applyDamage()" type="button">Урон…</button><button class="btn" onclick="applyHealing()" type="button">Лечение…</button></div></div><div class="panel"><h3>Атаки</h3><div class="row"><input id="attackName" placeholder="Название атаки"/><input id="attackBonus" placeholder="Бонус атаки"/><input id="attackDamage" placeholder="Урон"/><button class="btn" onclick="addAttack()">Добавить</button></div><div id="attacks"></div><div class="notice attack-roll-result" id="attackRollResult">Выбери атаку, чтобы бросить к20 и автоматически рассчитать её урон по указанным кубам.</div></div><div class="panel" id="conditionPanel"><h3>Состояние персонажа</h3><div class="status-line"><label class="status-toggle"><input id="inspirationToggle" onchange="setInspiration(this.checked)" type="checkbox"/> Вдохновение</label><label>Истощение <select id="exhaustionLevel" onchange="setExhaustion(this.value)"><option value="0">Нет</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div><div class="condition-grid" id="conditionGrid"></div><div class="small" id="conditionSummary">Состояния будут сохранены в листе персонажа.</div></div></div>
@@ -352,8 +352,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js?v=20261211-5"></script>
 <script id="eldenbeta-default-sheet-section" src="js/14-default-sheet-section.js?v=20261211-2"></script>
-<script id="eldenbeta-sheet-swipe-and-compact-auth" src="js/15-sheet-swipe-and-compact-auth.js?v=20261211-4"></script>
-<script id="eldenbeta-sheet-section-transitions" src="js/16-sheet-section-transitions.js?v=20261211-1"></script>
-<script id="eldenbeta-avatar-crop" src="js/17-avatar-crop.js?v=20261211-2"></script>
+<script id="eldenbeta-sheet-swipe-and-compact-auth" src="js/15-sheet-swipe-and-compact-auth.js?v=20261211-5"></script>
+<script id="eldenbeta-sheet-section-transitions" src="js/16-sheet-section-transitions.js?v=20261211-2"></script>
+<script id="eldenbeta-avatar-crop" src="js/17-avatar-crop.js?v=20261211-3"></script>
 </body>
 </html>
