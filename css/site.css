@@ -709,3 +709,11 @@ body.cloud-ready .cloud-auth-footer p{flex-basis:auto}
  .cloud-auth-form{grid-template-columns:1fr}
  .cloud-auth-actions .btn{flex:1}
 }
+
+
+/* iOS installed web-app mode: respect the notch and home-indicator safe areas. */
+@media (display-mode: standalone) {
+  html { min-height: 100%; background: #090908; }
+  body { min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+  .app { min-height: 100vh; padding-top: env(safe-area-inset-top); }
+}
