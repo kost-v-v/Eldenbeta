@@ -827,3 +827,8 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 .map-load-error{position:absolute;inset:12px auto auto 12px;z-index:5;padding:10px;background:#211710;border:1px solid #9b5548;color:#f0c8b8}
 @media(max-width:850px){#sheet .sheet-section-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#sheet .sheet-section-nav button{min-height:39px;font-size:10px}}
 @media(max-width:520px){#spellCatalog .spell-detail,#spellCatalog .db-entry-body{font-size:14px;line-height:1.7;padding-left:0;padding-right:0}#playerBookLore .lore-text-entry{padding:0 11px}}
+
+/* Restore native browser zoom on the sheet without disabling our horizontal swipe handler. */
+#sheet,#sheet *{touch-action:pan-y pinch-zoom!important}
+#sheet .sheet-section-nav button{touch-action:pan-y pinch-zoom!important}
+#sheet .sheet-right-column>.tabpage{overscroll-behavior:contain}
