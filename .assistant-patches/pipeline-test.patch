@@ -1,4 +1,0 @@
---- a/index.html
-+++ b/index.html
-@@ -3,0 +4 @@
-+<!-- pipeline-test: automated patch applied -->
