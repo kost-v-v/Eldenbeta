@@ -1,7 +1,7 @@
 (function(){
  const $=id=>document.getElementById(id), norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru').replace(/ё/g,'е');
- const root=$('ashIndex'),node=$('ashData'),results=$('ashResults');if(!root||!node||!results)return;
- let data=[];try{data=JSON.parse(node.textContent)}catch(e){return}
+ const root=$('ashIndex'),node=$('ashData'),results=$('ashResults');if(!root||!results)return;
+ let data=Array.isArray(window.ELDEN_CATALOG_DATA?.ash)?window.ELDEN_CATALOG_DATA.ash:[];if(!data.length){try{data=JSON.parse(node?.textContent||'[]')}catch(e){return}}if(!data.length)return;
  if(root.querySelector('.v39-ash-filters'))return;
  const unique=(values)=>Array.from(new Set(values.filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
  const affinities=unique(data.map(x=>x.affinity||'Не указано'));
