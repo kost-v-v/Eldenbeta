@@ -1,0 +1,79 @@
+name: Validate modular Eldenbeta site
+
+on:
+  push:
+    branches:
+      - refactor/modular-architecture
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find js data -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check local HTML and CSS references
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re, sys
+
+          root = Path('.')
+          html = (root / 'index.html').read_text(encoding='utf-8')
+          errors = []
+
+          class CheckHTML(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_body = False
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == 'body':
+                      self.in_body = True
+                  if tag in ('script', 'link', 'img', 'source'):
+                      for key in ('src', 'href'):
+                          value = attrs.get(key, '')
+                          if value and not value.startswith(('http://', 'https://', 'data:', '#', 'mailto:')):
+                              target = root / value.split('?', 1)[0]
+                              if not target.is_file():
+                                  errors.append(f'Missing HTML reference: {value}')
+                      if tag == 'script' and attrs.get('src') and not self.in_body:
+                          errors.append(f'Script outside body: {attrs.get("src")}')
+              def handle_endtag(self, tag):
+                  if tag == 'body':
+                      self.in_body = False
+
+          parser = CheckHTML()
+          parser.feed(html)
+          for css in (root / 'css').glob('*.css'):
+              text = css.read_text(encoding='utf-8')
+              for value in re.findall(r'url\\((?:["\\']?)(.*?)(?:["\\']?)\\)', text):
+                  value = value.strip()
+                  if not value or value.startswith(('data:', 'http://', 'https://', '#')):
+                      continue
+                  target = (css.parent / value.split('?', 1)[0]).resolve()
+                  if not target.is_file():
+                      errors.append(f'Missing CSS reference in {css}: {value}')
+          if errors:
+              print('\\n'.join(errors))
+              sys.exit(1)
+          print('HTML/CSS local references are valid; scripts are inside <body>.')
+          PY
