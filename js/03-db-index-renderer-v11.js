@@ -1,4 +1,4 @@
-/* v15: initialize every catalogue after all payloads are available; tolerate one broken section. */
+/* v16: restore catalogue actions and initialize every catalogue after all payloads are available; tolerate one broken section. */
 (()=>{
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,7 +47,11 @@
     }else{
      body='<div class="db-entry-body">'+plainParagraphs(x.body||'Описание отсутствует.').map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
     }
-    const add=['ash','spirit'].includes(kind)?'<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="'+kind+'" data-catalog-index="'+ix+'">＋ Добавить персонажу</button><button class="btn secondary" data-catalog-action="treasury" data-catalog-kind="'+kind+'" data-catalog-index="'+ix+'">＋ В общую сокровищницу</button>'+(kind==='ash'?'<button class="btn secondary" data-catalog-action="skill" data-catalog-index="'+ix+'">Использовать навык · ОЗ</button>':'')+'</div>':'';
+    let add='';
+    if(kind==='weaponry')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="weaponry" data-catalog-index="'+ix+'">＋ Добавить оружие персонажу</button><button class="btn secondary" data-catalog-action="weapon-skill" data-catalog-index="'+ix+'">＋ Добавить навык в оружейные навыки</button></div>';
+    else if(kind==='artifact')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="artifact" data-catalog-index="'+ix+'">＋ Добавить артефакт персонажу</button></div>';
+    else if(kind==='ash')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="ash" data-catalog-index="'+ix+'">＋ Добавить пепел и навык персонажу</button><button class="btn secondary" data-catalog-action="ash-skill" data-catalog-index="'+ix+'">＋ Только навык в оружейные навыки</button></div>';
+    else if(kind==='spirit')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="spirit" data-catalog-index="'+ix+'">＋ Добавить прах персонажу</button></div>';
     return '<details class="db-entry '+(kind==='subclass'?'db-subclass-entry':kind==='race'?'db-race-entry':'')+'"><summary><div><div class="db-entry-title">'+esc(title(x))+'</div><div class="db-entry-meta"><span class="db-tag">'+esc(x.category||'')+'</span><span class="db-tag">'+esc(x.source||'')+(x.page?' · стр. '+esc(x.page):'')+'</span></div></div></summary>'+body+add+'</details>';
    }).join('');
    results.querySelectorAll('[data-catalog-action]').forEach(button=>{
@@ -55,8 +59,8 @@
     button.addEventListener('click',()=>{
      const index=Number(button.dataset.catalogIndex),action=button.dataset.catalogAction,kind=button.dataset.catalogKind;
      if(action==='add'&&typeof window.addCatalogItem==='function')window.addCatalogItem(kind,index);
-     if(action==='treasury'&&typeof window.sendCatalogToTreasury==='function')window.sendCatalogToTreasury(kind,index);
-     if(action==='skill'&&typeof window.useWeaponSkill==='function')window.useWeaponSkill(index);
+     if(action==='weapon-skill'&&typeof window.addCatalogCombatSkill==='function')window.addCatalogCombatSkill('weaponry',index);
+     if(action==='ash-skill'&&typeof window.addCatalogCombatSkill==='function')window.addCatalogCombatSkill('ash',index);
     });
    });
   };
