@@ -54,11 +54,11 @@ parser.feed(source)
 duplicates = sorted(key for key, count in parser.ids.items() if count > 1)
 
 data_urls = []
-for match in re.finditer(r'data:([^;,\\s]+)?([^,]*),([A-Za-z0-9+/=\\r\\n%]+)', source, re.I):
+for match in re.finditer(r'data:([^;,\s]+)?([^,]*),([A-Za-z0-9+/=\r\\n%]+)', source, re.I):
     mime, header, payload = match.group(1) or "unknown", match.group(2) or "", match.group(3) or ""
     if ";base64" in header.lower():
         try:
-            decoded_size = len(base64.b64decode(re.sub(r"\\s+", "", payload), validate=False))
+            decoded_size = len(base64.b64decode(re.sub(r"\s+", "", payload), validate=False))
         except Exception:
             decoded_size = 0
     else:
@@ -79,29 +79,29 @@ print(f"- External JS files: {len(parser.external_scripts)}")
 print(f"- External CSS files: {len(parser.external_styles)}")
 print(f"- Data URLs: {len(data_urls)}; decoded payload total: {sum(x[0] for x in data_urls):,} bytes")
 if data_urls:
-    print("\\n## Largest embedded data URLs")
+    print("\n## Largest embedded data URLs")
     for decoded, mime, header in data_urls[:25]:
         print(f"- {decoded:,} bytes | {mime} | {header}")
-print("\\n## Script block inventory")
+print("\n## Script block inventory")
 for ident, typ, body_size in script_inventory:
     print(f"- {ident} | {typ} | {body_size:,} bytes")
 if parser.inline_handlers:
-    print("\\n## Inline handlers")
+    print("\n## Inline handlers")
     for name, count in parser.inline_handlers.most_common():
         print(f"- {name}: {count}")
 if parser.external_scripts:
-    print("\\n## External scripts")
+    print("\n## External scripts")
     for item in parser.external_scripts:
         print(f"- {item}")
 if parser.external_styles:
-    print("\\n## External stylesheets")
+    print("\n## External stylesheets")
     for item in parser.external_styles:
         print(f"- {item}")
 if parser.sections:
-    print("\\n## Structural IDs")
+    print("\n## Structural IDs")
     for tag, ident in parser.sections:
         print(f"- <{tag} id={ident}>")
 if duplicates:
-    print("\\n## Duplicate IDs (first 50)")
+    print("\n## Duplicate IDs (first 50)")
     for item in duplicates[:50]:
         print(f"- {item}")
