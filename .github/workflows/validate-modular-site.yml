@@ -65,7 +65,7 @@ jobs:
           parser.feed(html)
           for css in (root / 'css').glob('*.css'):
               text = css.read_text(encoding='utf-8')
-              for value in re.findall(r'url\\((.*?)\\)', text):
+              for value in re.findall(r'url\((.*?)\)', text):
                   value = value.strip().strip(chr(34) + chr(39))
                   if not value or value.startswith(('data:', 'http://', 'https://', '#')):
                       continue
