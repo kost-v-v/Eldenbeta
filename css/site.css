@@ -847,3 +847,15 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
  }
  #weaponryResults .db-entry-body p:last-child,#artifactResults .db-entry-body p:last-child{margin-bottom:0}
 }
+
+/* v50: compact rest controls in the persistent top bar. */
+.rest-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-right:10px}
+.rest-current{font-size:11px;color:var(--muted);white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.rest-controls .btn{white-space:nowrap;min-height:36px;padding:8px 12px;font-size:12px}
+@media(max-width:760px){
+ .top{align-items:flex-start;gap:10px;flex-wrap:wrap}
+ .top>.row{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px}
+ .rest-controls{order:0;width:100%;justify-content:flex-start;margin:0}
+ .rest-current{width:100%;max-width:none}
+ .rest-controls .btn{flex:1 1 135px}
+}
