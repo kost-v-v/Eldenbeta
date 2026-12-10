@@ -1,8 +1,20 @@
-// Avatar cropper: replace the previous portrait and update the sheet immediately.
+// v2: render the saved character portrait as a real image element on every sheet refresh.
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
  let img=null,zoom=1,x=0,y=0,drag=null;
+ function paintPortrait(){
+  const el=$('heroAvatar'),c=typeof window.char==='function'?window.char():null;
+  if(!el||!c)return;
+  const src=typeof c.avatarData==='string'?c.avatarData:'';
+  let picture=el.querySelector('img.sheet-avatar-image');
+  if(!src){picture?.remove();el.textContent='✦';el.classList.remove('has-photo');return}
+  if(!picture){picture=document.createElement('img');picture.className='sheet-avatar-image';picture.alt='Портрет персонажа';el.replaceChildren(picture)}
+  if(picture.src!==src)picture.src=src;
+  el.classList.add('has-photo');
+ }
+ const originalRender=window.renderSheetHero;
+ if(typeof originalRender==='function')window.renderSheetHero=function(){const r=originalRender.apply(this,arguments);paintPortrait();return r};
  function close(){if($('avatarCropModal'))$('avatarCropModal').hidden=true;img=null;if($('characterPhotoInput'))$('characterPhotoInput').value=''}
  function draw(){
   if(!img)return;const c=$('avatarCropCanvas'),ctx=c.getContext('2d'),w=640,h=640;
@@ -13,13 +25,11 @@
  function save(){
   const source=$('avatarCropCanvas'),out=document.createElement('canvas');out.width=512;out.height=512;
   out.getContext('2d').drawImage(source,0,0,640,640,0,0,512,512);
-  const portrait=out.toDataURL('image/jpeg',.88),c=window.char?.();
+  const portrait=out.toDataURL('image/jpeg',.84),c=typeof window.char==='function'?window.char():null;
   if(!c){alert('Лист персонажа не найден');return}
-  // One canonical field: assigning a new crop overwrites the previous portrait.
   c.avatarData=portrait;
-  const avatar=$('heroAvatar');
-  if(avatar){avatar.textContent='';avatar.style.backgroundImage='url("'+portrait+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';avatar.classList.add('has-photo')}
-  try{window.save?.()}catch(e){console.error('Не удалось сохранить портрет',e)}
+  paintPortrait();
+  try{if(typeof window.save==='function')window.save()}catch(e){console.error('Не удалось сохранить портрет',e)}
   if(typeof window.renderSheetHero==='function')window.renderSheetHero();
   if(typeof window.renderParty==='function')window.renderParty();
   close();
@@ -39,4 +49,5 @@
   if(!file.type.startsWith('image/')||file.size>12*1024*1024){alert('Выбери изображение размером до 12 МБ.');e.target.value='';return}
   const reader=new FileReader();reader.onload=()=>{img=new Image();img.onload=()=>{setup();zoom=1;x=y=0;$('avatarCropZoom').value='1';$('avatarCropModal').hidden=false;draw()};img.onerror=()=>alert('Не удалось прочитать изображение');img.src=reader.result};reader.readAsDataURL(file);
  };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintPortrait,{once:true});else paintPortrait();
 })();
