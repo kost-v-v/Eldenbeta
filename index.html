@@ -343,7 +343,7 @@ main{min-width:0;width:100%;padding:22px clamp(18px,2vw,34px)}
   <div class="tabpage hidden" id="tab-notes"><div class="panel"><h3>Заметки</h3><textarea data-key="notes" id="c-notes" rows="12" placeholder="Заметки о приключении, NPC, находках и важных событиях…"></textarea></div></div>
   <div class="tabpage hidden" id="tab-spells"><div class="panel"><h3>Заклинания</h3><div class="grid2"><label>Базовая характеристика<input data-key="spellstat" id="c-spellstat" placeholder="Интеллект / Мудрость / Харизма"/></label><label>Бонус атаки заклинанием<input id="spellAttack" readonly=""/></label><label>Сложность спасброска<input id="spellDC" readonly=""/></label></div><div class="spell-points-panel"><div class="row between"><div><div class="small">ОЧКИ ЗАКЛИНАНИЙ</div><div class="spell-points-total"><strong id="spellPointsNow">0</strong><span>/</span><b id="spellPointsMax">0</b></div></div><span class="pill">АВТОРАСЧЁТ ПО КЛАССУ И УРОВНЮ</span></div><div class="resource-line"><span id="spellPointsBar" style="width:0%"></span></div><div class="row spell-points-controls"><button class="btn secondary" type="button" onclick="adjustSpellPoints(-1)">− 1</button><button class="btn secondary" type="button" onclick="adjustSpellPoints(1)">+ 1</button><button class="btn secondary" type="button" onclick="restoreSpellPoints()">Восстановить запас</button></div><p class="small" id="spellPointsHint">Выбери класс и уровень персонажа, чтобы рассчитать максимальный запас.</p></div><h4 style="margin-top:18px">Известные заклинания</h4><div class="row"><input id="spellName" placeholder="Название заклинания"/><select id="spellLevel"><option value="0">Заговор</option><option value="1">1-й круг</option><option value="2">2-й круг</option><option value="3">3-й круг</option><option value="4">4-й круг</option><option value="5">5-й круг</option><option value="6">6-й круг</option><option value="7">7-й круг</option><option value="8">8-й круг</option><option value="9">9-й круг</option></select><button class="btn" onclick="addSpell()">Добавить</button></div><div id="spellList"></div></div>
 <div class="panel"><h3>Боевые очки заклинаний</h3><p class="muted">Отдельный запас для навыков оружия. Автоматически рассчитывается по классу и уровню согласно Книге игрока, стр. 10. Боевые очки восстанавливаются после короткого отдыха. Стиль «Призыватель праха» добавляет 2 очка за каждый уровень класса.</p><div class="row between"><div><div class="small">ТЕКУЩИЙ ЗАПАС</div><div class="resource-value" id="battlePointsValue">0 / 0</div></div><span class="pill">НАВЫКИ ОРУЖИЯ</span></div><div class="resource-line"><span id="battlePointsBar" style="width:0%"></span></div><div class="resource-actions"><button class="btn secondary" onclick="adjustResource('battlePoints',-1)">− 1</button><button class="btn secondary" onclick="adjustResource('battlePoints',1)">+ 1</button><label>Текущие<input id="battlePointsNow" min="0" onchange="setResource('battlePoints',this.value)" type="number"/></label><label>Максимум<input id="battlePointsMax" min="0" onchange="setResourceMax('battlePoints',this.value)" type="number"/></label></div>
-<div class="row" style="margin-top:14px"><input id="weaponSkillCost" min="0" placeholder="Стоимость навыка" type="number"/><select id="weaponSkillSource"><option value="battlePoints">Боевые очки</option></select><button class="btn" onclick="spendWeaponSkill()">Оплатить навык оружия</button></div></div>
+<div class="row" style="margin-top:14px"><input id="weaponSkillCost" min="0" placeholder="Стоимость навыка" type="number"/><select id="weaponSkillSource"><option value="battlePoints">Боевые очки заклинаний</option><option value="spellPoints">Обычные очки заклинаний</option></select><button class="btn" onclick="spendWeaponSkill()">Оплатить навык оружия</button></div></div>
 <div class="notice">Короткий отдых восстанавливает боевые очки. Продолжительный отдых у места благодати восстанавливает боевые очки и обычные очки заклинаний.</div><div class="row"><button class="btn secondary" onclick="shortRest()">Короткий отдых</button><button class="btn" onclick="longRest()">Продолжительный отдых у благодати</button></div><div class="panel"><h3>История ресурсов</h3><div class="muted" id="resourceHistory">Записей пока нет.</div></div>
 </div>
 </div></div>
@@ -1130,7 +1130,7 @@ document.querySelectorAll('[data-lore-filter]').forEach(b=>b.addEventListener('c
    const q=(root.querySelector('[data-index-search]')?.value||'').toLocaleLowerCase('ru');
    const f=root.querySelector('[data-v35-filter="rarity"]')?.value||'all';
    const second=root.querySelector('[data-v35-filter="'+(kind==='weapon'?'affinity':'type')+'"]')?.value||'all';
-   const arr=data.filter(x=>(x.title+' '+x.body+' '+x.category).toLocaleLowerCase('ru').includes(q)&&(f==='all'||rarityOf(x.body)===f)&&(second==='all'||(kind==='weapon'?affinityOf(x.body):typeOfArtifact(x))===second));
+   const arr=data.filter(x=>String(x.title||'').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q.trim().replace(/ё/g,'е'))&&(f==='all'||rarityOf(x.body)===f)&&(second==='all'||(kind==='weapon'?affinityOf(x.body):typeOfArtifact(x))===second));
    const results=$(id+'Results');if(!results)return;
    results.innerHTML=arr.length?arr.map(x=>{
     const ix=data.indexOf(x),type=kind==='weapon'?(x.category||'Особое оружие'):(typeOfArtifact(x)||x.category||'');
@@ -1428,5 +1428,100 @@ document.querySelectorAll('[data-lore-filter]').forEach(b=>b.addEventListener('c
  }
  row.querySelectorAll('select').forEach(el=>el.addEventListener('change',apply));
  const observer=new MutationObserver(()=>apply());observer.observe(results,{childList:true,subtree:true});apply();
+})();
+</script>
+
+
+<style id="v42-character-catalog-cards">
+.character-source-pickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.character-source-pickers label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.character-source-pickers select{width:100%;min-width:0;background:#11100d;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:9px}
+.character-source-pickers .btn{margin-top:6px}
+.character-source-card{border:1px solid #78613a;background:linear-gradient(145deg,#262116,#171510);border-radius:6px;margin:10px 0;padding:12px}
+.character-source-card summary{cursor:pointer;color:var(--gold2);font-weight:700}
+.character-source-card .source-card-meta{font-size:11px;color:var(--muted);margin:5px 0 10px}
+.character-source-card .source-card-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:var(--text);font:13px/1.7 Georgia,serif;margin-top:10px}
+.character-source-card .source-card-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.combat-ability-row{align-items:flex-start;gap:12px}
+.combat-ability-row .combat-ability-settings{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.combat-ability-row .combat-ability-settings select,.combat-ability-row .combat-ability-settings input{max-width:190px;min-width:120px}
+@media(max-width:650px){.character-source-pickers{grid-template-columns:1fr}.combat-ability-row .combat-ability-settings{flex-direction:column;align-items:stretch}}
+</style>
+<script id="v42-requested-fixes">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const escText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const readJson=id=>{try{return JSON.parse($(id)?.textContent||'[]')}catch(e){return []}};
+ function sourceEntries(kind){
+  if(kind==='race')return readJson('raceData').map(x=>({kind,title:x.title,description:plain(x.body),source:'Расы · Книга игрока',page:x.page}));
+  if(kind==='subclass')return readJson('subclassData').map(x=>({kind,title:x.title,description:plain(x.body),source:`Подклассы · ${x.className||'Книга игрока'}`,page:x.page}));
+  if(kind==='background')return [...document.querySelectorAll('#backgroundPageList details[data-background-kind="background"]')].map(d=>{
+   const title=d.querySelector('summary b')?.textContent?.trim()||'';
+   if(!title||/предыстории погасших|рассудок/i.test(title))return null;
+   const page=d.querySelector('.book-page-number')?.textContent?.trim()||'Книга игрока';
+   const body=d.querySelector('.book-page-content')?.innerText||d.querySelector('.book-page-text')?.innerText||d.innerText;
+   return {kind,title,description:String(body||'').replace(/^\s*[^\n]+\n?/,'').trim(),source:'Предыстории · '+page,page};
+  }).filter(Boolean);
+  return [];
+ }
+ function plain(raw){const box=document.createElement('div');box.innerHTML=String(raw||'');return (box.innerText||box.textContent||'').replace(/\*\*/g,'').replace(/\n{3,}/g,'\n\n').trim()}
+ function ensureSourceCardUI(){
+  const tab=$('tab-personality');if(!tab)return;
+  let box=tab.querySelector('.character-source-pickers');
+  if(!box){const panel=tab.querySelector('.panel');if(!panel)return;box=document.createElement('div');box.className='character-source-pickers';panel.appendChild(box)}
+  if(box.dataset.v42==='1')return;
+  box.dataset.v42='1';
+  box.innerHTML='';
+  const fields=[['race','Раса','Выбрать расу…'],['subclass','Подкласс','Выбрать подкласс…'],['background','Предыстория','Выбрать предысторию…']];
+  fields.forEach(([kind,label,placeholder])=>{
+   const wrap=document.createElement('label');wrap.textContent=label;
+   const select=document.createElement('select');select.dataset.sourceSelect=kind;
+   select.innerHTML=`<option value="">${placeholder}</option>`;
+   sourceEntries(kind).forEach(x=>{const o=document.createElement('option');o.value=x.title;o.textContent=x.title;select.appendChild(o)});
+   const add=document.createElement('button');add.type='button';add.className='btn secondary';add.textContent='＋ Добавить карточку';
+   add.addEventListener('click',()=>{if(!select.value)return alert('Сначала выбери запись из каталога.');addSourceCard(kind,select.value)});
+   select.addEventListener('change',()=>{if(!select.value)return;const c=char();c[kind]=select.value;const target=$('c-'+kind);if(target)target.value=select.value;save();renderSheetHero()});
+   wrap.append(select,add);box.appendChild(wrap);
+  });
+  let cards=tab.querySelector('#characterSourceCards');if(!cards){cards=document.createElement('div');cards.id='characterSourceCards';cards.className='character-source-cards';box.insertAdjacentElement('afterend',cards)}
+  renderSourceCards();
+ }
+ window.addSourceCard=function(kind,title){
+  const entry=sourceEntries(kind).find(x=>norm(x.title)===norm(title));if(!entry)return;
+  const c=char();c.sourceCards=Array.isArray(c.sourceCards)?c.sourceCards:[];
+  if(c.sourceCards.some(x=>x.kind===kind&&norm(x.title)===norm(title)))return alert('Эта карточка уже добавлена в лист персонажа.');
+  c.sourceCards.push({...entry});c[kind]=title;const target=$('c-'+kind);if(target)target.value=title;
+  save();renderSourceCards();if(typeof renderSheetHero==='function')renderSheetHero();
+ };
+ window.removeSourceCard=function(index){const c=char();if(!Array.isArray(c.sourceCards))return;c.sourceCards.splice(index,1);save();renderSourceCards()};
+ function renderSourceCards(){
+  const root=$('characterSourceCards');if(!root)return;const cards=char().sourceCards||[];
+  root.innerHTML=cards.length?cards.map((x,i)=>`<details class="character-source-card" ${i===cards.length-1?'open':''}><summary>${escText(x.title)}</summary><div class="source-card-meta">${escText(x.source||'Каталог сайта')}${x.page?' · '+escText(x.page):''}</div><div class="source-card-body">${escText(x.description||'Описание отсутствует')}</div><div class="source-card-actions"><button class="btn danger" type="button" onclick="removeSourceCard(${i})">Удалить карточку</button></div></details>`).join(''):'<p class="muted">Добавь карточку расы, подкласса или предыстории — здесь будут собраны все её навыки и особенности.</p>';
+ }
+ // Use either pool for a weapon skill; keep the selected pool and price on each ability card.
+ window.spendFrom=function(key,cost,label){
+  const c=char();if(!['battlePoints','spellPoints'].includes(key))return alert('Выбери обычные или боевые очки заклинаний.');
+  cost=Math.max(0,Math.floor(Number(cost)||0));if(!cost)return alert('Укажи стоимость больше нуля.');
+  if(key==='spellPoints')syncSpellPointMaximum(false);
+  const available=Math.max(0,Number(c[key])||0);if(available<cost)return alert(`Недостаточно ${key==='spellPoints'?'обычных':'боевых'} очков заклинаний. Нужно ${cost}, доступно ${available}.`);
+  c[key]=available-cost;resourceLog(`${label}: −${cost} ${key==='spellPoints'?'обычных':'боевых'} очков заклинаний. Остаток ${c[key]}.`);save();renderResources();if(typeof renderSpellPointPool==='function')renderSpellPointPool();
+ };
+ window.spendWeaponSkill=function(){const cost=Number($('weaponSkillCost')?.value),source=$('weaponSkillSource')?.value||'battlePoints';spendFrom(source,cost,'Навык оружия')};
+ window.updateCombatAbilitySetting=function(index,field,value){const c=char(),a=c.combatAbilities?.[index];if(!a)return;if(field==='cost')a.cost=Math.max(0,Number(value)||0);else if(field==='resourceType'&&['battlePoints','spellPoints'].includes(value))a.resourceType=value;save();renderCombatAbilities()};
+ window.useCombatAbility=function(index){
+  const c=char(),a=c.combatAbilities?.[index];if(!a)return;const key=a.resourceType==='spellPoints'?'spellPoints':'battlePoints',cost=Math.max(0,Math.floor(Number(a.cost)||0));
+  if(key==='spellPoints')syncSpellPointMaximum(false);
+  if(!cost)return alert('Укажи стоимость навыка в очках заклинаний.');
+  const now=Math.max(0,Number(c[key])||0);if(now<cost)return alert(`Недостаточно ${key==='spellPoints'?'обычных':'боевых'} очков заклинаний. Требуется ${cost}, доступно ${now}.`);
+  c[key]=now-cost;resourceLog(`${a.source||'Навык оружия'}: ${a.name} — −${cost} ${key==='spellPoints'?'обычных':'боевых'} очков заклинаний.`);save();renderResources();if(typeof renderSpellPointPool==='function')renderSpellPointPool();renderCombatAbilities();
+ };
+ window.renderCombatAbilities=function(){
+  if(typeof ensureCombatList==='function')ensureCombatList();const root=$('combatAbilityRows');if(!root)return;const a=char().combatAbilities||[];
+  root.innerHTML=a.length?a.map((x,i)=>{const key=x.resourceType==='spellPoints'?'spellPoints':'battlePoints';return `<div class="combat-ability-row"><div><b>${escText(x.name)}</b><small>${escText(x.source||'Навык оружия')}</small>${x.description?`<details><summary>Описание</summary><div class="spell-detail">${escText(x.description)}</div></details>`:''}<div class="combat-ability-settings"><label class="small">Оплата<select onchange="updateCombatAbilitySetting(${i},'resourceType',this.value)"><option value="battlePoints" ${key==='battlePoints'?'selected':''}>Боевые очки заклинаний</option><option value="spellPoints" ${key==='spellPoints'?'selected':''}>Обычные очки заклинаний</option></select></label><label class="small">Стоимость<input type="number" min="0" step="1" value="${Math.max(0,Number(x.cost)||0)}" onchange="updateCombatAbilitySetting(${i},'cost',this.value)"></label></div></div><div class="row"><button class="btn" type="button" onclick="useCombatAbility(${i})">Применить</button><button class="btn danger" type="button" onclick="removeCombatAbility(${i})">×</button></div></div>`}).join(''):'<p class="muted">Пока нет добавленных боевых способностей.</p>';
+ };
+ // Re-render cards after each character switch/open while preserving all existing sheet behavior.
+ const previousRender=window.renderSheet;window.renderSheet=function(){if(typeof previousRender==='function')previousRender();ensureSourceCardUI();renderSourceCards();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensureSourceCardUI();renderSourceCards()});else{ensureSourceCardUI();renderSourceCards()}
 })();
 </script>
