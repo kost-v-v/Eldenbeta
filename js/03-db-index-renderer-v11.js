@@ -1,4 +1,4 @@
-/* v16: restore catalogue actions and initialize every catalogue after all payloads are available; tolerate one broken section. */
+/* v17: avoid duplicate catalog rendering catalogue actions and initialize every catalogue after all payloads are available; tolerate one broken section. */
 (()=>{
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,8 +64,10 @@
     });
    });
   };
-  if(!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',render)}
-  if(!sort.dataset.catalogBound){sort.dataset.catalogBound='1';sort.addEventListener('change',render)}
+  if(!['weaponry','artifact'].includes(kind)){
+   if(!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',render)}
+   if(!sort.dataset.catalogBound){sort.dataset.catalogBound='1';sort.addEventListener('change',render)}
+  }
   render();
  }
  function renderSpellbook(){
