@@ -1,4 +1,4 @@
-/* Eldenbeta shared campaign sync — pinned Supabase JS v2.95.0 */
+/* Eldenbeta shared campaign sync — pinned Supabase JS v2.120.0 */
 (() => {
   'use strict';
   const SUPABASE_URL = 'https://wpvivtfpqflkjnrzbnnh.supabase.co';
