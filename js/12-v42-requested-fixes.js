@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id);
  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru').replace(/ё/g,'е');
  const escText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const readJson=id=>{try{return JSON.parse($(id)?.textContent||'[]')}catch(e){return []}};
+ const readJson=id=>{const kind=String(id).replace(/Data$/,'');const direct=window.ELDEN_CATALOG_DATA?.[kind];if(Array.isArray(direct))return direct;try{return JSON.parse($(id)?.textContent||'[]')}catch(e){return []}};
  function sourceEntries(kind){
   if(kind==='race')return readJson('raceData').map(x=>({kind,title:x.title,description:plain(x.body),source:'Расы · Книга игрока',page:x.page}));
   if(kind==='subclass')return readJson('subclassData').map(x=>({kind,title:x.title,description:plain(x.body),source:`Подклассы · ${x.className||'Книга игрока'}`,page:x.page}));
