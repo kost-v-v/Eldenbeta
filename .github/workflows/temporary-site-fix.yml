@@ -1,0 +1,79 @@
+name: Apply targeted mobile sheet fixes
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch the existing monolithic page
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          old = """  if(kind==='background')return [...document.querySelectorAll('#backgroundPageList details[data-background-kind="background"]')].map(d=>{
+           const title=d.querySelector('summary b')?.textContent?.trim()||'';
+           if(!title||/предыстории погасших|рассудок/i.test(title))return null;
+           const page=d.querySelector('.book-page-number')?.textContent?.trim()||'Книга игрока';
+           const body=d.querySelector('.book-page-content')?.innerText||d.querySelector('.book-page-text')?.innerText||d.innerText;
+           return {kind,title,description:String(body||'').replace(/^\\s*[^\\n]+\\n?/,'').trim(),source:'Предыстории · '+page,page};
+          }).filter(Boolean);"""
+          new = """  if(kind==='background')return [...document.querySelectorAll('#backgroundPageList details[data-background-kind="background"]')].map(d=>{
+           const title=d.querySelector('summary b')?.textContent?.trim()||'';
+           if(!title||/предыстории погасших|рассудок/i.test(title))return null;
+           const page=d.querySelector('.book-page-number')?.textContent?.trim()||'Книга игрока';
+           // Closed <details> elements can have empty innerText; read the hidden content itself.
+           const sourceNode=d.querySelector('.book-page-text')||d.querySelector('.book-page-content')||d;
+           const clone=sourceNode.cloneNode(true);
+           clone.querySelectorAll('.eyebrow').forEach(el=>el.remove());
+           const description=plain(clone.innerHTML||clone.textContent||'');
+           return {kind,title,description,source:'Предыстории · '+page,page};
+          }).filter(Boolean);"""
+          if old not in s:
+              raise SystemExit("Background extraction block not found; refusing to modify index.html.")
+          s = s.replace(old, new, 1)
+          old_meta = '<div class="source-card-meta">${escText(x.source||\'Каталог сайта\')}${x.page?\' · \'+escText(x.page):\'\'}</div>'
+          new_meta = '<div class="source-card-meta">${escText(x.source||\'Каталог сайта\')}${x.page&&!String(x.source||\'\').includes(x.page)?\' · \'+escText(x.page):\'\'}</div>'
+          if old_meta in s:
+              s = s.replace(old_meta, new_meta, 1)
+          css = """<style id="mobile-sheet-and-typography-fixes">
+          @media(max-width:760px){
+            #sheet .book-page-text,#sheet .db-entry-body,#sheet .subclass-text,#sheet .race-detail-text,#sheet .ash-description,#sheet .er-reading,
+            .background-page .book-page-text,.db-entry-body,.subclass-text,.race-detail-text,.ash-description,.er-reading{
+              text-align:justify!important;text-align-last:left!important;text-justify:inter-word;
+              -webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;word-break:normal;
+            }
+          }
+          .combat-ability-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;min-width:0;width:100%;padding:12px 0;border-bottom:1px solid #ffffff18}
+          .combat-ability-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+          .combat-ability-row .combat-ability-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.55fr);gap:8px;align-items:end;min-width:0;width:100%}
+          .combat-ability-row .combat-ability-settings label{min-width:0;width:100%;letter-spacing:0}
+          .combat-ability-row .combat-ability-settings select,.combat-ability-row .combat-ability-settings input{width:100%;max-width:100%;min-width:0}
+          .combat-ability-row>.row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-width:0}
+          @media(max-width:650px){
+            .combat-ability-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:13px 0}
+            .combat-ability-row .combat-ability-settings{grid-template-columns:minmax(0,1fr) minmax(80px,.7fr);gap:7px}
+            .combat-ability-row>.row{justify-content:flex-start}
+            .combat-ability-row>.row .btn{flex:0 1 auto;white-space:normal}
+          }
+          @media(max-width:380px){.combat-ability-row .combat-ability-settings{grid-template-columns:1fr}}
+          </style>"""
+          if 'id="mobile-sheet-and-typography-fixes"' not in s:
+              pos = s.rfind("</head>")
+              if pos < 0: raise SystemExit("Missing </head>.")
+              s = s[:pos] + css + s[pos:]
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit targeted fixes and remove temporary workflow
+        run: |
+          rm .github/workflows/temporary-site-fix.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/temporary-site-fix.yml
+          git commit -m "Fix background details and mobile character sheet layout"
+          git push
