@@ -3,7 +3,7 @@
 'use strict';
 const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
-let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false;
+let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false,reloadInFlight=false;
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const meaningful=x=>!!x&&typeof x==='object'&&Object.keys(x).length>0;
@@ -48,7 +48,7 @@ function setSyncBase(snapshot){
 }
 function refresh(renderCurrent=true){
  try{renderPublicParty()}catch(e){console.warn(e)}
- if(renderCurrent&&data.chars.length&&typeof renderSheet==='function'){
+ if(renderCurrent&&document.getElementById('sheet')?.classList.contains('active')&&data.chars.length&&typeof renderSheet==='function'){
   if(document.querySelector('#sheet :focus'))pendingSheetRefresh=true;
   else try{renderSheet()}catch(e){console.warn(e)}
  }
@@ -59,21 +59,42 @@ function refresh(renderCurrent=true){
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{renderSheet()}catch(e){console.warn(e)}}},0)});
 async function reloadChars(){
  if(pendingSnapshot||writing){pendingCharReload=true;return}
- const before=JSON.stringify(charPayload(data.chars?.[current]));
- const remote=await getChars(),merged=[];let dirty=false;
- for(const rc of remote){
-  const slot=Number(rc._slot),local=data.chars.find(c=>Number(c._slot)===slot),base=lastCharSnapshot.get(slot)||charPayload(rc);
-  const mergedPayload=mergeRemote(base,charPayload(local||rc),charPayload(rc));
-  if(!same(mergedPayload,charPayload(rc)))dirty=true;
-  merged.push({...mergedPayload,_slot:rc._slot,_owner:rc._owner});
-  lastCharSnapshot.set(slot,clone(charPayload(rc)));
+ if(reloadInFlight){pendingCharReload=true;return}
+ reloadInFlight=true;
+ try{
+  do{
+   pendingCharReload=false;
+   if(pendingSnapshot||writing){pendingCharReload=true;break}
+   const before=JSON.stringify(charPayload(data.chars?.[current]));
+   const remote=await getChars();
+   // A user may have edited the sheet while the network request was in flight.
+   // Never apply a fetched snapshot over an edit/save that started meanwhile.
+   if(pendingSnapshot||writing){pendingCharReload=true;break}
+   const merged=[];let dirty=false;
+   for(const rc of remote){
+    const slot=Number(rc._slot),local=data.chars.find(c=>Number(c._slot)===slot),base=lastCharSnapshot.get(slot)||charPayload(rc);
+    const mergedPayload=mergeRemote(base,charPayload(local||rc),charPayload(rc));
+    if(!same(mergedPayload,charPayload(rc)))dirty=true;
+    merged.push({...mergedPayload,_slot:rc._slot,_owner:rc._owner});
+    lastCharSnapshot.set(slot,clone(charPayload(rc)));
+   }
+   data.chars=merged;
+   await getPublicCards();
+   // Do not redraw controls while a fresh local edit is pending.
+   if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
+   if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;
+   backup();
+   const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
+   refresh(changed);
+   if(dirty)queueSave();
+  }while(pendingCharReload&&!pendingSnapshot&&!writing);
+ }finally{
+  reloadInFlight=false;
+  if(pendingCharReload&&!pendingSnapshot&&!writing){
+   pendingCharReload=false;
+   Promise.resolve().then(()=>reloadChars().catch(console.warn));
+  }
  }
- data.chars=merged;await getPublicCards();
- if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;
- backup();
- const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
- refresh(changed);
- if(dirty)queueSave();
 }
 async function saveCloud(snapshot){
  if(!user||!loaded)return;
@@ -141,7 +162,7 @@ async function start(session){
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
 signup.addEventListener('click',async()=>{if(!email.value.trim()||!password.value)return say('Для регистрации введи почту и пароль','error');if(password.value.length<6)return say('Пароль должен содержать не менее 6 символов','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signUp({email:email.value.trim(),password:password.value,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;if(r.data.session)await start(r.data.session);else say('Подтверди адрес по ссылке из письма, затем войди','success')}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
 logout.addEventListener('click',async()=>{if(!confirm('Выйти из общей кампании на этом устройстве?'))return;await client.auth.signOut();user=null;isMaster=false;loaded=false;if(channel){await client.removeChannel(channel);channel=null}authUI(null);say('Вы вышли. Локальная резервная копия сохранена.','info')});
-const oldSave=window.save;if(typeof oldSave==='function')window.save=function(){const x=oldSave.apply(this,arguments);queueSave();return x};
+const oldSave=window.save;if(typeof oldSave==='function')window.save=function(){let x;try{x=oldSave.apply(this,arguments)}catch(e){console.warn('Локальная копия не записалась; продолжаем облачное сохранение.',e)}finally{queueSave()}return x};
 const oldShow=window.show;if(typeof oldShow==='function')window.show=function(id){if(id==='sheet'&&!isMaster&&!data.chars.length){say('Мастер ещё не назначил этому аккаунту персонажа.','info');return}return oldShow.apply(this,arguments)};
 const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(i){if(!data.chars[i])return;return oldOpen.apply(this,arguments)};
 document.querySelector('.role')?.setAttribute('hidden','');
