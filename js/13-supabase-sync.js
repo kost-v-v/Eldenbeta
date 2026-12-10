@@ -36,6 +36,7 @@ function connectRealtime(){
  channel=client.channel('eldenbeta-campaign')
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaign_state',filter:'id=eq.main'},p=>{if(!p.new||!meaningful(p.new.data)||writing||(lastUpdate&&p.new.updated_at===lastUpdate))return;clearTimeout(timer);data={...p.new.data,chars:data.chars};backup();refresh();say('Получены изменения общей кампании','success')})
  .on('postgres_changes',{event:'*',schema:'public',table:'campaign_characters'},()=>{if(!writing)reloadChars().catch(console.warn)})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_members'},()=>{if(isMaster)getMembers().then(renderAssignments).catch(console.warn)})
  .subscribe(s=>{if(s==='SUBSCRIBED')say('Облако подключено. Листы защищены правами базы данных.','success');if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')say('Потеряно соединение с обновлениями…','error')})
 }
 async function start(session){
