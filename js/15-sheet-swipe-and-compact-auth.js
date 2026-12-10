@@ -2,12 +2,7 @@
 (function(){
   'use strict';
   const sections=[
-    ['stats','ХАРАКТЕРИСТИКИ И НАВЫКИ'],
-    ['attacks','АТАКИ И БОЙ'],
-    ['equipment','СНАРЯЖЕНИЕ'],
-    ['personality','ЛИЧНОСТЬ'],
-    ['notes','ЗАМЕТКИ'],
-    ['spells','ЗАКЛИНАНИЯ']
+    ['spells','ЗАКЛИНАНИЯ'],['stats','ХАРАКТЕРИСТИКИ И НАВЫКИ'],['attacks','АТАКИ И БОЙ'],['equipment','СНАРЯЖЕНИЕ'],['personality','ЛИЧНОСТЬ'],['notes','ЗАМЕТКИ']
   ];
   function selectStats(){
     if(typeof window.selectSheetSection==='function') window.selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ');
@@ -43,7 +38,7 @@
     const active=document.querySelector('#sheet [data-sheet-section].active');
     let index=sections.findIndex(x=>x[0]===active?.dataset.sheetSection);
     if(index<0)index=0;
-    const next=dx<0?sections.findIndex(x=>x[0]==='spells'):Math.max(0,index-1);
+    const next=(index+(dx>0?-1:1)+sections.length)%sections.length;
     if(next!==index&&typeof window.selectSheetSection==='function'){
       document.documentElement.dataset.sheetNavDirection=dx<0?'left':'right';
       window.selectSheetSection(sections[next][0],sections[next][1]);
