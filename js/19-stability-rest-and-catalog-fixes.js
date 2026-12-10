@@ -4,7 +4,12 @@
  const $=id=>document.getElementById(id);
  const norm=s=>String(s??'').replace(/\s+/g,' ').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
  const uniqueCatalog=kind=>{
-  const rows=window.ELDEN_CATALOG_DATA?.[kind];if(!Array.isArray(rows))return [];
+  const ids={weaponry:'weaponryData',artifact:'artifactData',ash:'ashData',spirit:'spiritData'};
+  let rows=window.ELDEN_CATALOG_DATA?.[kind];
+  if(!Array.isArray(rows)||!rows.length){
+   try{rows=JSON.parse($(ids[kind])?.textContent||'[]')}catch(e){rows=[]}
+  }
+  if(!Array.isArray(rows))return [];
   const seen=new Set();return rows.filter(x=>{const key=norm(x.title||x.ash);if(!key||seen.has(key))return false;seen.add(key);return true});
  };
  const addAbility=item=>{
