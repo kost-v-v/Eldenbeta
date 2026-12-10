@@ -1,0 +1,5 @@
+--- a/index.html
++++ b/index.html
+@@ -6,1 +6,2 @@
+ <title>The Lands Between — Система отряда</title>
++<!-- pipeline-test: automated patch applied -->
