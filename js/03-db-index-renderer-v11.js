@@ -11,6 +11,7 @@
   const sort=root.querySelector('[data-index-sort]');
   if(!results||!search||!sort)return;
   let data=Array.isArray(dataMap[kind])?dataMap[kind]:[];
+  const seenTitles=new Set();data=data.filter(x=>{const key=norm(title(x));if(!key||seenTitles.has(key))return false;seenTitles.add(key);return true;});
   if(!data.length){
    const node=document.getElementById(kind+'Data');
    try{if(node)data=JSON.parse(node.textContent||'[]')}catch(e){console.error('Catalog JSON error:',kind,e)}
