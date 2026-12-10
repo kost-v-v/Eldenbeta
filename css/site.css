@@ -804,3 +804,26 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 .avatar-preview-card{position:relative;max-width:min(92vw,900px);max-height:92vh;padding:10px;border:1px solid #a4874e;border-radius:8px;background:#17150f;box-shadow:0 20px 70px #000c}
 .avatar-preview-card img{display:block;max-width:min(88vw,860px);max-height:calc(92vh - 40px);width:auto;height:auto;object-fit:contain;border-radius:4px}
 .avatar-preview-close{position:absolute;right:-12px;top:-12px;width:36px;height:36px;border:1px solid #d5b978;border-radius:50%;background:#211b10;color:#f2d99f;font-size:24px;cursor:pointer}
+
+/* v48: reliable sheet navigation, readable mobile spell cards and text-only lore */
+#sheet .sheet-section-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:6px;background:linear-gradient(120deg,#211d15,#14120e);border:1px solid #695536;border-radius:5px}
+#sheet .sheet-section-nav button{min-width:0;min-height:42px;padding:8px 7px;border:1px solid transparent;border-radius:3px;background:transparent;color:#cfc2a6;font:600 11px/1.25 Arial,sans-serif;letter-spacing:.25px;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+#sheet .sheet-section-nav button:hover{background:#302719;border-color:#655333;color:var(--gold2)}
+#sheet .sheet-section-nav button.active{background:linear-gradient(145deg,#45371f,#292116);border-color:#b08b4c;color:#f0d79b;box-shadow:inset 0 0 0 1px #c8a66a22}
+#sheet .sheet-section-nav button:active{transform:translateY(1px)}
+#sheet .sheet-right-column>.tabpage{view-transition-name:sheet-panel}
+::view-transition-old(sheet-panel){animation:sheetPanelOut .18s ease both}
+::view-transition-new(sheet-panel){animation:sheetPanelIn .38s cubic-bezier(.18,.72,.22,1) both}
+@keyframes sheetPanelOut{to{opacity:0;transform:translateX(-12px)}}
+@keyframes sheetPanelIn{from{opacity:0;transform:translateX(18px);filter:blur(2px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
+#spellCatalog .spell-detail,#spellCatalog .db-entry-body{white-space:normal!important;text-align:left!important;text-align-last:auto!important;text-justify:auto!important;word-spacing:normal!important;letter-spacing:normal!important;overflow-wrap:anywhere;word-break:normal;hyphens:auto;line-height:1.72}
+#spellCatalog .spell-detail{display:block;padding:3px 0}
+#spellCatalog .db-entry-body p{white-space:normal!important;text-align:left!important;text-align-last:auto!important;margin:8px 0}
+#playerBookLore .book-page-content{display:block!important;grid-template-columns:1fr!important}
+#playerBookLore .lore-text-entry{border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,#1c1913,#12110e);padding:0 14px;margin:10px 0}
+#playerBookLore .lore-text-entry>summary{padding:14px 4px;color:var(--gold2);cursor:pointer}
+#playerBookLore .lore-text-entry .book-page-text{padding:0 4px 14px;white-space:normal;line-height:1.75}
+#playerBookLore .lore-text-entry .book-page-text p{margin:8px 0}
+.map-load-error{position:absolute;inset:12px auto auto 12px;z-index:5;padding:10px;background:#211710;border:1px solid #9b5548;color:#f0c8b8}
+@media(max-width:850px){#sheet .sheet-section-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#sheet .sheet-section-nav button{min-height:39px;font-size:10px}}
+@media(max-width:520px){#spellCatalog .spell-detail,#spellCatalog .db-entry-body{font-size:14px;line-height:1.7;padding-left:0;padding-right:0}#playerBookLore .lore-text-entry{padding:0 11px}}
