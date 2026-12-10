@@ -3,7 +3,7 @@
 'use strict';
 const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
-let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[];
+let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[];
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const meaningful=x=>!!x&&typeof x==='object'&&Object.keys(x).length>0;
@@ -12,15 +12,30 @@ const backup=()=>{try{localStorage.setItem('lb_party_v2',JSON.stringify(data))}c
 function authUI(session){const yes=!!session?.user;document.body.classList.toggle('cloud-ready',yes&&loaded);panel.classList.toggle('signed-in',yes);status.textContent=yes?'ОБЛАКО · '+(isMaster?'МАСТЕР':'УЧАСТНИК'):'ОБЛАКО · НЕ ВОЙДЕН';$('cloudSignedEmail').textContent=yes?session.user.email:'';logout.hidden=!yes;form.hidden=yes;if(layout)layout.setAttribute('aria-hidden',yes?'false':'true');const role=$('roleLabel');if(role)role.textContent=yes?(isMaster?'МАСТЕР КАМПАНИИ':'УЧАСТНИК КАМПАНИИ'):'НЕ АВТОРИЗОВАН';document.querySelector('.role')?.setAttribute('hidden','')}
 async function getShared(){const r=await client.from('campaign_state').select('data,updated_at').eq('id','main').maybeSingle();if(r.error)throw r.error;return r.data}
 async function getChars(){const r=await client.from('campaign_characters').select('slot,owner_user_id,character_data').order('slot');if(r.error)throw r.error;return(r.data||[]).map(x=>({...x.character_data,_slot:x.slot,_owner:x.owner_user_id}))}
+async function getPublicCards(){const r=await client.from('campaign_character_public').select('slot,name,player,race,klass,level,hp,maxhp,avatar_data').order('slot');if(r.error)throw r.error;publicCards=r.data||[]}
 async function getMembers(){const r=await client.from('campaign_members').select('user_id,email').order('email');if(r.error)throw r.error;members=r.data||[]}
+function renderPublicParty(){
+ if(!party)return;
+ party.innerHTML=publicCards.map(card=>{
+  const ownIndex=data.chars.findIndex(c=>Number(c._slot)===Number(card.slot));
+  const canOpen=isMaster||ownIndex>=0;
+  const image=card.avatar_data?'<img class="party-card-portrait" src="'+escapeHtml(card.avatar_data)+'" alt="Портрет персонажа"/>':'<div class="party-card-placeholder">✦</div>';
+  const who=card.player||'Игрок не назначен';
+  return '<article class="party-character-card'+(canOpen?' is-editable':' is-locked')+'"><div class="party-card-image">'+image+'</div><div class="party-card-info"><div class="row between"><span class="pill">СЛОТ '+card.slot+'</span><span class="small">УРОВЕНЬ '+(card.level||1)+'</span></div><h3>'+escapeHtml(card.name||'Безымянный герой')+'</h3><p class="muted">'+escapeHtml([card.race,card.klass].filter(Boolean).join(' · ')||'Раса и класс не указаны')+'</p><p class="small">'+escapeHtml(who)+'</p><div class="row between"><span class="small">Хиты: '+(card.hp||0)+'/'+(card.maxhp||0)+'</span>'+(canOpen?'<button class="btn" data-open-slot="'+card.slot+'">Открыть свой лист</button>':'<span class="party-lock-label">🔒 Лист закрыт</span>')+'</div></div></article>';
+ }).join('');
+ party.querySelectorAll('[data-open-slot]').forEach(button=>button.addEventListener('click',()=>{
+  const slot=Number(button.dataset.openSlot),idx=data.chars.findIndex(c=>Number(c._slot)===slot);
+  if(idx<0)return;say('Открываем твой лист персонажа…','info');window.openChar(idx);
+ }));
+}
 function renderAssignments(){
  if(!isMaster||!party)return;let root=$('characterAssignments');if(!root){root=document.createElement('div');root.id='characterAssignments';root.className='panel';party.insertAdjacentElement('afterend',root)}
  const opts='<option value="">Не назначен</option>'+members.map(m=>'<option value="'+m.user_id+'">'+escapeHtml(m.email)+'</option>').join('');
  root.innerHTML='<h3>Доступ к листам персонажей</h3><p class="small muted">Назначай зарегистрированного участника на слот. Мастер видит все листы, игрок — только назначенный ему.</p>'+Array.from({length:6},(_,i)=>{const slot=i+1,c=data.chars.find(x=>Number(x._slot)===slot);return '<label class="row between" style="margin:10px 0">Слот '+slot+' · '+escapeHtml(c?.name||'Персонаж')+'<select data-slot="'+slot+'" style="max-width:360px">'+opts+'</select></label>'}).join('');
  root.querySelectorAll('select[data-slot]').forEach(sel=>{const slot=Number(sel.dataset.slot),c=data.chars.find(x=>Number(x._slot)===slot);sel.value=c?c._owner||'':'';sel.addEventListener('change',async()=>{sel.disabled=true;try{const r=await client.from('campaign_characters').update({owner_user_id:sel.value||null}).eq('slot',slot).select('slot');if(r.error)throw r.error;if(!r.data?.length)throw Error('Назначение не сохранено');await reloadChars();say('Доступ к слоту '+slot+' обновлён','success')}catch(e){say('Ошибка назначения: '+e.message,'error')}finally{sel.disabled=false}})})
 }
-function refresh(){try{renderParty()}catch(e){console.warn(e)}try{if(data.chars.length&&typeof renderSheet==='function')renderSheet()}catch(e){console.warn(e)}for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party')}
-async function reloadChars(){data.chars=await getChars();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;backup();refresh()}
+function refresh(){try{renderPublicParty()}catch(e){console.warn(e)}try{if(data.chars.length&&typeof renderSheet==='function')renderSheet()}catch(e){console.warn(e)}for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party')}
+async function reloadChars(){data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;backup();refresh()}
 async function saveCloud(snapshot){
  if(!user||!loaded||writing)return;writing=true;const stamp=new Date().toISOString();
  try{
@@ -36,6 +51,7 @@ function connectRealtime(){
  channel=client.channel('eldenbeta-campaign')
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaign_state',filter:'id=eq.main'},p=>{if(!p.new||!meaningful(p.new.data)||writing||(lastUpdate&&p.new.updated_at===lastUpdate))return;clearTimeout(timer);data={...p.new.data,chars:data.chars};backup();refresh();say('Получены изменения общей кампании','success')})
  .on('postgres_changes',{event:'*',schema:'public',table:'campaign_characters'},()=>{if(!writing)reloadChars().catch(console.warn)})
+ .on('postgres_changes',{event:'*',schema:'public',table:'campaign_character_public'},()=>{getPublicCards().then(renderPublicParty).catch(console.warn)})
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_members'},()=>{if(isMaster)getMembers().then(renderAssignments).catch(console.warn)})
  .subscribe(s=>{if(s==='SUBSCRIBED')say('Облако подключено. Листы защищены правами базы данных.','success');if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')say('Потеряно соединение с обновлениями…','error')})
 }
@@ -47,7 +63,7 @@ async function start(session){
   const row=await getShared();
   if(meaningful(row?.data))data={...row.data};
   else{const local=localStorage.getItem('lb_party_v2'),old=local?JSON.parse(local):data,s=shared(old);const w=await client.from('campaign_state').update({data:s,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main').select('updated_at');if(w.error)throw w.error;if(!w.data?.length)throw Error('Не удалось загрузить начальные данные');data=s;lastUpdate=w.data[0].updated_at}
-  data.chars=await getChars();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;backup();authUI(session);refresh();connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
+  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;backup();authUI(session);refresh();connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
  }catch(e){console.error(e);user=null;isMaster=false;loaded=false;authUI(null);say('Ошибка подключения: '+e.message,'error')}finally{starting=null}
 }
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
