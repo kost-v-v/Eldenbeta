@@ -1,5 +1,6 @@
 (function(){
  const $=id=>document.getElementById(id);
+ const catalogData=kind=>{const direct=window.ELDEN_CATALOG_DATA?.[kind];if(Array.isArray(direct))return direct;const node=$(kind+'Data');try{return JSON.parse(node?.textContent||'[]')}catch(e){return []}};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  window.closeSheetModal=id=>{const e=$(id);if(e){e.classList.remove('open');e.setAttribute('aria-hidden','true')}};
  function openModal(id){const e=$(id);if(e){e.classList.add('open');e.setAttribute('aria-hidden','false')}}
@@ -33,8 +34,8 @@
  window.renderCombatAbilities=function(){ensureCombatList();const root=$('combatAbilityRows');if(!root)return;const a=char().combatAbilities||[];root.innerHTML=a.length?a.map((x,i)=>`<div class="combat-ability-row"><div><b>${esc(x.name)}</b><small>${esc(x.source||'Навык оружия')} · ${Number(x.cost)||0} боевых очков</small>${x.description?`<details><summary>Описание</summary><div class="spell-detail">${esc(x.description)}</div></details>`:''}</div><div class="row"><button class="btn" type="button" onclick="useCombatAbility(${i})">Применить</button><button class="btn danger" type="button" onclick="removeCombatAbility(${i})">×</button></div></div>`).join(''):'<p class="muted">Пока нет добавленных боевых способностей.</p>'};
  const oldRenderSheet=window.renderSheet;window.renderSheet=function(){oldRenderSheet();renderCombatAbilities()};
  // Add combat skills from weapon records by extracting the skill title, cost and text from source description.
- window.addWeaponSkillToSheet=function(ix){const node=$('weaponryData');if(!node)return;const a=JSON.parse(node.textContent),x=a[ix];if(!x)return;const body=x.body||'';const re=/([^\n]+?)\s*\((\d+)\s*ОЗ\)\s*:\s*([\s\S]*?)(?=\n{2,}[А-ЯЁA-Z][^\n]{1,90}\s*\(\d+\s*ОЗ\)\s*:|$)/g;let m,skills=[];while((m=re.exec(body))!==null)skills.push({name:m[1].trim().replace(/[.]+$/,''),cost:Number(m[2]),description:m[3].trim()});if(!skills.length){const costMatch=body.match(/(\d+)\s*ОЗ/);if(costMatch)skills.push({name:x.title,cost:Number(costMatch[1]),description:body.slice(body.indexOf(costMatch[0])+costMatch[0].length).trim()})}if(!skills.length)return;skills.forEach(v=>addCombatAbility({...v,source:'Навык оружия · '+x.title}));};
- window.addAshSkillToSheet=function(ix){const node=$('ashData');if(!node)return;const x=JSON.parse(node.textContent)[ix];if(!x)return;addCombatAbility({name:x.skillName||x.ash,cost:Number(x.skillCost)||0,description:x.skillDescription||'В источнике не найдено отдельное описание навыка.',source:'Пепел войны · '+x.ash})};
+ window.addWeaponSkillToSheet=function(ix){const a=catalogData('weaponry'),x=a[ix];if(!x)return;const body=x.body||'';const re=/([^\n]+?)\s*\((\d+)\s*ОЗ\)\s*:\s*([\s\S]*?)(?=\n{2,}[А-ЯЁA-Z][^\n]{1,90}\s*\(\d+\s*ОЗ\)\s*:|$)/g;let m,skills=[];while((m=re.exec(body))!==null)skills.push({name:m[1].trim().replace(/[.]+$/,''),cost:Number(m[2]),description:m[3].trim()});if(!skills.length){const costMatch=body.match(/(\d+)\s*ОЗ/);if(costMatch)skills.push({name:x.title,cost:Number(costMatch[1]),description:body.slice(body.indexOf(costMatch[0])+costMatch[0].length).trim()})}if(!skills.length)return;skills.forEach(v=>addCombatAbility({...v,source:'Навык оружия · '+x.title}));};
+ window.addAshSkillToSheet=function(ix){const x=catalogData('ash')[ix];if(!x)return;addCombatAbility({name:x.skillName||x.ash,cost:Number(x.skillCost)||0,description:x.skillDescription||'В источнике не найдено отдельное описание навыка.',source:'Пепел войны · '+x.ash})};
  // Catalog filters: add rarity/affinity selectors to the existing full-text book indexes.
  function rarityOf(body){
   const text=String(body||'').split(/\n/).slice(0,5).join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е');
@@ -67,7 +68,7 @@
  function installFilters(id,kind){
   const root=$(id+'Index');if(!root||root.querySelector('.v35-catalog-filters'))return;
   const tools=root.querySelector('.db-tools');if(!tools)return;
-  const data=JSON.parse($(id+'Data').textContent);
+  const data=catalogData(id);if(!data.length)return;
   const row=document.createElement('div');row.className='catalog-filter-row v35-catalog-filters';
   let options=kind==='weapon'?
    [['rarity','Редкость',['Все редкости',...orderedRarities(data)]],['affinity','Сродство',['Все сродства',...Array.from(new Set(data.map(x=>affinityOf(x.body)))).sort((a,b)=>a.localeCompare(b,'ru'))]]]:
@@ -93,7 +94,7 @@
   root.querySelector('[data-index-search]').addEventListener('input',render);row.querySelectorAll('select').forEach(x=>x.addEventListener('change',render));render();
  }
  // Add "add Ash skill" to full Ashes catalog's add-to-sheet controls.
- function enhanceAshCatalog(){const root=$('ashIndex');if(!root)return;const node=$('ashData');if(!node)return;let data=JSON.parse(node.textContent);const results=$('ashResults');if(!results||results.dataset.v35)return;results.dataset.v35='1';const enhance=()=>{results.querySelectorAll('.catalog-actions').forEach((box)=>{const btn=box.querySelector('button[onclick^="addCatalogItem"]');if(!btn||box.querySelector('.v35-add-ash-skill'))return;const m=btn.getAttribute('onclick').match(/addCatalogItem\('ash',(\d+)\)/);if(!m)return;const b=document.createElement('button');b.className='btn secondary v35-add-ash-skill';b.textContent='＋ Добавить навык в боевые способности';b.onclick=()=>addAshSkillToSheet(Number(m[1]));box.appendChild(b)})};const observer=new MutationObserver(enhance);observer.observe(results,{childList:true,subtree:true});enhance();}
+ function enhanceAshCatalog(){const root=$('ashIndex');if(!root)return;const data=catalogData('ash');if(!data.length)return;const results=$('ashResults');if(!results||results.dataset.v35)return;results.dataset.v35='1';const enhance=()=>{results.querySelectorAll('.catalog-actions').forEach((box)=>{const btn=box.querySelector('button[onclick^="addCatalogItem"]');if(!btn||box.querySelector('.v35-add-ash-skill'))return;const m=btn.getAttribute('onclick').match(/addCatalogItem\('ash',(\d+)\)/);if(!m)return;const b=document.createElement('button');b.className='btn secondary v35-add-ash-skill';b.textContent='＋ Добавить навык в боевые способности';b.onclick=()=>addAshSkillToSheet(Number(m[1]));box.appendChild(b)})};const observer=new MutationObserver(enhance);observer.observe(results,{childList:true,subtree:true});enhance();}
  installFilters('weaponry','weapon');installFilters('artifact','artifact');ensureCombatList();renderCombatAbilities();enhanceAshCatalog();
  // Existing spell cast buttons should be immediate; no confirmation popups.
 })();
