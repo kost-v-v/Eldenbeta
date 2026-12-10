@@ -832,3 +832,18 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 #sheet,#sheet *{touch-action:pan-y pinch-zoom!important}
 #sheet .sheet-section-nav button{touch-action:pan-y pinch-zoom!important}
 #sheet .sheet-right-column>.tabpage{overscroll-behavior:contain}
+
+/* v49: normalize full-width text in the mobile weapon and artifact cards. */
+@media(max-width:850px){
+ #weaponryResults .db-entry-body,#artifactResults .db-entry-body{
+  white-space:normal!important;text-align:justify!important;text-align-last:left!important;
+  text-justify:inter-word;word-spacing:normal!important;letter-spacing:normal!important;
+  overflow-wrap:break-word;word-break:normal;-webkit-hyphens:auto;hyphens:auto;
+  line-height:1.72;padding:13px 14px 16px;
+ }
+ #weaponryResults .db-entry-body p,#artifactResults .db-entry-body p{
+  white-space:normal!important;text-align:justify!important;text-align-last:left!important;
+  word-spacing:normal!important;letter-spacing:normal!important;margin:0 0 10px;
+ }
+ #weaponryResults .db-entry-body p:last-child,#artifactResults .db-entry-body p:last-child{margin-bottom:0}
+}
