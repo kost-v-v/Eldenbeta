@@ -1,12 +1,42 @@
-// Avatar cropper and assigned-character entry.
+// Avatar cropper: replace the previous portrait and update the sheet immediately.
 (function(){
- 'use strict';const $=id=>document.getElementById(id);let img=null,zoom=1,x=0,y=0,drag=null;
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ let img=null,zoom=1,x=0,y=0,drag=null;
  function close(){if($('avatarCropModal'))$('avatarCropModal').hidden=true;img=null;if($('characterPhotoInput'))$('characterPhotoInput').value=''}
- function draw(){if(!img)return;const c=$('avatarCropCanvas'),ctx=c.getContext('2d'),w=640,h=640,s=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*s,dh=img.height*s;x=Math.min(0,Math.max(w-dw,x));y=Math.min(0,Math.max(h-dh,y));ctx.clearRect(0,0,w,h);ctx.fillStyle='#090807';ctx.fillRect(0,0,w,h);ctx.drawImage(img,x,y,dw,dh)}
- function save(){const out=document.createElement('canvas');out.width=512;out.height=512;out.getContext('2d').drawImage($('avatarCropCanvas'),64,64,512,512,0,0,512,512);const c=window.char?.();if(!c)return alert('Лист персонажа не найден');c.avatarData=out.toDataURL('image/jpeg',.88);window.save?.();window.renderSheetHero?.();window.renderParty?.();close()}
- function setup(){if($('avatarCropModal'))return;const m=document.createElement('div');m.id='avatarCropModal';m.className='avatar-crop-backdrop';m.hidden=true;m.innerHTML='<div class="avatar-crop-dialog" role="dialog" aria-modal="true"><div class="avatar-crop-head"><div><small>ПОРТРЕТ ПЕРСОНАЖА</small><h3>Выбери область изображения</h3></div><button class="avatar-crop-close" id="avatarCropX" type="button">×</button></div><p>Перетаскивай изображение и настрой масштаб, как при выборе аватара в социальной сети.</p><div class="avatar-crop-stage" id="avatarCropStage"><canvas id="avatarCropCanvas" width="640" height="640"></canvas><i></i></div><label class="avatar-crop-zoom">Масштаб <input id="avatarCropZoom" type="range" min="1" max="3.5" step=".01" value="1"></label><div class="avatar-crop-actions"><button class="btn secondary" id="avatarCropCancel" type="button">Отмена</button><button class="btn" id="avatarCropSave" type="button">Использовать портрет</button></div></div>';document.body.appendChild(m);$('avatarCropX').onclick=$('avatarCropCancel').onclick=close;$('avatarCropSave').onclick=save;$('avatarCropZoom').oninput=e=>{zoom=+e.target.value;draw()};m.onclick=e=>{if(e.target===m)close()};const st=$('avatarCropStage');st.onpointerdown=e=>{drag={px:e.clientX,py:e.clientY,x,y};st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;const f=640/st.getBoundingClientRect().width;x=drag.x+(e.clientX-drag.px)*f;y=drag.y+(e.clientY-drag.py)*f;draw()};st.onpointerup=st.onpointercancel=()=>drag=null}
- window.handleCharacterPhoto=function(e){const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>12*1024*1024){alert('Выбери изображение размером до 12 МБ.');e.target.value='';return}const r=new FileReader();r.onload=()=>{img=new Image();img.onload=()=>{setup();zoom=1;x=y=0;$('avatarCropZoom').value='1';$('avatarCropModal').hidden=false;draw()};img.onerror=()=>alert('Не удалось прочитать изображение');img.src=r.result};r.readAsDataURL(file)};
- // For a player the cloud payload contains only their assigned character; open it directly.
- const oldShow=window.show;if(typeof oldShow==='function')window.show=function(v){if(v==='sheet'&&!document.body.classList.contains('is-master-account')){const s=$('charSelect');if(s?.options.length&&window.selectChar)window.selectChar('0')}return oldShow.apply(this,arguments)};
- document.addEventListener('click',e=>{if(e.target.closest('.navbtn[data-view="sheet"]')&&!document.body.classList.contains('is-master-account'))setTimeout(()=>{const s=$('charSelect');if(s?.options.length&&window.selectChar)window.selectChar('0')},0)},true);
+ function draw(){
+  if(!img)return;const c=$('avatarCropCanvas'),ctx=c.getContext('2d'),w=640,h=640;
+  const scale=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*scale,dh=img.height*scale;
+  x=Math.min(0,Math.max(w-dw,x));y=Math.min(0,Math.max(h-dh,y));
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#090807';ctx.fillRect(0,0,w,h);ctx.drawImage(img,x,y,dw,dh);
+ }
+ function save(){
+  const source=$('avatarCropCanvas'),out=document.createElement('canvas');out.width=512;out.height=512;
+  out.getContext('2d').drawImage(source,0,0,640,640,0,0,512,512);
+  const portrait=out.toDataURL('image/jpeg',.88),c=window.char?.();
+  if(!c){alert('Лист персонажа не найден');return}
+  // One canonical field: assigning a new crop overwrites the previous portrait.
+  c.avatarData=portrait;
+  const avatar=$('heroAvatar');
+  if(avatar){avatar.textContent='';avatar.style.backgroundImage='url("'+portrait+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';avatar.classList.add('has-photo')}
+  try{window.save?.()}catch(e){console.error('Не удалось сохранить портрет',e)}
+  if(typeof window.renderSheetHero==='function')window.renderSheetHero();
+  if(typeof window.renderParty==='function')window.renderParty();
+  close();
+ }
+ function setup(){
+  if($('avatarCropModal'))return;
+  const m=document.createElement('div');m.id='avatarCropModal';m.className='avatar-crop-backdrop';m.hidden=true;
+  m.innerHTML='<div class="avatar-crop-dialog" role="dialog" aria-modal="true"><div class="avatar-crop-head"><div><small>ПОРТРЕТ ПЕРСОНАЖА</small><h3>Выбери область изображения</h3></div><button class="avatar-crop-close" id="avatarCropX" type="button" aria-label="Закрыть">×</button></div><p>Перетаскивай изображение и настрой масштаб. Новый портрет заменит предыдущий.</p><div class="avatar-crop-stage" id="avatarCropStage"><canvas id="avatarCropCanvas" width="640" height="640"></canvas><i></i></div><label class="avatar-crop-zoom">Масштаб <input id="avatarCropZoom" type="range" min="1" max="3.5" step=".01" value="1"></label><div class="avatar-crop-actions"><button class="btn secondary" id="avatarCropCancel" type="button">Отмена</button><button class="btn" id="avatarCropSave" type="button">Использовать портрет</button></div></div>';
+  document.body.appendChild(m);$('avatarCropX').onclick=$('avatarCropCancel').onclick=close;$('avatarCropSave').onclick=save;
+  $('avatarCropZoom').oninput=e=>{zoom=+e.target.value;draw()};m.onclick=e=>{if(e.target===m)close()};
+  const st=$('avatarCropStage');st.onpointerdown=e=>{drag={px:e.clientX,py:e.clientY,x,y};st.setPointerCapture(e.pointerId)};
+  st.onpointermove=e=>{if(!drag)return;const f=640/st.getBoundingClientRect().width;x=drag.x+(e.clientX-drag.px)*f;y=drag.y+(e.clientY-drag.py)*f;draw()};
+  st.onpointerup=st.onpointercancel=()=>drag=null;
+ }
+ window.handleCharacterPhoto=function(e){
+  const file=e.target.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')||file.size>12*1024*1024){alert('Выбери изображение размером до 12 МБ.');e.target.value='';return}
+  const reader=new FileReader();reader.onload=()=>{img=new Image();img.onload=()=>{setup();zoom=1;x=y=0;$('avatarCropZoom').value='1';$('avatarCropModal').hidden=false;draw()};img.onerror=()=>alert('Не удалось прочитать изображение');img.src=reader.result};reader.readAsDataURL(file);
+ };
 })();
