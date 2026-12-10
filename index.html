@@ -19,6 +19,15 @@
 
 </head>
 <body><div class="app">
+<section class="cloud-auth-panel" id="cloudAuthPanel" aria-label="Облачная кампания">
+  <div class="cloud-auth-heading"><div><div class="eyebrow">ОБЩАЯ КАМПАНИЯ</div><strong>Синхронизация Междуземья</strong><p class="muted">Войди под своим аккаунтом участника. Все вошедшие участники имеют одинаковые права редактирования.</p></div><span class="pill" id="cloudAuthStatus">ОБЛАКО · НЕ ВОЙДЕН</span></div>
+  <form id="cloudLoginForm" class="cloud-auth-form">
+    <label>Электронная почта<input id="cloudEmail" type="email" autocomplete="email" required placeholder="name@example.com"/></label>
+    <label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Не менее 6 символов"/></label>
+    <div class="cloud-auth-actions"><button class="btn" id="cloudLoginButton" type="submit">Войти</button><button class="btn secondary" id="cloudSignupButton" type="button">Создать аккаунт</button></div>
+  </form>
+  <div class="cloud-auth-footer"><span id="cloudSignedEmail"></span><button class="btn secondary" id="cloudLogoutButton" type="button" hidden>Выйти</button><p id="cloudAuthMessage" role="status" aria-live="polite">Войди или создай аккаунт участника кампании.</p></div>
+</section>
 <header class="top"><div class="brand"><small>ХРОНИКИ ПОГАСШИХ · D&amp;D 5E (2014)</small><h1>THE LANDS BETWEEN</h1></div><div class="row"><span class="pill" id="roleLabel">РЕЖИМ МАСТЕРА · ДЕМО</span><button class="role" onclick="toggleRole()">Сменить режим</button></div></header>
 <div class="layout"><aside>
 <button class="navbtn active" data-view="party">♙ Отряд</button>
@@ -38,7 +47,7 @@
 <button class="navbtn" data-view="library">▤ Библиотека и лор</button>
 <button class="navbtn" data-view="chronicles">✧ Хроники кампании</button>
 <button class="navbtn" data-view="gm">☼ Панель мастера</button></aside><main>
-<section class="view active" id="party"><div class="eyebrow">ПАНЕЛЬ ПРИКЛЮЧЕНЦЕВ</div><h2>Ваш отряд</h2><p class="muted">Шесть мест для героев и отдельный доступ мастера. Выберите персонажа, чтобы открыть его лист.</p><div class="grid" id="partyCards"></div><div class="notice">Данные этого прототипа хранятся локально в браузере. Это демонстрация интерфейса, а не общая онлайн-база для нескольких игроков.</div></section><section class="view" id="sheet"><div class="eyebrow">ЛИСТ ПЕРСОНАЖА</div><div class="row between sheet-title-row"><h2 id="sheetName">Персонаж</h2><select id="charSelect" onchange="selectChar(this.value)"></select></div>
+<section class="view active" id="party"><div class="eyebrow">ПАНЕЛЬ ПРИКЛЮЧЕНЦЕВ</div><h2>Ваш отряд</h2><p class="muted">Шесть мест для героев и отдельный доступ мастера. Выберите персонажа, чтобы открыть его лист.</p><div class="grid" id="partyCards"></div><div class="notice">Изменения синхронизируются между вошедшими участниками. На этом устройстве также сохраняется локальная резервная копия.</div></section><section class="view" id="sheet"><div class="eyebrow">ЛИСТ ПЕРСОНАЖА</div><div class="row between sheet-title-row"><h2 id="sheetName">Персонаж</h2><select id="charSelect" onchange="selectChar(this.value)"></select></div>
 <div class="sheet-hero" id="sheetHero">
   <div class="sheet-hero-main"><label class="sheet-avatar-upload" title="Загрузить портрет персонажа"><div class="sheet-avatar" id="heroAvatar">✦</div><input id="characterPhotoInput" type="file" accept="image/*" onchange="handleCharacterPhoto(event)"/><span class="avatar-edit-mark">＋</span></label><div class="sheet-hero-identity"><strong id="heroName">Персонаж</strong><span id="heroMeta">Раса — Класс</span><div class="sheet-hero-sub"><button type="button" id="heroLevel" class="hero-level-trigger" onclick="toggleLevelUp()" aria-expanded="false" title="Нажми, чтобы повысить уровень">1 УРОВЕНЬ</button><span id="heroRunes">0 рун</span></div><div id="levelUpPanel" class="level-up-panel" hidden></div></div></div>
   <div class="sheet-hero-stats">
@@ -331,5 +340,7 @@
 <script src="js/10.js"></script>
 <script id="v39-ash-filters" src="js/11-v39-ash-filters.js"></script>
 <script id="v42-requested-fixes" src="js/12-v42-requested-fixes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js"></script>
 </body>
 </html>
