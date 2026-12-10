@@ -62,6 +62,8 @@
  }
  function installRestToolbar(){
   const host=document.querySelector('.top .row');if(!host||$('restControls'))return;
+  // The old buttons inside the spell panel caused duplicate entry points.
+  document.querySelectorAll('#tab-spells button[onclick^="shortRest"],#tab-spells button[onclick^="longRest"]').forEach(button=>button.closest('.row')?.remove());
   const wrap=document.createElement('div');wrap.id='restControls';wrap.className='rest-controls';
   wrap.innerHTML='<span id="restCurrent" class="rest-current"></span><button id="shortRestTop" class="btn secondary" type="button">Короткий отдых</button><button id="longRestTop" class="btn" type="button">Продолжительный отдых</button>';
   host.prepend(wrap);
@@ -71,6 +73,7 @@
  }
  function renderAfterRest(){
   try{window.renderSheet?.()}catch(e){console.warn(e)}
+  try{window.renderResources?.()}catch(e){}
   try{window.renderParty?.()}catch(e){}
   try{window.renderConditions?.()}catch(e){}
   try{window.renderCustomResources?.()}catch(e){}
@@ -78,48 +81,58 @@
   try{window.renderSpells?.()}catch(e){}
   updateRestStatus();
  }
- window.shortRest=function(){
-  const c=window.char();if(!c)return;
-  const level=Math.max(1,Math.min(20,Number(c.level)||1)),spent=Math.max(0,Math.min(level,Number(c.hitDiceSpent)||0)),available=level-spent;
-  const raw=prompt('Короткий отдых длится 1 час. Сколько костей хитов потратить для восстановления здоровья? Доступно: '+available+'. Введи 0, если не тратишь кости.','0');
-  if(raw===null)return;
-  const count=Number(raw);if(!Number.isInteger(count)||count<0||count>available)return alert('Можно потратить от 0 до '+available+' костей хитов.');
-  const dieMatch=String(c.hitdie||'d8').match(/[dк]\s*(\d+)/i),sides=Number(dieMatch?.[1]||8),con=Math.floor((Number(c.abilities?.con||10)-10)/2);
-  let rolls=[],healing=0;
-  for(let i=0;i<count;i++){const die=1+Math.floor(Math.random()*sides),gain=Math.max(0,die+con);rolls.push(die+' '+(con>=0?'+':'−')+' '+Math.abs(con)+' = '+gain);healing+=gain}
-  const oldHP=Math.max(0,Number(c.hp)||0),maxHP=Math.max(1,Number(c.maxhp)||1);
-  c.hp=Math.min(maxHP,oldHP+healing);c.hitDiceSpent=spent+count;
-  if(typeof window.syncBattlePointMaximum==='function')window.syncBattlePointMaximum();
-  const oldBattle=Number(c.battlePoints)||0;c.battlePoints=Math.max(0,Number(c.battlePointsMax)||0);
-  let warlockNote='';
-  if(typeof window.normalizedClass==='function'&&window.normalizedClass(c)==='колдун'){
-   const old=Number(c.spellPoints)||0;c.spellPoints=Math.max(0,Number(c.spellPointsMax??window.calculatedSpellPointMaximum?.(c))||0);warlockNote=' Очки колдуна: '+old+' → '+c.spellPoints+'.';
-  }
+ let restBusy=false;
+ const ensureRestState=c=>{
   if(!Array.isArray(c.resources))c.resources=[];
-  c.resources.forEach(r=>{if(r.reset==='short')r.current=r.max});
-  if(typeof window.resourceLog==='function')window.resourceLog('Короткий отдых (1 час): боевые очки '+oldBattle+' → '+c.battlePoints+'; кости хитов потрачены '+count+'. Восстановлено ОЗ: '+healing+'.'+warlockNote);
-  window.save?.();renderAfterRest();
-  alert('Короткий отдых завершён.\nВосстановлено ОЗ: '+healing+' ('+(rolls.join('; ')||'кости хитов не тратились')+').\nБоевые очки: '+c.battlePoints+'/'+c.battlePointsMax+'.');
+  if(!Array.isArray(c.resourceLogs))c.resourceLogs=[];
+  if(!c.abilities||typeof c.abilities!=='object')c.abilities={};
+  if(!Number.isFinite(Number(c.abilities.con)))c.abilities.con=10;
+ };
+ window.shortRest=function(){
+  if(restBusy)return;restBusy=true;
+  try{
+   const c=window.char();if(!c)return;ensureRestState(c);
+   const level=Math.max(1,Math.min(20,Number(c.level)||1)),spent=Math.max(0,Math.min(level,Number(c.hitDiceSpent)||0)),available=level-spent;
+   const raw=prompt('Короткий отдых длится 1 час. Сколько костей хитов потратить для восстановления здоровья? Доступно: '+available+'. Введи 0, если не тратишь кости.','0');
+   if(raw===null)return;
+   const count=Number(raw);if(!Number.isInteger(count)||count<0||count>available)return alert('Можно потратить от 0 до '+available+' костей хитов.');
+   const dieMatch=String(c.hitdie||'d8').match(/[dк]\s*(\d+)/i),sides=Number(dieMatch?.[1]||8),con=Math.floor((Number(c.abilities.con||10)-10)/2);
+   let rolls=[],healing=0;
+   for(let i=0;i<count;i++){const die=1+Math.floor(Math.random()*sides),gain=Math.max(0,die+con);rolls.push(die+' '+(con>=0?'+':'−')+' '+Math.abs(con)+' = '+gain);healing+=gain}
+   const oldHP=Math.max(0,Number(c.hp)||0),maxHP=Math.max(1,Number(c.maxhp)||1);
+   c.hp=Math.min(maxHP,oldHP+healing);c.hitDiceSpent=spent+count;
+   if(typeof window.syncBattlePointMaximum==='function')window.syncBattlePointMaximum();
+   const oldBattle=Number(c.battlePoints)||0;c.battlePoints=Math.max(0,Number(c.battlePointsMax)||0);
+   let warlockNote='';
+   if(typeof window.normalizedClass==='function'&&window.normalizedClass(c)==='колдун'){
+    const old=Number(c.spellPoints)||0;c.spellPoints=Math.max(0,Number(c.spellPointsMax??window.calculatedSpellPointMaximum?.(c))||0);warlockNote=' Очки колдуна: '+old+' → '+c.spellPoints+'.';
+   }
+   c.resources.forEach(r=>{if(r.reset==='short')r.current=r.max});
+   if(typeof window.resourceLog==='function')window.resourceLog('Короткий отдых (1 час): боевые очки '+oldBattle+' → '+c.battlePoints+'; кости хитов потрачены '+count+'. Восстановлено ОЗ: '+healing+'.'+warlockNote);
+   window.save?.();renderAfterRest();
+   alert('Короткий отдых завершён.\\nВосстановлено ОЗ: '+healing+' ('+(rolls.join('; ')||'кости хитов не тратились')+').\\nБоевые очки: '+c.battlePoints+'/'+c.battlePointsMax+'.');
+  }finally{restBusy=false}
  };
  window.longRest=function(){
-  const c=window.char();if(!c)return;
-  if(!confirm('Продолжительный отдых длится 8 часов. Подтверждаешь отдых у места благодати? Он восстановит здоровье, часть костей хитов и ресурсы.'))return;
-  const level=Math.max(1,Math.min(20,Number(c.level)||1)),spent=Math.max(0,Math.min(level,Number(c.hitDiceSpent)||0));
-  const regained=Math.min(spent,Math.max(1,Math.floor(level/2)));
-  const oldHP=Number(c.hp)||0,oldBattle=Number(c.battlePoints)||0,oldSpell=Number(c.spellPoints)||0,oldExhaustion=Math.max(0,Number(c.exhaustion)||0);
-  c.hp=Math.max(1,Number(c.maxhp)||1);c.thp=0;c.hitDiceSpent=spent-regained;
-  if(typeof window.syncBattlePointMaximum==='function')window.syncBattlePointMaximum();
-  c.battlePoints=Math.max(0,Number(c.battlePointsMax)||0);
-  if(typeof window.calculatedSpellPointMaximum==='function'){
-   c.spellPointsMax=Math.max(0,Number(window.calculatedSpellPointMaximum(c))||0);
-   c.spellPoints=c.spellPointsMax;
-  }else c.spellPoints=Math.max(0,Number(c.spellPointsMax)||0);
-  if(!Array.isArray(c.resources))c.resources=[];
-  c.resources.forEach(r=>{if(r.reset==='short'||r.reset==='long')r.current=r.max});
-  c.exhaustion=Math.max(0,oldExhaustion-1);
-  if(typeof window.resourceLog==='function')window.resourceLog('Продолжительный отдых (8 часов) у места благодати: ОЗ '+oldHP+' → '+c.hp+'; боевые очки '+oldBattle+' → '+c.battlePoints+'; очки заклинаний '+oldSpell+' → '+c.spellPoints+'; восстановлено костей хитов: '+regained+'; истощение '+oldExhaustion+' → '+c.exhaustion+'.');
-  window.save?.();renderAfterRest();
-  alert('Продолжительный отдых завершён.\nЗдоровье восстановлено полностью.\nВосстановлено костей хитов: '+regained+'.\nБоевые и обычные очки заклинаний восстановлены.\nИстощение: '+c.exhaustion+'.');
+  if(restBusy)return;restBusy=true;
+  try{
+   const c=window.char();if(!c)return;ensureRestState(c);
+   if(!confirm('Продолжительный отдых длится 8 часов. Подтверждаешь отдых у места благодати? Он восстановит здоровье, часть костей хитов и ресурсы.'))return;
+   const level=Math.max(1,Math.min(20,Number(c.level)||1)),spent=Math.max(0,Math.min(level,Number(c.hitDiceSpent)||0));
+   const regained=Math.min(spent,Math.max(1,Math.floor(level/2)));
+   const oldHP=Number(c.hp)||0,oldBattle=Number(c.battlePoints)||0,oldSpell=Number(c.spellPoints)||0,oldExhaustion=Math.max(0,Number(c.exhaustion)||0);
+   c.hp=Math.max(1,Number(c.maxhp)||1);c.thp=0;c.hitDiceSpent=spent-regained;
+   if(typeof window.syncBattlePointMaximum==='function')window.syncBattlePointMaximum();
+   c.battlePoints=Math.max(0,Number(c.battlePointsMax)||0);
+   if(typeof window.calculatedSpellPointMaximum==='function'){
+    c.spellPointsMax=Math.max(0,Number(window.calculatedSpellPointMaximum(c))||0);c.spellPoints=c.spellPointsMax;
+   }else c.spellPoints=Math.max(0,Number(c.spellPointsMax)||0);
+   c.resources.forEach(r=>{if(r.reset==='short'||r.reset==='long')r.current=r.max});
+   c.exhaustion=Math.max(0,oldExhaustion-1);
+   if(typeof window.resourceLog==='function')window.resourceLog('Продолжительный отдых (8 часов) у места благодати: ОЗ '+oldHP+' → '+c.hp+'; боевые очки '+oldBattle+' → '+c.battlePoints+'; очки заклинаний '+oldSpell+' → '+c.spellPoints+'; восстановлено костей хитов: '+regained+'; истощение '+oldExhaustion+' → '+c.exhaustion+'.');
+   window.save?.();renderAfterRest();
+   alert('Продолжительный отдых завершён.\\nЗдоровье восстановлено полностью.\\nВосстановлено костей хитов: '+regained+'.\\nБоевые и обычные очки заклинаний восстановлены.\\nИстощение: '+c.exhaustion+'.');
+  }finally{restBusy=false}
  };
  const oldRender=window.renderSheet;
  if(typeof oldRender==='function')window.renderSheet=function(){const result=oldRender.apply(this,arguments);updateRestStatus();return result};
