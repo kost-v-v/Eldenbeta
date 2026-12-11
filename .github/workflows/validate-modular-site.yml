@@ -172,7 +172,7 @@ jobs:
               try { char(); } catch (error) { unavailableRenderedSlotRejected = /Отображаемый лист/.test(error.message); }
               data.chars = [slotOne, slotTwo];
               current = 1;
-              window.renderSheet();
+              window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               const renderedSlotRestored = savedSheetRoot.dataset.characterSlot === '2' && char() === slotTwo;
               const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
               const sourcePicker = document.querySelector('[data-source-select="subclass"]');
@@ -195,7 +195,7 @@ jobs:
               const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
               data.chars = [onlyAssignedSlotTwo];
               current = 0;
-              window.renderSheet();
+              window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               window.openChar(0);
               const soleNonFirstDbSlotOpens = current === 0 && char() === onlyAssignedSlotTwo &&
                 currentCharacterSlot() === 2 &&
