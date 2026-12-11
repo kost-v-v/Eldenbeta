@@ -33,7 +33,7 @@ function renderAvatar(){
  let img=el.querySelector('img.sheet-avatar-image');
  if(c.avatarData){
   if(!img){img=document.createElement('img');img.className='sheet-avatar-image';img.alt='Портрет персонажа';el.replaceChildren(img)}
-  if(img.src!==c.avatarData)img.src=c.avatarData;
+  if(img.getAttribute('src')!==c.avatarData)img.src=c.avatarData;
   el.classList.add('has-photo');
  }else{img?.remove();el.classList.remove('has-photo');if(!el.textContent.trim())el.textContent='✦'}
 }
