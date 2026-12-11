@@ -252,10 +252,16 @@ async function pollCloudChanges(){
 setInterval(pollCloudChanges,5000);
 window.addEventListener('focus',()=>pollCloudChanges());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollCloudChanges()});
+function preferredCharacterSlot(){
+ const sheetRoot=document.getElementById('sheet');
+ // If a sheet is already visible, its rendered DB slot outranks stale in-memory pointers.
+ const renderedSlot=sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot)||null:null;
+ return renderedSlot||Number(activeCharacterSlot)||Number(data.chars?.[current]?._slot)||null;
+}
+window.eldenbetaPreferredCharacterSlot=preferredCharacterSlot;
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
- const sheetRoot=document.getElementById('sheet');
- const rememberedSlot=Number(activeCharacterSlot)||(sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot):0)||Number(data.chars?.[current]?._slot)||null;
+ const rememberedSlot=preferredCharacterSlot();
  try{
   const activeSession=await client.auth.getSession();if(activeSession.error)throw activeSession.error;session=activeSession.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
   const profile=await client.from('campaign_members').upsert({user_id:user.id,email:user.email||''},{onConflict:'user_id'});if(profile.error)throw profile.error;
