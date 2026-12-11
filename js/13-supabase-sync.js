@@ -134,8 +134,9 @@ async function saveCloud(snapshot){
  }
 }
 async function flushSaveQueue(){
- if(!user||!loaded||!pendingSnapshot)return;
+ if(!user||!loaded||!pendingSnapshot){timer=null;return}
  if(writing){clearTimeout(timer);timer=setTimeout(flushSaveQueue,180);return}
+ timer=null;
  const snapshot=pendingSnapshot;pendingSnapshot=null;writing=true;
  let retryPaused=false;
  try{
