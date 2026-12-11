@@ -34,6 +34,17 @@ function mod(n){return Math.floor((Number(n||10)-10)/2)}
 function sign(n){return n>=0?'+'+n:String(n)}
 function prof(c){return 2+Math.floor((Number(c.level||1)-1)/4)}
 function char(){
+ // While the sheet is visible, its rendered slot is the identity of the controls on screen.
+ // Resolve interactions against that slot, not a stale active pointer left by an async refresh.
+ const sheetRoot=document.getElementById('sheet');
+ const renderedSlot=sheetRoot?.classList.contains('active')&&renderingCharacterSheet===0?Number(sheetRoot.dataset.characterSlot)||null:null;
+ if(renderedSlot!==null){
+  const visibleMatches=data.chars.filter(c=>Number(c?._slot)===renderedSlot);
+  if(visibleMatches.length!==1)throw new Error('Видимый лист персонажа больше не доступен. Обнови список и выбери персонажа заново.');
+  activeCharacterSlot=renderedSlot;
+  current=data.chars.indexOf(visibleMatches[0]);
+  return visibleMatches[0];
+ }
  if(activeCharacterSlot!==null){
   const matches=data.chars.filter(c=>Number(c?._slot)===Number(activeCharacterSlot));
   if(matches.length!==1)throw new Error('Активный лист персонажа больше не доступен. Выбери персонажа из списка.');

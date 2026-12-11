@@ -101,7 +101,7 @@ async function reloadChars(){
    const sheetRoot=document.getElementById('sheet');
    const renderedSlot=sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot)||null:null;
    const indexedSlot=Number(data.chars?.[current]?._slot)||null;
-   const selectedSlot=Number(activeCharacterSlot)||renderedSlot||indexedSlot;
+   const selectedSlot=renderedSlot||Number(activeCharacterSlot)||indexedSlot;
    const selectedCharacter=selectedSlot===null?data.chars?.[current]:data.chars.find(c=>Number(c._slot)===selectedSlot);
    const before=JSON.stringify(charPayload(selectedCharacter));
    const merged=[];let dirty=false;
