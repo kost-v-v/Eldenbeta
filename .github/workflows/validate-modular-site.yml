@@ -110,6 +110,7 @@ jobs:
           const sheetIsolation = await page.evaluate(() => {
             const originalChars = data.chars;
             const originalCurrent = current;
+            const originalActiveCharacterSlot = activeCharacterSlot;
             const originalSave = window.save;
             const originalShow = window.show;
             const originalSelectSection = window.selectSheetSection;
@@ -123,6 +124,7 @@ jobs:
               const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория', subclass: 'Подкласс второго', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса второго', description: 'Только второй лист' }], hp: 19, maxhp: 20 };
               data.chars = [slotOne, slotTwo];
               current = 0;
+              activeCharacterSlot = 1;
               window.save = () => {};
               window.show = () => {};
               window.selectSheetSection = () => {};
@@ -168,10 +170,12 @@ jobs:
               const savedSheetRoot = document.getElementById('sheet');
               const renderedSlotBeforeRemoval = savedSheetRoot.dataset.characterSlot;
               data.chars = [slotOne];
+              activeCharacterSlot = 2;
               let unavailableRenderedSlotRejected = false;
-              try { char(); } catch (error) { unavailableRenderedSlotRejected = /Отображаемый лист/.test(error.message); }
+              try { char(); } catch (error) { unavailableRenderedSlotRejected = /Активный лист персонажа/.test(error.message); }
               data.chars = [slotOne, slotTwo];
               current = 1;
+              activeCharacterSlot = 2;
               window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               const renderedSlotRestored = savedSheetRoot.dataset.characterSlot === '2' && char() === slotTwo;
               const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
@@ -200,6 +204,7 @@ jobs:
               const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
               data.chars = [onlyAssignedSlotTwo];
               current = 0;
+              activeCharacterSlot = 2;
               window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               window.openChar(0);
               const soleNonFirstDbSlotOpens = current === 0 && char() === onlyAssignedSlotTwo &&
@@ -210,6 +215,7 @@ jobs:
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
+              activeCharacterSlot = originalActiveCharacterSlot;
               window.save = originalSave;
               window.show = originalShow;
               window.selectSheetSection = originalSelectSection;
@@ -224,7 +230,7 @@ jobs:
           if (!Object.values(sheetIsolation).every(Boolean)) {
             throw new Error('Two-sheet isolation regression: ' + JSON.stringify(sheetIsolation));
           }
-          console.log('Two-sheet browser regression passed: race, class, background, source cards and subclass selectors stay isolated; changing HP rerenders only the active sheet.');
+          console.log('Two-sheet browser regression passed: stable active slot, race, class, background, source cards and subclass selectors stay isolated; changing HP rerenders only the active sheet.');
           await browser.close();
           if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
           if (failedRequests.length) throw new Error('Failed resource requests: ' + failedRequests.join(' | '));
