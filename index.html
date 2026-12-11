@@ -13,7 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/eldenbeta-icon.svg"/>
 <link rel="apple-touch-icon" href="assets/eldenbeta-icon.svg"/>
 <title>The Lands Between — Система отряда</title>
-<link rel="stylesheet" href="css/site.css?v=20261211-8">
+<link rel="stylesheet" href="css/site.css?v=20261211-9">
 
 
 
@@ -103,7 +103,7 @@
 <label>Предыстория<input data-key="background" id="c-background"/></label>
 <label>Мировоззрение<input data-key="alignment" id="c-alignment"/></label>
 <label>Уровень (1–20)<input data-key="level" id="c-level" max="20" min="1" type="number"/></label>
-<label>Руны персонажа<input data-key="runes" id="c-runes" min="0" type="number"/></label>
+
 </div>
 </div>
 <div class="panel">
@@ -245,7 +245,7 @@
 <div class="db-index-head"><div><div class="db-kicker">АРСЕНАЛ · ОСОБОЕ ОРУЖИЕ</div><h3>Особое оружие</h3><p>Текстовый справочник по книгам: поиск работает по названиям и полным описаниям.</p></div><div class="db-count">261 записей</div></div>
 <div class="db-tools"><input aria-label="Поиск по справочнику" class="db-search" data-index-search="weaponry" placeholder="Поиск по названию предмета…" type="search"/><select aria-label="Сортировка" class="db-sort" data-index-sort="weaponry"><option value="title">По названию</option><option value="page">По источнику</option></select></div>
 <div class="db-results" id="weaponryResults"></div>
-<script src="data/01-weaponryData.js?v=20261211-2"></script>
+<script src="data/01-weaponryData.js?v=20261211-2?v=20261211-2"></script>
 </div><div id="weaponCatalog" style="display:none"></div></div></section><section class="view" id="artifacts"><div class="eyebrow">РЕЛИКВИИ МЕЖДУЗЕМЬЯ</div><h2>Артефакты и снаряжение</h2><p class="muted">Полный каталог предметов из Руководства мастера, страницы 65–93: доспехи, талисманы, кристальные слёзы, расходники и снаряжение.</p><div class="panel"><div class="db-index" id="artifactIndex">
 <div class="db-index-head"><div><div class="db-kicker">РЕЛИКВИИ · СНАРЯЖЕНИЕ</div><h3>Артефакты и снаряжение</h3><p>Текстовый справочник по книгам: поиск работает по названиям и полным описаниям.</p></div><div class="db-count">206 предметов · стр. 65–93</div></div>
 <div class="db-tools"><input aria-label="Поиск по справочнику" class="db-search" data-index-search="artifact" placeholder="Поиск по названию предмета…" type="search"/><select aria-label="Сортировка" class="db-sort" data-index-sort="artifact"><option value="title">По названию</option><option value="page">По источнику</option></select></div>
@@ -281,7 +281,7 @@
 <div class="db-index-head"><div><div class="db-kicker">КНИГА ИГРОКА И РУКОВОДСТВО МАСТЕРА · СТР. 103–125</div><h3>Каталог Пеплов войны</h3><p>Пепел, сродство и навык вынесены в отдельные поля. Описания навыков приведены по книгам без пересказа.</p></div><div class="db-count">152 записи</div></div>
 <div class="db-tools"><input aria-label="Поиск по справочнику" class="db-search" data-index-search="ash" placeholder="Поиск по названию предмета…" type="search"/><select aria-label="Сортировка" class="db-sort" data-index-sort="ash"><option value="title">По названию</option><option value="page">По источнику</option></select></div>
 <div class="db-results" id="ashResults"></div>
-<script src="data/04-ashData.js?v=20261211-3"></script>
+<script src="data/04-ashData.js?v=20261211-4?v=20261211-3"></script>
 </div></div></section><section class="view" id="subclasses"><div class="eyebrow">ПУТИ ИСКАТЕЛЕЙ ПРИКЛЮЧЕНИЙ</div><h2>Подклассы</h2><p class="muted">Подклассы из Книги игрока. Открывайте нужный путь, чтобы прочитать его особенности и умения по уровням.</p><div class="panel"><div class="db-index" id="subclassIndex">
 <div class="db-index-head"><div><div class="db-kicker">КНИГА ИГРОКА · 5-я РЕДАКЦИЯ</div><h3>Подклассы персонажей</h3><p>Только игровые подклассы: класс, путь и полные описания особенностей.</p></div><div class="db-count">15 подклассов · полные описания</div></div>
 <div class="db-tools"><input aria-label="Поиск по справочнику" class="db-search" data-index-search="subclass" placeholder="Поиск по названию предмета…" type="search"/><select aria-label="Сортировка" class="db-sort" data-index-sort="subclass"><option value="title">По названию</option><option value="page">По источнику</option></select></div>
@@ -346,7 +346,7 @@
 
 <script src="js/10.js"></script>
 <script id="v39-ash-filters" src="js/11-v39-ash-filters.js?v=20261211-2"></script>
-<script id="v42-requested-fixes" src="js/12-v42-requested-fixes.js?v=20261211-3"></script>
+<script id="v42-requested-fixes" src="js/12-v42-requested-fixes.js?v=20261211-4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js?v=20261211-8"></script>
 <script id="eldenbeta-default-sheet-section" src="js/14-default-sheet-section.js?v=20261211-2"></script>
@@ -354,6 +354,6 @@
 <script id="eldenbeta-sheet-section-transitions" src="js/16-sheet-section-transitions.js?v=20261211-2"></script>
 <script id="eldenbeta-avatar-crop" src="js/17-avatar-crop.js?v=20261211-3"></script>
 <script id="eldenbeta-reliability-fixes" src="js/18-reliability-fixes.js?v=20261211-1"></script>
-<script id="eldenbeta-stability-rest" src="js/19-stability-rest-and-catalog-fixes.js?v=20261211-2"></script>
+<script id="eldenbeta-stability-rest" src="js/19-stability-rest-and-catalog-fixes.js?v=20261211-3"></script>
 </body>
 </html>
