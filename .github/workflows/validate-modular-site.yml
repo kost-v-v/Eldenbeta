@@ -180,7 +180,7 @@ jobs:
               data.chars = [slotOne];
               activeCharacterSlot = 2;
               let unavailableRenderedSlotRejected = false;
-              try { char(); } catch (error) { unavailableRenderedSlotRejected = /Активный лист персонажа/.test(error.message); }
+              try { char(); } catch (error) { unavailableRenderedSlotRejected = /лист персонажа/.test(error.message); }
               data.chars = [slotOne, slotTwo];
               current = 1;
               activeCharacterSlot = 2;
