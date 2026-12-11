@@ -302,7 +302,7 @@ jobs:
           }, {first,second});
           await cloudPage.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
             status:200,contentType:'application/javascript',
-            body: String.raw\`(() => {
+            body: String.raw`(() => {
               const session={user:{id:'test-master',email:'master@example.test',app_metadata:{role:'master'}}};
               let releaseProfile;
               const profileWait=new Promise(resolve=>{releaseProfile=resolve});
@@ -327,7 +327,7 @@ jobs:
                 removeChannel:async()=>({})
               };
               window.supabase={createClient:()=>client};
-            })();\`
+            })();`
           }));
           await cloudPage.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle'});
           await cloudPage.waitForFunction(()=>document.getElementById('cloudAuthPanel')?.classList.contains('signed-in'));
