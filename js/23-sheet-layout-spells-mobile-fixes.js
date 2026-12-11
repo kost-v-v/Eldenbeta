@@ -85,7 +85,7 @@
   if(typeof window.renderResources==='function')window.renderResources();
   renderSpellCards();
  }
- const oldRender=window.renderSheet;if(typeof oldRender==='function')window.renderSheet=function(){const result=oldRender.apply(this,arguments);refresh();return result};
+ (window.eldenbetaSheetRenderCallbacks||(window.eldenbetaSheetRenderCallbacks=[])).push(refresh);
  const oldUpdate=window.updateDerived;if(typeof oldUpdate==='function')window.updateDerived=function(){const r=oldUpdate.apply(this,arguments);refreshSpellStats();return r};
  const oldSpellRender=window.renderSpells;if(typeof oldSpellRender==='function')window.renderSpells=function(){const r=oldSpellRender.apply(this,arguments);installSpellAbility();renderSpellCards();return r};
  const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);const c=current(),avatar=$('heroAvatar');if(avatar&&c){avatar.style.backgroundImage=c.avatarData?'url("'+String(c.avatarData).replace(/["\\\\]/g,'')+'")':'';avatar.textContent=c.avatarData?'':'✦';avatar.classList.toggle('has-photo',!!c.avatarData)}return r};
