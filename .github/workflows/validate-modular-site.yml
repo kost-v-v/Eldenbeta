@@ -191,6 +191,8 @@ jobs:
                 char() === slotTwo && sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
               // A focused modal control must not block a cloud refresh of the rest of the active sheet.
+              window.openHealthModal();
+              hpInput.value = '2';
               hpInput.focus();
               document.getElementById('c-race').value = 'Нумен';
               window.eldenbetaRefreshCharacterSheet();
