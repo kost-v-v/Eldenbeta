@@ -251,6 +251,8 @@ jobs:
                 sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') &&
                 document.getElementById('spellList').textContent.includes('SPELL SECOND');
+              // Reset the visible sheet to slot 1 before testing openChar with show intentionally stubbed.
+              window.openChar(0);
               window.show = () => {};
               const renderSheetBeforeOpen = window.renderSheet;
               let renderSheetCallsForOpen = 0;
@@ -270,7 +272,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, visibleSlotWinsDuringCloudStart, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, refreshAnchorsToVisibleSlot, refreshAnchorDetails, crossSlotFocusValueNotRestored, crossSlotDetails, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, visibleSlotWinsDuringCloudStart, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, refreshAnchorsToVisibleSlot, refreshAnchorDetails, crossSlotFocusValueNotRestored, crossSlotDetails, firstSourceUiCorrect, openCardSecondSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
