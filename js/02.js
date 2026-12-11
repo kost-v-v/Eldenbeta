@@ -10,13 +10,14 @@ for(const c of data.chars){if(c.runes===undefined)c.runes=Number(c.xp||0);delete
 if(data.runes===undefined)data.runes=Number(data.gold||0);delete data.gold;
 // v3: extend existing v2 data without deleting any character, inventory or transaction fields
 for(const c of data.chars){c.goals=String(c.goals||'');c.notes=String(c.notes||'');delete c.spellPoints;delete c.spellPointsMax;c.battlePoints=Number.isFinite(c.battlePoints)?c.battlePoints:0;c.battlePointsMax=Number.isFinite(c.battlePointsMax)?c.battlePointsMax:0;c.resourceLogs=Array.isArray(c.resourceLogs)?c.resourceLogs.filter(x=>!(/обычных очков|заклинание \\d+-го уровня/i).test(String(x.message||''))):[];}
+data.chars=(Array.isArray(data.chars)?data.chars:[]).map((c,i)=>{const slot=Number(c?._slot);return {...c,_slot:Number.isInteger(slot)&&slot>0?slot:i+1}});current=Number(data.chars[0]?._slot)||1;
 data.mapMarks=Array.isArray(data.mapMarks)?data.mapMarks:[];data.chars.forEach((c,i)=>{if(/^Погасший\s+\d+$/i.test(c.name||''))c.name='';});data.chronicles=Array.isArray(data.chronicles)?data.chronicles:[];data.bestiary=Array.isArray(data.bestiary)?data.bestiary:[];data.lore=Array.isArray(data.lore)?data.lore:[];save();
 function log(action,detail,who='Система'){data.logs.unshift({date:new Date().toLocaleString('ru-RU'),action,detail,who});save();renderLogs()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mod(n){return Math.floor((Number(n||10)-10)/2)}
 function sign(n){return n>=0?'+'+n:String(n)}
 function prof(c){return 2+Math.floor((Number(c.level||1)-1)/4)}
-function char(){const slot=Number(current);return data.chars.find(c=>Number(c._slot)===slot)||data.chars[0]}
+function char(){const slot=Number(current),matches=data.chars.filter(c=>Number(c._slot)===slot);if(matches.length!==1)throw new Error('Активный лист со слотом '+slot+' недоступен или имеет повторяющийся ID. Выбери доступного персонажа.');return matches[0]}
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='sheet'){renderSheet();selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}window.scrollTo(0,0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function toggleRole(){master=!master;document.getElementById('roleLabel').textContent=master?'РЕЖИМ МАСТЕРА · ДЕМО':'РЕЖИМ ИГРОКА · ДЕМО'}
