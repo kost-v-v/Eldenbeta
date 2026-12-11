@@ -22,8 +22,8 @@ function renderCards(){
   const pips=total?'<div class="lss-slot-pips">'+Array.from({length:Math.min(20,total)},(_,j)=>'<button type="button" class="lss-slot-pip '+(j<total-spent?'ready':'spent')+'" data-slot-toggle="'+lv+'" data-slot-index="'+j+'" aria-label="Ячейка '+lv+' круга"></button>').join('')+'</div>':'';
   const icons='<div class="lss-spell-columns"><span title="Время накладывания">⌛</span><span title="Дистанция">▤</span><span title="Атака или спасбросок">⚔</span><span title="Компоненты">◇</span></div>';
   return '<section class="lss-spell-group"><div class="lss-spell-level"><b>'+(lv===0?'Заговоры':lv+'-й уровень')+'</b>'+pips+'</div>'+icons+groups.get(lv).map(({sp,i})=>{
-   const source=catalog.find(x=>x.name===sp.name)||{},desc=sp.description||sp.full||source.full||source.description||'',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',attack=sp.attack||sp.save||source.attack||'—',components=sp.components||source.components||'—',meta=[sp.school||source.school,sp.type||source.type].filter(Boolean).join(' · ');
-   return '<article class="lss-spell-card"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(sp.name||'Без названия')+'</div><div class="lss-spell-sub">'+(lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ')+(meta?' · '+esc(meta):'')+'</div></div><div class="lss-spell-actions"><span>'+(lv===0?'Бесплатно':'Ячейка '+lv+'+')+'</span><button class="lss-spell-cast" type="button" data-cast-spell="'+i+'" aria-label="Применить '+esc(sp.name)+'">✦</button></div><div class="lss-spell-facts"><span>'+esc(time)+'</span><span>'+esc(range)+'</span><span>'+esc(attack)+'</span><span>'+esc(components)+'</span></div>'+(damage.length?'<div class="lss-spell-damage">'+damage.map(x=>'<span class="lss-damage-dice">'+esc(x.dice)+'</span><span class="lss-damage-type">'+esc(x.type)+'</span>').join('')+'</div>':'')+(desc?'<details class="lss-spell-description"><summary>Описание</summary><div>'+esc(desc)+'</div></details>':'')+'</article>'
+   const source=catalog.find(x=>x.name===sp.name)||{},desc=sp.description||sp.full||source.full||source.description||'',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',attack=damage.length?damage.map(x=>x.dice).join(' / '):(sp.attack||sp.save||source.attack||'—'),components=sp.components||source.components||'—',meta=[sp.school||source.school,sp.type||source.type].filter(Boolean).join(' · ');
+   return '<article class="lss-spell-card"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(sp.name||'Без названия')+'</div><div class="lss-spell-sub">'+(lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ')+(meta?' · '+esc(meta):'')+'</div></div><div class="lss-spell-actions"><span>'+(lv===0?'Бесплатно':'Ячейка '+lv+'+')+'</span><button class="lss-spell-cast" type="button" data-cast-spell="'+i+'" aria-label="Применить '+esc(sp.name)+'">✦</button></div><div class="lss-spell-facts"><span>'+esc(time)+'</span><span>'+esc(range)+'</span><span>'+esc(attack)+'</span><span>'+esc(components)+'</span></div>'+(desc?'<details class="lss-spell-description"><summary>Описание</summary><div>'+esc(desc)+'</div></details>':'')+'</article>'
   }).join('')+'</section>'
  }).join('')||'<p class="muted">Заклинания не добавлены.</p>';
  root.dataset.lss24='1';
@@ -36,15 +36,19 @@ function renderCards(){
 function renderAvatar(){
  const c=current(),el=$('heroAvatar');if(!el||!c)return;
  const slot=Number(c._slot)||0,publicCard=(window.eldenbetaPublicCards||[]).find(x=>Number(x.slot)===slot);
- const src=(typeof c.avatarData==='string'&&c.avatarData.length>100?c.avatarData:'')||(typeof publicCard?.avatar_data==='string'&&publicCard.avatar_data.length>100?publicCard.avatar_data:'');
- if(src){el.textContent='';el.style.backgroundImage='url("'+src.replace(/["\\]/g,'')+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.classList.add('has-photo');el.setAttribute('aria-label','Портрет персонажа')}
- else{el.style.backgroundImage='none';el.classList.remove('has-photo');el.textContent='✦'}
+ const src=(typeof c.avatarData==='string'&&c.avatarData.startsWith('data:image/')?c.avatarData:'')||(typeof publicCard?.avatar_data==='string'&&publicCard.avatar_data.startsWith('data:image/')?publicCard.avatar_data:'');
+ let img=el.querySelector('img.sheet-avatar-image');
+ if(src){
+  if(!img){img=document.createElement('img');img.className='sheet-avatar-image';img.alt='Портрет персонажа';img.decoding='async';el.replaceChildren(img)}
+  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+  el.style.backgroundImage='none';el.classList.add('has-photo');el.setAttribute('aria-label','Портрет персонажа');
+ }else{if(img)img.remove();el.style.backgroundImage='none';el.classList.remove('has-photo');el.textContent='✦'}
 }
 function styles(){
  if($('eldenbeta-v25-styles'))return;const st=document.createElement('style');st.id='eldenbeta-v25-styles';st.textContent=`
- #heroAvatar.sheet-avatar{display:block!important;position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#100e0a!important}
- #heroAvatar.sheet-avatar.has-photo{color:transparent!important;text-indent:-9999px}
- #heroAvatar.sheet-avatar.has-photo::before,#heroAvatar.sheet-avatar.has-photo::after{display:none!important;content:none!important}
+ #heroAvatar.sheet-avatar{display:grid!important;place-items:center;position:relative;overflow:hidden;background:#100e0a!important;padding:0!important}#heroAvatar.sheet-avatar>.sheet-avatar-image{display:block!important;width:100%!important;height:100%!important;min-width:100%;min-height:100%;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:inherit!important;grid-area:1/1}
+ #heroAvatar.sheet-avatar.has-photo{color:transparent!important;text-indent:0!important}
+ #heroAvatar.sheet-avatar.has-photo::before,#heroAvatar.sheet-avatar.has-photo::after{display:none!important;content:none!important}#heroAvatar.sheet-avatar.has-photo>.sheet-avatar-image{visibility:visible!important;opacity:1!important}
  .lss-spell-group{width:100%;min-width:0;box-sizing:border-box}
  .lss-spell-columns{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;width:100%;box-sizing:border-box;padding:8px 22px 5px!important;text-align:center!important;align-items:center}
  .lss-spell-columns>span{display:block;min-width:0;text-align:center}
