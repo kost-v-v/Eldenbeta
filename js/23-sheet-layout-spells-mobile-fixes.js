@@ -89,7 +89,7 @@
  const oldUpdate=window.updateDerived;if(typeof oldUpdate==='function')window.updateDerived=function(){const r=oldUpdate.apply(this,arguments);refreshSpellStats();return r};
  const oldSpellRender=window.renderSpells;if(typeof oldSpellRender==='function')window.renderSpells=function(){const r=oldSpellRender.apply(this,arguments);installSpellAbility();renderSpellCards();return r};
  const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);const c=current(),avatar=$('heroAvatar');if(avatar&&c){avatar.style.backgroundImage=c.avatarData?'url("'+String(c.avatarData).replace(/["\\\\]/g,'')+'")':'';avatar.textContent=c.avatarData?'':'✦';avatar.classList.toggle('has-photo',!!c.avatarData)}return r};
- const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(i){const r=oldOpen.apply(this,arguments);window.renderSheet?.();window.renderSheetHero?.();return r};
+ // openChar already runs the full render chain through show('sheet'); extra redraw removed.
  document.addEventListener('change',e=>{if(e.target.matches('[data-key="level"],[data-key="klass"],[data-key^="ability"]'))refreshSpellStats()});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
 })();
