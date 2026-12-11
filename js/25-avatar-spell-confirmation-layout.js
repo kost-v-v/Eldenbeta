@@ -38,7 +38,7 @@ function renderAvatar(){
  const slot=Number(c._slot)||Number(window.currentCharacterSlot?.())||0;
  const publicCard=(window.eldenbetaPublicCards||[]).find(x=>Number(x.slot)===slot);
  const candidates=[c.avatarData,c.avatarOriginalData,c.avatar_data,publicCard?.avatar_data];
- const src=candidates.find(v=>typeof v==='string'&&/^(data:image\\/|https?:\\/\\/|\\/)/i.test(v.trim()))?.trim()||'';
+ const src=candidates.find(v=>{if(typeof v!=='string')return false;const value=v.trim();return value.startsWith('data:image/')||value.startsWith('https://')||value.startsWith('http://')||value.startsWith('/')})?.trim()||'';
  el.replaceChildren();el.style.backgroundImage='none';el.classList.toggle('has-photo',!!src);el.setAttribute('aria-label',src?'Портрет персонажа':'Нет портрета');
  if(!src){el.textContent='✦';return}
  const img=document.createElement('img');img.className='sheet-avatar-image';img.alt='Портрет персонажа';img.decoding='async';img.loading='eager';
