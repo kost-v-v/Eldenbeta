@@ -113,6 +113,7 @@ jobs:
             const originalSave = window.save;
             const originalShow = window.show;
             const originalSelectSection = window.selectSheetSection;
+            const originalUpdateDerived = window.updateDerived;
             try {
               const slotOne = { ...(originalChars[0] || {}), _slot: 1, name: 'TEST FIRST', race: 'Нумен', klass: 'Волшебник', background: 'Первая предыстория' };
               const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория' };
@@ -121,6 +122,7 @@ jobs:
               window.save = () => {};
               window.show = () => {};
               window.selectSheetSection = () => {};
+              window.updateDerived = () => {};
 
               window.selectChar('1');
               const secondInitial = current === 1 && char() === slotTwo &&
@@ -172,6 +174,7 @@ jobs:
               window.save = originalSave;
               window.show = originalShow;
               window.selectSheetSection = originalSelectSection;
+              window.updateDerived = originalUpdateDerived;
             }
           });
           if (!Object.values(sheetIsolation).every(Boolean)) {
