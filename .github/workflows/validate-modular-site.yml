@@ -239,6 +239,19 @@ jobs:
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого' &&
                 document.getElementById('spellList').textContent.includes('SPELL FIRST') &&
                 !document.getElementById('spellList').textContent.includes('SPELL SECOND');
+              // Exercise the real party-card route: openChar -> show('sheet') -> renderSheet.
+              // The existing test stubbed show(), so it did not validate the actual card-opening redraw.
+              window.show = originalShow;
+              window.openChar(1);
+              const openCardSecondSourceUiCorrect = document.getElementById('sheet').dataset.characterSlot === '2' &&
+                char() === slotTwo && document.getElementById('c-race').value === 'Раса второго обновлена' &&
+                document.getElementById('c-class').value === 'Воин' &&
+                document.getElementById('c-background').value === 'Предыстория второго обновлена' &&
+                sourcePicker?.value === 'Подкласс второго' &&
+                sourceTitles().includes('Карточка подкласса второго') &&
+                !sourceTitles().includes('Карточка подкласса первого') &&
+                document.getElementById('spellList').textContent.includes('SPELL SECOND');
+              window.show = () => {};
               const renderSheetBeforeOpen = window.renderSheet;
               let renderSheetCallsForOpen = 0;
               window.renderSheet = function(){renderSheetCallsForOpen++;return renderSheetBeforeOpen.apply(this,arguments)};
