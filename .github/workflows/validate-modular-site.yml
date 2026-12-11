@@ -191,6 +191,10 @@ jobs:
               activeCharacterSlot = 1;
               current = 0;
               const visibleSlotWinsOverStalePointer = char() === slotTwo && activeCharacterSlot === 2 && current === 1;
+              // Cloud auth can start after a visible slot was opened; that rendered slot must beat stale pointers.
+              activeCharacterSlot = 1;
+              current = 0;
+              const visibleSlotWinsDuringCloudStart = window.eldenbetaPreferredCharacterSlot() === 2;
               const secondSourceUiCorrect = sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
               const hpBefore = slotTwo.hp;
@@ -242,7 +246,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, crossSlotFocusValueNotRestored, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, visibleSlotWinsDuringCloudStart, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, crossSlotFocusValueNotRestored, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
