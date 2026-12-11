@@ -36,7 +36,7 @@
    const input=label.querySelector('input[type="checkbox"]');if(!input)return;
    const key=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!key)return;
    const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3);const name=textNodes.map(n=>n.textContent).join('').trim();textNodes.forEach(n=>n.textContent=' ');
-   const span=document.createElement('span');span.className='condition-name';span.textContent=name;label.appendChild(span);
+   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=key;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
    const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=key;label.appendChild(btn);
   });
  }
@@ -59,7 +59,7 @@
   document.body.appendChild(btn);
  }
  function hideDuplicateFields(){
-  ['c-race','c-background','c-level'].forEach(id=>{const el=$(id);if(!el)return;const label=el.closest('label');if(label)label.hidden=true;else el.hidden=true;});
+  ['c-race','c-background','c-level','inspirationToggle'].forEach(id=>{const el=$(id);if(!el)return;const label=el.closest('label');if(label)label.hidden=true;else el.hidden=true;});
   const box=document.querySelector('.character-source-pickers');if(box)box.querySelectorAll('button').forEach(b=>b.hidden=true);
  }
  function installSourceReplacement(){
