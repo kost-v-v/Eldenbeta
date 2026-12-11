@@ -1,4 +1,4 @@
-// v3: square crop, single replaceable portrait, and full-size portrait preview.
+// v4: keep a full-frame source image separately from the square sheet portrait.
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
@@ -20,10 +20,19 @@
   if(!img)return;const c=$('avatarCropCanvas'),ctx=c.getContext('2d'),w=640,h=640,scale=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*scale,dh=img.height*scale;
   x=Math.min(0,Math.max(w-dw,x));y=Math.min(0,Math.max(h-dh,y));ctx.clearRect(0,0,w,h);ctx.fillStyle='#090807';ctx.fillRect(0,0,w,h);ctx.drawImage(img,x,y,dw,dh);
  }
+ function compactOriginal(sourceImage){
+  const max=1600,scale=Math.min(1,max/Math.max(sourceImage.width,sourceImage.height));
+  const w=Math.max(1,Math.round(sourceImage.width*scale)),h=Math.max(1,Math.round(sourceImage.height*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(sourceImage,0,0,w,h);
+  return canvas.toDataURL('image/jpeg',.84);
+ }
  function save(){
   const source=$('avatarCropCanvas'),out=document.createElement('canvas');out.width=512;out.height=512;out.getContext('2d').drawImage(source,0,0,640,640,0,0,512,512);
   const c=currentChar();if(!c){alert('Лист персонажа не найден');return}
-  c.avatarData=out.toDataURL('image/jpeg',.84);paintPortrait();
+  c.avatarData=out.toDataURL('image/jpeg',.84);
+  c.avatarOriginalData=compactOriginal(img);
+  paintPortrait();
   if(typeof window.save==='function')window.save();
   if(typeof window.renderSheetHero==='function')window.renderSheetHero();
   if(typeof window.renderParty==='function')window.renderParty();
@@ -44,10 +53,10 @@
  function closePreview(){const m=$('avatarPreviewModal');if(m)m.classList.remove('open');document.removeEventListener('keydown',escPreview)}
  function escPreview(e){if(e.key==='Escape')closePreview()}
  window.openAvatarPreview=function(){
-  const c=currentChar();if(!c?.avatarData)return;
+  const c=currentChar();if(!c?.avatarData&&!c?.avatarOriginalData)return;
   let m=$('avatarPreviewModal');
   if(!m){m=document.createElement('div');m.id='avatarPreviewModal';m.className='avatar-preview-backdrop';m.innerHTML='<div class="avatar-preview-card" role="dialog" aria-modal="true" aria-label="Портрет персонажа"><button class="avatar-preview-close" type="button" aria-label="Закрыть">×</button><img alt="Портрет персонажа"/></div>';document.body.appendChild(m);m.querySelector('button').onclick=closePreview;m.onclick=e=>{if(e.target===m)closePreview()}}
-  m.querySelector('img').src=c.avatarData;m.classList.add('open');document.addEventListener('keydown',escPreview);
+  m.querySelector('img').src=c.avatarOriginalData||c.avatarData;m.classList.add('open');document.addEventListener('keydown',escPreview);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintPortrait,{once:true});else paintPortrait();
 })();
