@@ -10,12 +10,37 @@ function damageInfo(sp,source){
  const out=[];let m;while((m=rx.exec(raw))){const dice=(m[1]||m[2]||'').replace(/\s+/g,'').replace(/[kк]/gi,'к'),type=types[(m[3]||'').toLowerCase()]||(m[3]||'').toLowerCase();if(dice&&!out.some(x=>x.dice===dice&&x.type===type))out.push({dice,type})}
  return out;
 }
-function formatSpellDescription(raw){
+function formatSpellDescription(raw,meta={}){
+  let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
+  // Remove catalog metadata duplicated in the popup facts, including inline prefixes.
+  value=value.replace(/^\s*(?:заговор-молитва|заговор|ритуал|заклинание)(?:\s*\([^)]*\))?\s*(?=(?:время накладывания|время|дистанция|компоненты|длительность|урон)\s*:)/i,'');
+  const fields=[
+    ['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],
+    ['Компоненты',meta.components],['Длительность',meta.duration],['Урон',meta.damage]
+  ].filter(([,v])=>v&&v!=='—').sort((a,b)=>String(b[1]).length-String(a[1]).length);
+  let changed=true;
+  while(changed){
+    changed=false;
+    value=value.replace(/^\s+/,'');
+    for(const [label,expected] of fields){
+      const escaped=label.replace(/[.*+?^$()|[\]\\]/g,'\\function formatSpellDescription(raw){
   let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
   const metadata=/^\s*(?:время накладывания|время|дистанция|компоненты|длительность|урон|атака\s*\/\s*спасбросок)\s*:/i;
   const lines=value.split('\n');
   while(lines.length&&(!lines[0].trim()||metadata.test(lines[0])||/^\s*(?:заговор-молитва|ритуал|заклинание)\b/i.test(lines[0])))lines.shift();
   value=lines.join('\n').replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
+  return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
+}');
+      const match=value.match(new RegExp('^'+escaped+'\\s*:\\s*','i'));
+      if(!match)continue;
+      const rest=value.slice(match[0].length),expectedText=String(expected).trim();
+      if(rest.slice(0,expectedText.length).toLocaleLowerCase('ru')===expectedText.toLocaleLowerCase('ru')){
+        value=rest.slice(expectedText.length).replace(/^\s+/,'');
+        changed=true;break;
+      }
+    }
+  }
+  value=value.replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
   return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 }
 function renderCards(){
@@ -53,7 +78,7 @@ function openSpellPopup(index){
  modal.querySelector('#lssSpellModalTitle').textContent=sp.name||'Без названия';
  const facts=[['Время накладывания',time],['Дистанция',range],['Длительность',duration],['Урон',damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—'],['Компоненты',components]];
  modal.querySelector('.lss-spell-modal-facts').innerHTML=facts.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
- modal.querySelector('.lss-spell-modal-description').innerHTML=formatSpellDescription(desc);
+ modal.querySelector('.lss-spell-modal-description').innerHTML=formatSpellDescription(desc,{time,range,components,duration,damage:damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')});
  modal.classList.add('is-open');document.body.classList.add('lss-spell-modal-open');modal.querySelector('.lss-spell-modal-close').focus();
 }
 function closeSpellPopup(){const modal=$('lssSpellInfoModal');if(!modal)return;modal.classList.remove('is-open');document.body.classList.remove('lss-spell-modal-open')}
