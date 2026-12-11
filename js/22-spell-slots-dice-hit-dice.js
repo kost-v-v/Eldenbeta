@@ -26,8 +26,50 @@
  window.useCombatAbility=function(index){const c=window.char(),a=c.combatAbilities?.[index];if(!a)return;if(a.cost===null||a.cost===''||!Number.isFinite(Number(a.cost)))return alert('Для этого навыка не указана стоимость.');const cost=Math.max(0,Math.floor(Number(a.cost)));if(!cost)return alert('Стоимость навыка должна быть больше нуля.');const source=a.source||'Навык оружия';if(a.resourceType==='spellSlots'||a.resourceType==='spellPoints'){const payment=slotPayment(c,cost);if(!payment)return alert('Недостаточно ячеек заклинаний. Нужны ячейки, эквивалентные '+cost+' боевым очкам.');const levels=payment.levels.slice().sort((x,y)=>x-y),summary=levels.map(l=>l+'-го круга').join(', ');if(!confirm('Применить «'+a.name+'» за ячейки заклинаний?\n\nСтоимость: '+cost+' боевых очков.\nБудут потрачены ячейки: '+summary+' (эквивалент '+payment.value+' очков).'))return;payment.counts.forEach((n,i)=>c.spellSlotsUsed[i]=(c.spellSlotsUsed[i]||0)+n);if(typeof window.resourceLog==='function')window.resourceLog(source+': '+a.name+' — потрачены ячейки '+summary+' (эквивалент '+payment.value+' боевых очков).')}else{const now=Math.max(0,Number(c.battlePoints)||0);if(now<cost)return alert('Недостаточно боевых очков. Требуется '+cost+', доступно '+now+'.');c.battlePoints=now-cost;if(typeof window.resourceLog==='function')window.resourceLog(source+': '+a.name+' — −'+cost+' боевых очков. Остаток '+c.battlePoints+'.')}window.save?.();window.renderResources?.();refreshSlots();window.renderCombatAbilities?.()};
  const oldCombatRender=window.renderCombatAbilities;
  if(typeof oldCombatRender==='function')window.renderCombatAbilities=function(){const result=oldCombatRender.apply(this,arguments);document.querySelectorAll('#combatAbilityRows .combat-ability-row').forEach((row,i)=>{const select=row.querySelector('.combat-ability-settings select');if(!select)return;const a=window.char()?.combatAbilities?.[i],v=(a?.resourceType==='spellSlots'||a?.resourceType==='spellPoints')?'spellSlots':'battlePoints';select.innerHTML='<option value="battlePoints">Боевые очки</option><option value="spellSlots">Ячейки заклинаний (эквивалент)</option>';select.value=v});return result};
+ const norm=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const uniqueRows=kind=>{const rows=window.ELDEN_CATALOG_DATA?.[kind]||[],seen=new Set();return rows.filter(x=>{const key=norm(x.title||x.ash);if(!key||seen.has(key))return false;seen.add(key);return true})};
  const oldAddSkill=window.addCatalogCombatSkill;
- if(typeof oldAddSkill==='function')window.addCatalogCombatSkill=function(kind,index){if(kind==='ash'){const c=window.char(),raw=window.ELDEN_CATALOG_DATA?.ash||[],seen=new Set(),rows=raw.filter(x=>{const key=String(x.title||x.ash||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');if(!key||seen.has(key))return false;seen.add(key);return true}),item=rows[Number(index)],name=String(item?.skillName||item?.ash||item?.title||'').trim(),source='Пепел войны · '+String(item?.ash||item?.title||'');if(c&&Array.isArray(c.combatAbilities)&&c.combatAbilities.some(a=>String(a.source||'')===source&&String(a.name||'').trim().toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return true}return oldAddSkill.apply(this,arguments)};
+ if(typeof oldAddSkill==='function')window.addCatalogCombatSkill=function(kind,index){
+  if(kind==='ash'){
+   const ch=window.char(),item=uniqueRows('ash')[Number(index)],name=norm(item?.skillName||item?.ash||item?.title),source=norm('Пепел войны · '+(item?.ash||item?.title||''));
+   if(ch&&Array.isArray(ch.combatAbilities)&&ch.combatAbilities.some(a=>norm(a.source)===source&&norm(a.name)===name))return true;
+   const before=Array.isArray(ch?.combatAbilities)?ch.combatAbilities.length:0,result=oldAddSkill.apply(this,arguments);
+   (ch.combatAbilities||[]).slice(before).forEach(a=>{a.name=String(a.name||'').replace(/\s+/g,' ').trim()});
+   window.save?.();return result;
+  }
+  return oldAddSkill.apply(this,arguments);
+ };
+ function parseWeaponSkills(item){
+  const body=String(item?.body||''),re=/([^\n]+?)\s*\((\d+)\s*ОЗ\)\s*:\s*([\s\S]*?)(?=\n{2,}[А-ЯЁA-Z][^\n]{1,90}\s*\(\d+\s*ОЗ\)\s*:|$)/g;
+  const out=[];let m;while((m=re.exec(body))!==null)out.push({name:m[1].trim().replace(/[.]+$/,''),cost:Number(m[2]),description:m[3].trim()});return out;
+ }
+ function autoAddLinkedAsh(index){
+  const c=window.char(),weapon=uniqueRows('weaponry')[Number(index)];if(!c||!weapon)return;
+  const ashRows=uniqueRows('ash'),skills=parseWeaponSkills(weapon);if(!skills.length)return;
+  c.items=Array.isArray(c.items)?c.items:[];
+  let linked=0;
+  skills.forEach(skill=>{
+   const ashIndex=ashRows.findIndex(a=>norm(a.skillName||a.ash||a.title)===norm(skill.name));
+   if(ashIndex>=0){
+    const ash=ashRows[ashIndex],name=String(ash.ash||ash.title||'').replace(/\s+/g,' ').trim();
+    if(!c.items.some(x=>x.catalogType==='ash'&&norm(x.name)===norm(name))){
+     c.items.push({name,qty:1,category:'Пепел войны',source:ash.source||'Руководство мастера',catalogType:'ash',affinity:ash.affinity,compatible:ash.compatible,description:'Пепел: '+name+'\nСродство: '+(ash.affinity||'—')+'\nСовместимое оружие: '+(ash.compatible||'—')+'\nНавык: '+(ash.skillName||name)+'\nСтоимость: '+(ash.skillCost||skill.cost||'—')+' ОЗ\n\n'+(ash.skillDescription||skill.description||'')});
+    }
+    window.addCatalogCombatSkill?.('ash',ashIndex);linked++;
+   }else{
+    const source='Навык оружия · '+weapon.title;
+    if(!Array.isArray(c.combatAbilities)||!c.combatAbilities.some(a=>norm(a.name)===norm(skill.name)&&norm(a.source)===norm(source))){
+     window.addCombatAbility?.({name:String(skill.name).replace(/\s+/g,' ').trim(),cost:skill.cost,description:skill.description,resourceType:'battlePoints',source});
+    }
+   }
+  });
+  if(linked){window.save?.();window.renderPersonal?.();window.renderCombatAbilities?.();window.renderResources?.()}
+ }
+ const oldAddCatalogItem=window.addCatalogItem;
+ if(typeof oldAddCatalogItem==='function'&&!oldAddCatalogItem.__linkedAsh){
+  const wrapped=function(kind,index){const result=oldAddCatalogItem.apply(this,arguments);if(kind==='weaponry')autoAddLinkedAsh(index);return result};
+  wrapped.__linkedAsh=true;window.addCatalogItem=wrapped;
+ }
  function renderBleedingLevel(){
   const c=window.char?.(),grid=$('conditionGrid');if(!c||!grid)return;
   const active=Array.isArray(c.conditions)&&c.conditions.includes('bleeding');
