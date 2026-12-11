@@ -195,7 +195,7 @@ jobs:
               window.openChar(0);
               window.renderSheet = renderSheetBeforeOpen;
               const openCardUsesUiIndex = current === 0 && char() === slotOne;
-              const openCardRenderChainCountIsThree = renderSheetCallsForOpen === 3; console.log('openChar full render calls observed:',renderSheetCallsForOpen);
+              const openCardExtraRenderCountIsZero = renderSheetCallsForOpen === 0; console.log('extra openChar render calls observed:',renderSheetCallsForOpen);
 
               const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
               data.chars = [onlyAssignedSlotTwo];
@@ -206,7 +206,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardRenderChainCountIsThree, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
