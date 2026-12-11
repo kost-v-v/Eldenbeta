@@ -43,6 +43,8 @@ function char(){
  return data.chars[index];
 }
 function currentCharacterSlot(){const c=char();return Number(c?._slot)||Number(current)+1}
+// Resolve asynchronous character operations by immutable database slot, never by the currently selected index.
+function characterBySlot(slot){const id=Number(slot);if(!Number.isInteger(id)||id<1)return null;const matches=data.chars.filter(c=>Number(c?._slot)===id);return matches.length===1?matches[0]:null}
 function withCharacterSheetRender(callback){renderingCharacterSheet++;try{return callback()}finally{renderingCharacterSheet--}}
 window.eldenbetaWithCharacterSheetRender=withCharacterSheetRender
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='sheet'){withCharacterSheetRender(()=>renderSheet());selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}window.scrollTo(0,0)}
