@@ -1,7 +1,14 @@
 /* Shared campaign sync with database-enforced private character sheets. */
 (() => {
 'use strict';
-const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const authStore=(()=>{
+ const dbName='eldenbeta-auth-persistence',storeName='sessions';let dbPromise;
+ const db=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{if(!('indexedDB' in window))return reject(Error('IndexedDB недоступен'));const req=indexedDB.open(dbName,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(storeName))req.result.createObjectStore(storeName)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Не удалось открыть хранилище авторизации'))}));
+ const idb=async(mode,fn)=>{const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction(storeName,mode),st=tx.objectStore(storeName);let req;try{req=fn(st)}catch(e){reject(e);return}if(req){req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error)}else{tx.oncomplete=()=>resolve(null);tx.onerror=()=>reject(tx.error)}})};
+ return {getItem:async key=>{try{const v=await idb('readonly',st=>st.get(key));if(v!==null&&v!==undefined)return v}catch(e){console.warn('Auth IndexedDB read fallback',e)}try{const v=localStorage.getItem(key);if(v!==null){try{await idb('readwrite',st=>st.put(v,key))}catch(e){}return v}}catch(e){}return null},setItem:async(key,value)=>{try{await idb('readwrite',st=>st.put(value,key))}catch(e){console.warn('Auth IndexedDB write fallback',e);try{localStorage.setItem(key,value)}catch(x){console.error('Не удалось сохранить сессию авторизации',x)}}},removeItem:async key=>{try{await idb('readwrite',st=>st.delete(key))}catch(e){}try{localStorage.removeItem(key)}catch(e){}}};
+})();
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
 let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false,reloadInFlight=false;
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
@@ -12,7 +19,7 @@ const backup=()=>{try{localStorage.setItem('lb_party_v2',JSON.stringify(data))}c
 function authUI(session){const yes=!!session?.user;document.body.classList.toggle('cloud-ready',yes&&loaded);document.body.classList.toggle('is-master-account',yes&&isMaster);panel.classList.toggle('signed-in',yes);status.textContent=yes?'ОБЛАКО · '+(isMaster?'МАСТЕР':'УЧАСТНИК'):'ОБЛАКО · НЕ ВОЙДЕН';$('cloudSignedEmail').textContent=yes?session.user.email:'';logout.hidden=!yes;form.hidden=yes;if(layout)layout.setAttribute('aria-hidden',yes?'false':'true');const role=$('roleLabel');if(role)role.textContent=yes?(isMaster?'МАСТЕР КАМПАНИИ':'УЧАСТНИК КАМПАНИИ'):'НЕ АВТОРИЗОВАН';document.querySelector('.role')?.setAttribute('hidden','')}
 async function getShared(){const r=await client.from('campaign_state').select('data,updated_at').eq('id','main').maybeSingle();if(r.error)throw r.error;return r.data}
 async function getChars(){const r=await client.from('campaign_characters').select('slot,owner_user_id,character_data').order('slot');if(r.error)throw r.error;return(r.data||[]).map(x=>({...x.character_data,_slot:x.slot,_owner:x.owner_user_id}))}
-async function getPublicCards(){const r=await client.from('campaign_character_public').select('slot,name,player,race,klass,level,hp,maxhp,avatar_data').order('slot');if(r.error)throw r.error;publicCards=r.data||[]}
+async function getPublicCards(){const r=await client.from('campaign_character_public').select('slot,name,player,race,klass,level,hp,maxhp,avatar_data').order('slot');if(r.error)throw r.error;publicCards=r.data||[];window.eldenbetaPublicCards=publicCards}
 async function getMembers(){const r=await client.from('campaign_members').select('user_id,email').order('email');if(r.error)throw r.error;members=r.data||[]}
 function renderPublicParty(){
  if(!party)return;
