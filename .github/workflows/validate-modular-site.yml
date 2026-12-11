@@ -114,6 +114,10 @@ jobs:
             const originalShow = window.show;
             const originalSelectSection = window.selectSheetSection;
             const originalUpdateDerived = window.updateDerived;
+            const originalSheetRoot = document.getElementById('sheet');
+            const originalSheetActive = originalSheetRoot?.classList.contains('active') || false;
+            const originalRenderedSlot = originalSheetRoot?.dataset.characterSlot;
+            originalSheetRoot?.classList.add('active');
             try {
               const slotOne = { ...(originalChars[0] || {}), _slot: 1, name: 'TEST FIRST', race: 'Нумен', klass: 'Волшебник', background: 'Первая предыстория', subclass: 'Подкласс первого', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса первого', description: 'Только первый лист' }], hp: 15, maxhp: 20 };
               const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория', subclass: 'Подкласс второго', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса второго', description: 'Только второй лист' }], hp: 19, maxhp: 20 };
@@ -205,6 +209,11 @@ jobs:
               window.show = originalShow;
               window.selectSheetSection = originalSelectSection;
               window.updateDerived = originalUpdateDerived;
+              if(originalSheetRoot){
+                if(originalRenderedSlot===undefined)delete originalSheetRoot.dataset.characterSlot;
+                else originalSheetRoot.dataset.characterSlot=originalRenderedSlot;
+                if(!originalSheetActive)originalSheetRoot.classList.remove('active');
+              }
             }
           });
           if (!Object.values(sheetIsolation).every(Boolean)) {
