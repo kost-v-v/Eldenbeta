@@ -155,7 +155,17 @@ jobs:
                 document.getElementById('c-background').value === 'Предыстория второго обновлена';
               window.openChar(0);
               const openCardUsesUiIndex = current === 0 && char() === slotOne;
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, openCardUsesUiIndex };
+
+              const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
+              data.chars = [onlyAssignedSlotTwo];
+              current = 0;
+              window.renderSheet();
+              window.openChar(0);
+              const soleNonFirstDbSlotOpens = current === 0 && char() === onlyAssignedSlotTwo &&
+                currentCharacterSlot() === 2 &&
+                document.getElementById('charSelect').value === '0' &&
+                document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, openCardUsesUiIndex, soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
