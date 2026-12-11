@@ -58,6 +58,14 @@ function renderCurrentSheetPreservingFocus(){
  if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
  // Focus may belong to a health/rest modal outside #sheet; preserve that control too.
  const slotBefore=Number(root.dataset.characterSlot)||null;
+ // Re-anchor the renderer to the character already visible on screen. During render,
+ // char() intentionally ignores the DOM slot, so a stale activeCharacterSlot would
+ // otherwise redraw a different character into the currently open sheet.
+ if(slotBefore!==null){
+  const visibleMatches=data.chars.filter(c=>Number(c?._slot)===slotBefore);
+  if(visibleMatches.length!==1){console.warn('Не удалось безопасно обновить видимый лист: слот '+slotBefore+' недоступен или неоднозначен.');return}
+  setActiveCharacterSlot(slotBefore);
+ }
  const active=document.activeElement;
  const focused=active instanceof HTMLElement&&active!==document.body&&active!==document.documentElement?active:null;
  const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
