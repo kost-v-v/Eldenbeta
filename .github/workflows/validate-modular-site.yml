@@ -233,7 +233,7 @@ jobs:
               window.eldenbetaRefreshCharacterSheet();
               const crossSlotFocusValueNotRestored = document.getElementById('sheet').dataset.characterSlot === '1' &&
                 document.querySelector('[data-key="name"]').value === 'TEST FIRST' &&
-                !staleSlotInput.isConnected;
+                staleSlotInput.value !== 'UNSAVED SECOND CHARACTER VALUE';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого' &&
