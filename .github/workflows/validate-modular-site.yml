@@ -190,6 +190,14 @@ jobs:
               const hpChangeOnlySecond = slotTwo.hp === hpBefore - 2 && slotOne.hp === 15 &&
                 char() === slotTwo && sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
+              // A focused modal control must not block a cloud refresh of the rest of the active sheet.
+              hpInput.focus();
+              document.getElementById('c-race').value = 'Нумен';
+              window.eldenbetaRefreshCharacterSheet();
+              const focusedRefreshUpdatesIdentity = document.getElementById('c-race').value === 'Живой кувшин' &&
+                document.getElementById('c-class').value === 'Паладин' &&
+                document.getElementById('c-background').value === 'Вторая предыстория' &&
+                document.activeElement === hpInput && hpInput.value === '2';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого';
@@ -211,7 +219,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
@@ -230,7 +238,7 @@ jobs:
           if (!Object.values(sheetIsolation).every(Boolean)) {
             throw new Error('Two-sheet isolation regression: ' + JSON.stringify(sheetIsolation));
           }
-          console.log('Two-sheet browser regression passed: stable active slot, race, class, background, source cards and subclass selectors stay isolated; changing HP rerenders only the active sheet.');
+          console.log('Two-sheet browser regression passed: stable active slot, race, class, background, source cards and subclass selectors stay isolated; changing HP and refreshing while a modal control is focused updates the active sheet without losing focus.');
           await browser.close();
           if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
           if (failedRequests.length) throw new Error('Failed resource requests: ' + failedRequests.join(' | '));
