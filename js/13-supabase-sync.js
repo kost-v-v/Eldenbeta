@@ -57,13 +57,13 @@ function refresh(renderCurrent=true){
  try{renderPublicParty()}catch(e){console.warn(e)}
  if(renderCurrent&&document.getElementById('sheet')?.classList.contains('active')&&data.chars.length&&typeof renderSheet==='function'){
   if(document.querySelector('#sheet :focus'))pendingSheetRefresh=true;
-  else try{renderSheet()}catch(e){console.warn(e)}
+  else try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}
  }
  for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins','renderShared','renderTreasury'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}
  renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);
  if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party');
 }
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{renderSheet()}catch(e){console.warn(e)}}},0)});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}}},0)});
 async function reloadChars(){
  if(pendingSnapshot||writing){pendingCharReload=true;return}
  if(reloadInFlight){pendingCharReload=true;return}
@@ -98,7 +98,8 @@ async function reloadChars(){
    if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
    backup();
    const activeAfter=data.chars[current];
-   const changed=before!==JSON.stringify(charPayload(activeAfter));
+   const activeSlotAfter=Number(activeAfter?._slot)||null;
+   const changed=selectedSlot!==activeSlotAfter||before!==JSON.stringify(charPayload(activeAfter));
    refresh(changed);
    if(dirty)queueSave();
   }while(pendingCharReload&&!pendingSnapshot&&!writing);
