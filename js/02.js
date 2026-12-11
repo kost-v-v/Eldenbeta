@@ -10,13 +10,14 @@ for(const c of data.chars){if(c.runes===undefined)c.runes=Number(c.xp||0);delete
 if(data.runes===undefined)data.runes=Number(data.gold||0);delete data.gold;
 // v3: extend existing v2 data without deleting any character, inventory or transaction fields
 for(const c of data.chars){c.goals=String(c.goals||'');c.notes=String(c.notes||'');delete c.spellPoints;delete c.spellPointsMax;c.battlePoints=Number.isFinite(c.battlePoints)?c.battlePoints:0;c.battlePointsMax=Number.isFinite(c.battlePointsMax)?c.battlePointsMax:0;c.resourceLogs=Array.isArray(c.resourceLogs)?c.resourceLogs.filter(x=>!(/обычных очков|заклинание \\d+-го уровня/i).test(String(x.message||''))):[];}
+data.chars=(Array.isArray(data.chars)?data.chars:[]).map((c,i)=>{const slot=Number(c?._slot);return {...c,_slot:Number.isInteger(slot)&&slot>0?slot:i+1}});current=Number(data.chars[0]?._slot)||1;
 data.mapMarks=Array.isArray(data.mapMarks)?data.mapMarks:[];data.chars.forEach((c,i)=>{if(/^Погасший\s+\d+$/i.test(c.name||''))c.name='';});data.chronicles=Array.isArray(data.chronicles)?data.chronicles:[];data.bestiary=Array.isArray(data.bestiary)?data.bestiary:[];data.lore=Array.isArray(data.lore)?data.lore:[];save();
 function log(action,detail,who='Система'){data.logs.unshift({date:new Date().toLocaleString('ru-RU'),action,detail,who});save();renderLogs()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mod(n){return Math.floor((Number(n||10)-10)/2)}
 function sign(n){return n>=0?'+'+n:String(n)}
 function prof(c){return 2+Math.floor((Number(c.level||1)-1)/4)}
-function char(){const slot=Number(current);return data.chars.find(c=>Number(c._slot)===slot)||data.chars[0]}
+function char(){const slot=Number(current),matches=data.chars.filter(c=>Number(c._slot)===slot);if(matches.length!==1)throw new Error('Активный лист со слотом '+slot+' недоступен или имеет повторяющийся ID. Выбери доступного персонажа.');return matches[0]}
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='sheet'){renderSheet();selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}window.scrollTo(0,0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function toggleRole(){master=!master;document.getElementById('roleLabel').textContent=master?'РЕЖИМ МАСТЕРА · ДЕМО':'РЕЖИМ ИГРОКА · ДЕМО'}
@@ -149,7 +150,7 @@ function selectSheetSection(section,label){mountSheetSectionLayout();const root=
 document.querySelectorAll('#sheet [data-sheet-section]').forEach(b=>b.addEventListener('click',()=>selectSheetSection(b.dataset.sheetSection,b.textContent.trim())));
 function handleCharacterPhoto(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери файл изображения.');event.target.value='';return;}if(file.size>12*1024*1024){alert('Изображение слишком большое. Максимальный размер исходного файла — 12 МБ.');event.target.value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);char().avatarData=canvas.toDataURL('image/jpeg',0.84);save();renderSheetHero();};img.onerror=()=>alert('Не удалось прочитать изображение.');img.src=reader.result;};reader.readAsDataURL(file);}
 function removeCharacterPhoto(){char().avatarData='';save();renderSheetHero();}
-function init(){renderParty();renderSheet();renderShared();renderTreasury();renderLogs()}
+function init(){renderParty();if(data.chars.length)renderSheet();renderShared();renderTreasury();renderLogs()}
 
 function resourceLog(message){let c=char();c.resourceLogs.unshift({date:new Date().toLocaleString('ru-RU'),message});c.resourceLogs=c.resourceLogs.slice(0,40);log('Изменение ресурсов',message,c.name||'Персонаж '+(Number(current)||1));}
 function calculatedBattlePointMaximum(c){

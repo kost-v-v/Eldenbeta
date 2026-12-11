@@ -107,6 +107,51 @@ jobs:
           if ((await page.locator('#weaponryResults').locator('*').count()) === 0) {
             throw new Error('Weapon catalog did not render');
           }
+          const slotIsolation = await page.evaluate(() => {
+            const originalChars = data.chars;
+            const originalCurrent = current;
+            const originalShow = window.show;
+            const originalSelectSection = window.selectSheetSection;
+            const originalRenderSheet = window.renderSheet;
+            const originalRenderHero = window.renderSheetHero;
+            const originalRenderAvatar = window.renderAvatar;
+            try {
+              const onlySlotTwo = { ...(originalChars.find(c => Number(c._slot) === 2) || originalChars[1] || {}), _slot: 2 };
+              data.chars = [onlySlotTwo];
+              current = 1;
+              window.show = () => {};
+              window.selectSheetSection = () => {};
+              window.renderSheet = () => {};
+              window.renderSheetHero = () => {};
+              window.renderAvatar = () => {};
+              window.openChar(2);
+              const opensCorrectSlot = current === 2 && char() === onlySlotTwo;
+
+              const slotOne = { _slot: 1, name: 'TEST A', race: 'Нумен' };
+              const slotTwo = { _slot: 2, name: 'TEST B', race: 'Живой кувшин' };
+              data.chars = [slotOne, slotTwo];
+              current = 2;
+              char().race = 'TEST SLOT TWO';
+              const editsOnlySelectedSlot = slotOne.race === 'Нумен' && slotTwo.race === 'TEST SLOT TWO';
+
+              current = 99;
+              let staleSlotRejected = false;
+              try { char(); } catch (error) { staleSlotRejected = /99/.test(error.message); }
+              return { opensCorrectSlot, editsOnlySelectedSlot, staleSlotRejected };
+            } finally {
+              data.chars = originalChars;
+              current = originalCurrent;
+              window.show = originalShow;
+              window.selectSheetSection = originalSelectSection;
+              window.renderSheet = originalRenderSheet;
+              window.renderSheetHero = originalRenderHero;
+              window.renderAvatar = originalRenderAvatar;
+            }
+          });
+          if (!slotIsolation.opensCorrectSlot || !slotIsolation.editsOnlySelectedSlot || !slotIsolation.staleSlotRejected) {
+            throw new Error('Character slot isolation regression: ' + JSON.stringify(slotIsolation));
+          }
+          console.log('Character slot regression passed: a sole sheet at slot 2 opens, edits remain within the selected slot, and stale slot IDs fail closed.');
           await browser.close();
           if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
           if (failedRequests.length) throw new Error('Failed resource requests: ' + failedRequests.join(' | '));
