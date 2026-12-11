@@ -57,6 +57,7 @@ function renderCurrentSheetPreservingFocus(){
  const root=document.getElementById('sheet');
  if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
  // Focus may belong to a health/rest modal outside #sheet; preserve that control too.
+ const slotBefore=Number(root.dataset.characterSlot)||null;
  const active=document.activeElement;
  const focused=active instanceof HTMLElement&&active!==document.body&&active!==document.documentElement?active:null;
  const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
@@ -68,11 +69,16 @@ function renderCurrentSheetPreservingFocus(){
   if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
   else window.renderSheet();
  }catch(e){console.warn(e);return}
- // A cloud refresh must update every section, even while Safari/Chrome keeps focus
- // inside the sheet. Preserve only the actively edited text control, not stale sibling fields.
- if(focused&&focused.isConnected){
+ const slotAfter=Number(root.dataset.characterSlot)||null;
+ const sameCharacter=slotBefore!==null&&slotBefore===slotAfter;
+ // Preserve an in-progress edit only when the refresh still targets the same character.
+ // Reusing a focused DOM input after a slot switch can write the previous character's
+ // unsaved value into the newly selected character.
+ if(focused&&focused.isConnected&&sameCharacter){
   if(keepValue){focused.value=value;if(start!==null&&end!==null)try{focused.setSelectionRange(start,end,direction||'none')}catch(e){}}
   if(document.activeElement!==focused)try{focused.focus({preventScroll:true})}catch(e){focused.focus()}
+ }else if(focused&&focused.isConnected){
+  try{focused.blur()}catch(e){}
  }
  pendingSheetRefresh=false;
 }
