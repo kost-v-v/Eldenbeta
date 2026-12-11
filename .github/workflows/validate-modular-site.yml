@@ -209,6 +209,16 @@ jobs:
               window.eldenbetaRefreshCharacterSheet();
               const focusedRefreshDetails = {race:document.getElementById('c-race')?.value,klass:document.getElementById('c-class')?.value,background:document.getElementById('c-background')?.value,activeId:document.activeElement?.id,healthValue:hpInput.value,healthConnected:hpInput.isConnected};
               const focusedRefreshUpdatesIdentity = focusedRefreshDetails.race === 'Раса второго обновлена' && focusedRefreshDetails.klass === 'Воин' && focusedRefreshDetails.background === 'Предыстория второго обновлена' && document.activeElement === hpInput && hpInput.value === '2';
+              // A focused field from slot 2 must not be restored into slot 1 during a refresh.
+              window.selectChar('1');
+              const staleSlotInput = document.querySelector('[data-key="name"]');
+              staleSlotInput.value = 'UNSAVED SECOND CHARACTER VALUE';
+              staleSlotInput.focus();
+              setActiveCharacterSlot(1);
+              window.eldenbetaRefreshCharacterSheet();
+              const crossSlotFocusValueNotRestored = staleSlotInput.value === 'TEST FIRST' &&
+                document.activeElement !== staleSlotInput &&
+                document.getElementById('sheet').dataset.characterSlot === '1';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого' &&
@@ -232,7 +242,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, visibleSlotWinsOverStalePointer, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, crossSlotFocusValueNotRestored, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
