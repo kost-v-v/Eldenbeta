@@ -286,17 +286,17 @@
 <div class="db-index-head"><div><div class="db-kicker">КНИГА ИГРОКА · 5-я РЕДАКЦИЯ</div><h3>Подклассы персонажей</h3><p>Только игровые подклассы: класс, путь и полные описания особенностей.</p></div><div class="db-count">15 подклассов · полные описания</div></div>
 <div class="db-tools"><input aria-label="Поиск по справочнику" class="db-search" data-index-search="subclass" placeholder="Поиск по названию предмета…" type="search"/><select aria-label="Сортировка" class="db-sort" data-index-sort="subclass"><option value="title">По названию</option><option value="page">По источнику</option></select></div>
 <div class="db-results" id="subclassResults"></div>
-<script src="data/05-subclassData.js?v=20261211-3"></script>
+<script src="data/05-subclassData.js?v=20261211-1"></script>
 </div></div></section><section class="view" id="chronicles"><div class="eyebrow">ПАМЯТЬ О ПУТИ</div><h2>Хроники кампании</h2><p class="muted">Общие записи о событиях приключения. В этой версии записи хранятся в браузере.</p><div class="panel"><label>Заголовок записи<input id="chronTitle" placeholder="Например: Первая встреча с Маргитом"/></label><label style="margin-top:12px">События<textarea id="chronBody" placeholder="Что произошло? Какие решения принял отряд?"></textarea></label><button class="btn" onclick="addChronicle()" style="margin-top:12px">Добавить запись</button></div><div class="panel"><h3>Записи отряда</h3><div id="chronicleList"></div></div></section><section class="view" id="gm"><div class="eyebrow">ЗАЛ ПОВЕЛИТЕЛЯ</div><h2>Панель мастера</h2><p class="muted">Быстрый обзор кампании и инструменты ведущего. Это локальный режим одного браузера, не защищённая система аккаунтов.</p><div class="module-grid"><div class="panel"><h3>Состояние отряда</h3><div class="gm-stat" id="gmPartyCount">6</div><div class="small">Слотов персонажей</div><div id="gmPartySummary"></div></div><div class="panel"><h3>Бросок кубиков</h3><div class="row"><input id="diceFormula" placeholder="Например, 2d6+3" value="1d20+5"/><button class="btn" onclick="rollDice()">Бросить</button></div><div class="gm-stat" id="diceResult">—</div><div class="muted" id="diceBreakdown">Поддерживаются форматы NdX±B, например 2d6+3.</div></div></div><div class="panel"><h3>Секретная заметка мастера</h3><textarea id="gmPrivateNote" placeholder="Сюжетные секреты, планы NPC, скрытые события…" style="width:100%;min-height:130px"></textarea><button class="btn" onclick="saveGMNote()" style="margin-top:10px">Сохранить заметку</button><span class="small" id="gmSaveStatus" style="margin-left:10px"></span></div><div class="panel"><h3>Быстрые действия</h3><div class="row"><button class="btn secondary" onclick="show('party')">Открыть отряд</button><button class="btn secondary" onclick="show('worldmap')">Открыть карту</button><button class="btn secondary" onclick="show('bestiary')">Открыть бестиарий</button><button class="btn secondary" onclick="show('library')">Открыть библиотеку</button><button class="btn secondary" onclick="show('chronicles')">Открыть хроники</button></div></div></section></main></div>
 
 </div>
 <div class="footer">✧ ПУСТЬ БЛАГОДАТЬ УКАЗЫВАЕТ ТЕБЕ ПУТЬ ✧</div>
-<script src="data/07-spell-catalog.js"></script><script src="data/08-builtin-bestiary.js"></script><script src="data/09-er-extra.js"></script><script src="js/02.js?v=20261211-11"></script>
+<script src="data/07-spell-catalog.js"></script><script src="data/08-builtin-bestiary.js"></script><script src="data/09-er-extra.js"></script><script src="js/02.js?v=20261211-3"></script>
 <script src="data/06-raceData.js?v=20261211-1"></script>
 <script id="db-index-renderer-v11" src="js/03-db-index-renderer-v11.js?v=20261211-12"></script>
 <script id="catalog-add-to-character-v12" src="js/04-catalog-add-to-character-v12.js?v=20261211-2"></script>
 
-<script src="js/05.js?v=20261211-1"></script><script src="js/06.js"></script>
+<script src="js/05.js"></script><script src="js/06.js"></script>
 
 <div class="dice-modal-backdrop" id="diceModal" aria-hidden="true" onclick="if(event.target===this)closeDiceModal()"><div class="dice-modal-card" role="dialog" aria-modal="true" aria-labelledby="diceModalTitle"><button class="dice-modal-close" type="button" onclick="closeDiceModal()" aria-label="Закрыть">×</button><div class="dice-modal-eyebrow">БРОСОК КУБИКОВ</div><h2 id="diceModalTitle">Результат броска</h2><div class="dice-modal-total" id="diceModalTotal">—</div><div class="dice-modal-detail" id="diceModalDetail"></div><button class="btn dice-modal-ok" type="button" onclick="closeDiceModal()">Понятно</button></div></div>
 
@@ -348,19 +348,18 @@
 <script id="v39-ash-filters" src="js/11-v39-ash-filters.js?v=20261211-2"></script>
 <script id="v42-requested-fixes" src="js/12-v42-requested-fixes.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js?v=20261211-20"></script>
+<script id="eldenbeta-supabase-sync" src="js/13-supabase-sync.js?v=20261211-8"></script>
 <script id="eldenbeta-default-sheet-section" src="js/14-default-sheet-section.js?v=20261211-2"></script>
 <script id="eldenbeta-sheet-swipe-and-compact-auth" src="js/15-sheet-swipe-and-compact-auth.js?v=20261211-7"></script>
 <script id="eldenbeta-sheet-section-transitions" src="js/16-sheet-section-transitions.js?v=20261211-2"></script>
 <script id="eldenbeta-avatar-crop" src="js/17-avatar-crop.js?v=20261211-4"></script>
 <script id="eldenbeta-reliability-fixes" src="js/18-reliability-fixes.js?v=20261211-1"></script>
-<script id="eldenbeta-stability-rest" src="js/19-stability-rest-and-catalog-fixes.js?v=20261211-3"></script><script id="eldenbeta-lock-weapon-costs" src="js/20-lock-weapon-skill-costs.js?v=20261211-1"></script>
+<script id="eldenbeta-stability-rest" src="js/19-stability-rest-and-catalog-fixes.js?v=20261211-3"></script>
+<script id="eldenbeta-lock-weapon-costs" src="js/20-lock-weapon-skill-costs.js?v=20261211-1"></script>
 <script id="eldenbeta-sheet-enhancements" src="js/21-sheet-enhancements.js?v=20261211-4"></script>
 <script id="eldenbeta-spell-slots-dice-hit-dice" src="js/22-spell-slots-dice-hit-dice.js?v=20261211-7"></script>
 <script id="eldenbeta-sheet-layout-spells-mobile-fixes" src="js/23-sheet-layout-spells-mobile-fixes.js?v=20261211-2"></script>
-<!-- v3 avatar/spell renderer in js/25 supersedes the earlier v2 renderer. -->
+<!-- v3 renderer in js/25 supersedes the earlier v2 renderer. -->
 <script id="eldenbeta-avatar-spell-confirmation-layout" src="js/25-avatar-spell-confirmation-layout.js?v=20261211-2"></script>
-<!-- Removed active-character override: it conflicted with native character selection/rendering. -->
-
 </body>
 </html>
