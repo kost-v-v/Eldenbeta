@@ -56,7 +56,9 @@ function setSyncBase(snapshot){
 function renderCurrentSheetPreservingFocus(){
  const root=document.getElementById('sheet');
  if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
- const focused=root.contains(document.activeElement)?document.activeElement:null;
+ // Focus may belong to a health/rest modal outside #sheet; preserve that control too.
+ const active=document.activeElement;
+ const focused=active instanceof HTMLElement&&active!==document.body&&active!==document.documentElement?active:null;
  const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
  const value=keepValue?focused.value:null;
  const start=keepValue&&typeof focused.selectionStart==='number'?focused.selectionStart:null;
