@@ -43,7 +43,7 @@ function styles(){
  #sheet .sheet-avatar{position:relative;overflow:hidden;padding:0;isolation:isolate}
  #sheet .sheet-avatar-image{display:block;width:100%;height:100%;min-width:100%;min-height:100%;object-fit:cover;object-position:center;border-radius:inherit}
  #sheet .sheet-avatar.has-photo{background-image:none!important;background-color:#100e0a!important}
- .lss-spell-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 52px 4px 4px;color:var(--gold2);text-align:center;font-size:17px}
+ .lss-spell-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 4px 4px;color:var(--gold2);text-align:center;font-size:17px}
  .lss-spell-card{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:6px;margin:7px 0;padding:9px 10px;border:1px solid #75613c55;border-radius:8px;background:linear-gradient(105deg,#29251d,#1d1b17);color:var(--text);min-width:0}
  .lss-spell-main{min-width:0}.lss-spell-title{font-weight:750;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.lss-spell-sub{margin-top:4px;font-size:10px;color:var(--muted)}
  .lss-spell-actions{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:var(--gold2);white-space:nowrap}
@@ -51,7 +51,7 @@ function styles(){
  .lss-spell-facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:11px;font-weight:650;overflow-wrap:anywhere;min-width:0}
  .lss-spell-damage{grid-column:1/-1;padding:6px 8px;border-left:2px solid #a98a4c;background:#342817;color:#ead8aa;font-size:11px;line-height:1.4}
  .lss-spell-description{grid-column:1/-1;font-size:12px;min-width:0}.lss-spell-description summary{color:var(--gold2);cursor:pointer}.lss-spell-description div{padding:8px 2px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
- @media(max-width:600px){.lss-spell-columns{grid-template-columns:repeat(4,minmax(0,1fr));padding-right:48px;font-size:15px}.lss-spell-facts{grid-template-columns:repeat(4,minmax(0,1fr));font-size:10px}.lss-spell-card{gap:5px;padding:8px}.lss-spell-title{font-size:13px}}
+ @media(max-width:600px){.lss-spell-columns{grid-template-columns:repeat(4,minmax(0,1fr));padding-right:4px;font-size:15px}.lss-spell-facts{grid-template-columns:repeat(4,minmax(0,1fr));font-size:10px}.lss-spell-card{gap:5px;padding:8px}.lss-spell-title{font-size:13px}}
  `;document.head.appendChild(st)
 }
 const oldHero=window.renderSheetHero;
