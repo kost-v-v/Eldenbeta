@@ -57,6 +57,7 @@ function renderCurrentSheetPreservingFocus(){
  const root=document.getElementById('sheet');
  if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
  // Focus may belong to a health/rest modal outside #sheet; preserve that control too.
+ const previousSlot=Number(root.dataset.characterSlot)||null;
  const active=document.activeElement;
  const focused=active instanceof HTMLElement&&active!==document.body&&active!==document.documentElement?active:null;
  const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
@@ -68,11 +69,15 @@ function renderCurrentSheetPreservingFocus(){
   if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
   else window.renderSheet();
  }catch(e){console.warn(e);return}
- // A cloud refresh must update every section, even while Safari/Chrome keeps focus
- // inside the sheet. Preserve only the actively edited text control, not stale sibling fields.
+ const nextSlot=Number(root.dataset.characterSlot)||null;
+ const sameCharacter=previousSlot!==null&&nextSlot!==null&&previousSlot===nextSlot;
+ // Never carry an input value from one character into another during a cloud refresh.
+ // The new character's stored value must win; blur the old control to prevent a delayed
+ // change event from writing the previous character's text into the newly selected slot.
  if(focused&&focused.isConnected){
-  if(keepValue){focused.value=value;if(start!==null&&end!==null)try{focused.setSelectionRange(start,end,direction||'none')}catch(e){}}
-  if(document.activeElement!==focused)try{focused.focus({preventScroll:true})}catch(e){focused.focus()}
+  if(sameCharacter&&keepValue){focused.value=value;if(start!==null&&end!==null)try{focused.setSelectionRange(start,end,direction||'none')}catch(e){}}
+  if(!sameCharacter&&root.contains(focused)){focused.blur()}
+  else if(document.activeElement!==focused)try{focused.focus({preventScroll:true})}catch(e){focused.focus()}
  }
  pendingSheetRefresh=false;
 }
