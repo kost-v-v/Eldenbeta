@@ -73,10 +73,11 @@ async function reloadChars(){
    pendingCharReload=false;
    if(pendingSnapshot||writing){pendingCharReload=true;break}
    // Keep the selected character by its database slot, never by a transient array index.
-   const selectedSlot=Number(data.chars?.[current]?._slot)||null;
-   const before=JSON.stringify(charPayload(data.chars?.[current]));
    const remote=await getChars();
    if(pendingSnapshot||writing){pendingCharReload=true;break}
+   // Read the active slot only after the request: the user may switch sheets while it is in flight.
+   const selectedSlot=Number(data.chars?.[current]?._slot)||null;
+   const before=JSON.stringify(charPayload(data.chars?.[current]));
    const merged=[];let dirty=false;
    for(const rc of remote){
     const slot=Number(rc._slot);
