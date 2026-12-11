@@ -58,6 +58,14 @@ function renderCurrentSheetPreservingFocus(){
  if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
  // Focus may belong to a health/rest modal outside #sheet; preserve that control too.
  const slotBefore=Number(root.dataset.characterSlot)||null;
+ // Re-anchor the renderer to the character already visible on screen. During render,
+ // char() intentionally ignores the DOM slot, so a stale activeCharacterSlot would
+ // otherwise redraw a different character into the currently open sheet.
+ if(slotBefore!==null){
+  const visibleMatches=data.chars.filter(c=>Number(c?._slot)===slotBefore);
+  if(visibleMatches.length!==1){console.warn('Не удалось безопасно обновить видимый лист: слот '+slotBefore+' недоступен или неоднозначен.');return}
+  setActiveCharacterSlot(slotBefore);
+ }
  const active=document.activeElement;
  const focused=active instanceof HTMLElement&&active!==document.body&&active!==document.documentElement?active:null;
  const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
@@ -252,17 +260,25 @@ async function pollCloudChanges(){
 setInterval(pollCloudChanges,5000);
 window.addEventListener('focus',()=>pollCloudChanges());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollCloudChanges()});
+function preferredCharacterSlot(){
+ const sheetRoot=document.getElementById('sheet');
+ // If a sheet is already visible, its rendered DB slot outranks stale in-memory pointers.
+ const renderedSlot=sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot)||null:null;
+ return renderedSlot||Number(activeCharacterSlot)||Number(data.chars?.[current]?._slot)||null;
+}
+window.eldenbetaPreferredCharacterSlot=preferredCharacterSlot;
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
- const sheetRoot=document.getElementById('sheet');
- const rememberedSlot=Number(activeCharacterSlot)||(sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot):0)||Number(data.chars?.[current]?._slot)||null;
  try{
   const activeSession=await client.auth.getSession();if(activeSession.error)throw activeSession.error;session=activeSession.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
   const profile=await client.from('campaign_members').upsert({user_id:user.id,email:user.email||''},{onConflict:'user_id'});if(profile.error)throw profile.error;
   const row=await getShared();
   if(meaningful(row?.data)){data={...row.data};lastUpdate=row.updated_at||null;}
   else{const local=localStorage.getItem('lb_party_v2'),old=local?JSON.parse(local):data,s=shared(old);const w=await client.from('campaign_state').update({data:s,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main').select('updated_at');if(w.error)throw w.error;if(!w.data?.length)throw Error('Не удалось загрузить начальные данные');data=s;lastUpdate=w.data[0].updated_at}
-  data.chars=await getChars();data.chars.sort((a,b)=>Number(a._slot)-Number(b._slot));setActiveCharacterSlot(rememberedSlot);await getPublicCards();await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
+  data.chars=await getChars();data.chars.sort((a,b)=>Number(a._slot)-Number(b._slot));await getPublicCards();await getMembers();
+  // Resolve selection at commit time, after all startup awaits. The user may have
+  // switched sheets while Supabase requests were in flight.
+  const rememberedSlot=preferredCharacterSlot();setActiveCharacterSlot(rememberedSlot);loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
  }catch(e){console.error(e);user=null;isMaster=false;loaded=false;authUI(null);say('Ошибка подключения: '+e.message,'error')}finally{starting=null}
 }
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
