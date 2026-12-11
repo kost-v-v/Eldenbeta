@@ -8,7 +8,8 @@ const authStore=(()=>{
  return {getItem:async key=>{try{const v=await idb('readonly',st=>st.get(key));if(v!==null&&v!==undefined)return v}catch(e){console.warn('Auth IndexedDB read fallback',e)}try{const v=localStorage.getItem(key);if(v!==null){try{await idb('readwrite',st=>st.put(v,key))}catch(e){}return v}}catch(e){}return null},setItem:async(key,value)=>{try{await idb('readwrite',st=>st.put(value,key))}catch(e){console.warn('Auth IndexedDB write fallback',e);try{localStorage.setItem(key,value)}catch(x){console.error('Не удалось сохранить сессию авторизации',x)}}},removeItem:async key=>{try{await idb('readwrite',st=>st.delete(key))}catch(e){}try{localStorage.removeItem(key)}catch(e){}}};
 })();
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
-const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
+const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
 let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false,reloadInFlight=false;
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,7 +19,7 @@ const backup=()=>{try{localStorage.setItem('lb_party_v2',JSON.stringify(data))}c
 function authUI(session){const yes=!!session?.user;document.body.classList.toggle('cloud-ready',yes&&loaded);document.body.classList.toggle('is-master-account',yes&&isMaster);panel.classList.toggle('signed-in',yes);status.textContent=yes?'ОБЛАКО · '+(isMaster?'МАСТЕР':'УЧАСТНИК'):'ОБЛАКО · НЕ ВОЙДЕН';$('cloudSignedEmail').textContent=yes?session.user.email:'';logout.hidden=!yes;form.hidden=yes;if(layout)layout.setAttribute('aria-hidden',yes?'false':'true');const role=$('roleLabel');if(role)role.textContent=yes?(isMaster?'МАСТЕР КАМПАНИИ':'УЧАСТНИК КАМПАНИИ'):'НЕ АВТОРИЗОВАН';document.querySelector('.role')?.setAttribute('hidden','')}
 async function getShared(){const r=await client.from('campaign_state').select('data,updated_at').eq('id','main').maybeSingle();if(r.error)throw r.error;return r.data}
 async function getChars(){const r=await client.from('campaign_characters').select('slot,owner_user_id,character_data').order('slot');if(r.error)throw r.error;return(r.data||[]).map(x=>({...x.character_data,_slot:x.slot,_owner:x.owner_user_id}))}
-async function getPublicCards(){const r=await client.from('campaign_character_public').select('slot,name,player,race,klass,level,hp,maxhp,avatar_data').order('slot');if(r.error)throw r.error;publicCards=r.data||[]}
+async function getPublicCards(){const r=await client.from('campaign_character_public').select('slot,name,player,race,klass,level,hp,maxhp,avatar_data').order('slot');if(r.error)throw r.error;publicCards=r.data||[];window.eldenbetaPublicCards=publicCards}
 async function getMembers(){const r=await client.from('campaign_members').select('user_id,email').order('email');if(r.error)throw r.error;members=r.data||[]}
 function renderPublicParty(){
  if(!party)return;
@@ -27,7 +28,7 @@ function renderPublicParty(){
   const canOpen=isMaster||ownIndex>=0;
   const image=card.avatar_data?'<img class="party-card-portrait" src="'+escapeHtml(card.avatar_data)+'" alt="Портрет персонажа"/>':'<div class="party-card-placeholder">✦</div>';
   const who=card.player||'Игрок не назначен';
-  return '<article class="party-character-card'+(canOpen?' is-editable':' is-locked')+'"><div class="party-card-image">'+image+'</div><div class="party-card-info"><div class="row between"><span class="pill">СЛОТ '+card.slot+'</span><span class="small">УРОВЕНЬ '+(card.level||1)+'</span></div><h3>'+escapeHtml(card.name||'Безымянный герой')+'</h3><p class="muted">'+escapeHtml([card.race,card.klass].filter(Boolean).join(' · ')||'Раса и класс не указаны')+'</p><p class="small">'+escapeHtml(who)+'</p><div class="row between"><span class="small">Хиты: '+(card.hp||0)+'/'+(card.maxhp||0)+'</span>'+(canOpen?'<button class="btn" data-open-slot="'+card.slot+'">Открыть свой лист</button>':'<span class="party-lock-label">🔒 Лист закрыт</span>')+'</div></div></article>';
+  const hp=Math.max(0,Number(card.hp)||0),max=Math.max(0,Number(card.maxhp)||0),pct=max?Math.max(0,Math.min(100,hp/max*100)):0;return '<article class="party-character-card'+(canOpen?' is-editable':' is-locked')+'"><div class="party-card-image">'+image+'</div><div class="party-card-info"><div class="row between"><span class="pill">СЛОТ '+card.slot+'</span><span class="small">УРОВЕНЬ '+(card.level||1)+'</span></div><h3>'+escapeHtml(card.name||'Безымянный герой')+'</h3><p class="muted">'+escapeHtml([card.race,card.klass].filter(Boolean).join(' · ')||'Раса и класс не указаны')+'</p><p class="small">'+escapeHtml(who)+'</p><div class="party-card-hp"><div class="party-card-hp-label"><span>ЗДОРОВЬЕ</span><strong>'+hp+' / '+max+' ОЗ</strong></div><div class="party-card-hpbar"><i style="width:'+pct+'%"></i></div></div><div class="row" style="justify-content:flex-end">'+(canOpen?'<button class="btn" data-open-slot="'+card.slot+'">Открыть свой лист</button>':'<span class="party-lock-label">🔒 Лист закрыт</span>')+'</div></div></article>';
  }).join('');
  party.querySelectorAll('[data-open-slot]').forEach(button=>button.addEventListener('click',()=>{
   const slot=Number(button.dataset.openSlot),idx=data.chars.findIndex(c=>Number(c._slot)===slot);
@@ -56,13 +57,13 @@ function refresh(renderCurrent=true){
  try{renderPublicParty()}catch(e){console.warn(e)}
  if(renderCurrent&&document.getElementById('sheet')?.classList.contains('active')&&data.chars.length&&typeof renderSheet==='function'){
   if(document.querySelector('#sheet :focus'))pendingSheetRefresh=true;
-  else try{renderSheet()}catch(e){console.warn(e)}
+  else try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}
  }
  for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins','renderShared','renderTreasury'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}
  renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);
  if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party');
 }
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{renderSheet()}catch(e){console.warn(e)}}},0)});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}}},0)});
 async function reloadChars(){
  if(pendingSnapshot||writing){pendingCharReload=true;return}
  if(reloadInFlight){pendingCharReload=true;return}
@@ -71,26 +72,39 @@ async function reloadChars(){
   do{
    pendingCharReload=false;
    if(pendingSnapshot||writing){pendingCharReload=true;break}
-   const before=JSON.stringify(charPayload(data.chars?.[current]));
+   // Preserve the selected DB slot while keeping the UI pointer as the array index.
    const remote=await getChars();
-   // A user may have edited the sheet while the network request was in flight.
-   // Never apply a fetched snapshot over an edit/save that started meanwhile.
    if(pendingSnapshot||writing){pendingCharReload=true;break}
+   // The rendered sheet is the source of truth for identity. The array pointer can
+   // briefly lag behind the visible sheet during async refreshes or legacy handlers.
+   const sheetRoot=document.getElementById('sheet');
+   const renderedSlot=sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot)||null:null;
+   const indexedSlot=Number(data.chars?.[current]?._slot)||null;
+   const selectedSlot=renderedSlot||indexedSlot;
+   const selectedCharacter=selectedSlot===null?data.chars?.[current]:data.chars.find(c=>Number(c._slot)===selectedSlot);
+   const before=JSON.stringify(charPayload(selectedCharacter));
    const merged=[];let dirty=false;
    for(const rc of remote){
-    const slot=Number(rc._slot),local=data.chars.find(c=>Number(c._slot)===slot),base=lastCharSnapshot.get(slot)||charPayload(rc);
+    const slot=Number(rc._slot);
+    if(!Number.isInteger(slot)||slot<1||slot>6)continue;
+    const local=data.chars.find(c=>Number(c._slot)===slot);
+    const base=lastCharSnapshot.get(slot)||charPayload(rc);
     const mergedPayload=mergeRemote(base,charPayload(local||rc),charPayload(rc));
     if(!same(mergedPayload,charPayload(rc)))dirty=true;
-    merged.push({...mergedPayload,_slot:rc._slot,_owner:rc._owner});
+    merged.push({...mergedPayload,_slot:slot,_owner:rc._owner});
     lastCharSnapshot.set(slot,clone(charPayload(rc)));
    }
+   // A stable slot order makes UI indices deterministic for both master and players.
+   merged.sort((a,b)=>Number(a._slot)-Number(b._slot));
    data.chars=merged;
+   const restoredIndex=selectedSlot===null?-1:data.chars.findIndex(c=>Number(c._slot)===selectedSlot);
+   current=restoredIndex>=0?restoredIndex:0;
    await getPublicCards();
-   // Do not redraw controls while a fresh local edit is pending.
    if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
-   if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;
    backup();
-   const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
+   const activeAfter=data.chars[current];
+   const activeSlotAfter=Number(activeAfter?._slot)||null;
+   const changed=selectedSlot!==activeSlotAfter||before!==JSON.stringify(charPayload(activeAfter));
    refresh(changed);
    if(dirty)queueSave();
   }while(pendingCharReload&&!pendingSnapshot&&!writing);
@@ -131,10 +145,33 @@ async function flushSaveQueue(){
   else if(pendingCharReload){pendingCharReload=false;reloadChars().catch(console.warn)}
  }
 }
+function snapshotHasChanges(snapshot){
+ if(JSON.stringify(shared(snapshot))!==lastSharedSerialized)return true;
+ for(const c of (snapshot.chars||[])){
+  const slot=Number(c._slot);if(!Number.isInteger(slot)||slot<1)continue;
+  const base=lastCharSnapshot.get(slot);
+  if(!base||!same(charPayload(c),base))return true;
+ }
+ return false;
+}
 function queueSave(){
  if(!user||!loaded)return;
- pendingSnapshot=clone(data);backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
+ const snapshot=clone(data);
+ // A character switch or a modal's temporary input must not count as a data edit.
+ // Otherwise a no-op save can defer a realtime refresh from another device.
+ if(!snapshotHasChanges(snapshot)){backup();return}
+ pendingSnapshot=snapshot;backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
 }
+ // Last-resort delegated persistence: several sheet controls are created dynamically.
+ // Their own handlers update the active character; this schedules the same cloud queue
+ // after those handlers have committed the edited value.
+ document.addEventListener('change',e=>{
+  const target=e.target;
+  if(!loaded||!user||!target?.closest?.('#sheet'))return;
+  // Selecting another sheet and editing staged HP values are not character-data mutations.
+  if(target.id==='charSelect'||target.matches?.('#healthAmount,#healthMaxAmount,#healthTempAmount'))return;
+  queueMicrotask(()=>{if(loaded&&user)queueSave()});
+ },true);
 function connectRealtime(){
  if(channel)client.removeChannel(channel);
  channel=client.channel('eldenbeta-campaign')
@@ -154,15 +191,38 @@ function connectRealtime(){
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_members'},()=>{if(isMaster)getMembers().then(renderAssignments).catch(console.warn)})
  .subscribe(s=>{if(s==='SUBSCRIBED')say('Облако подключено. Листы защищены правами базы данных.','success');if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')say('Потеряно соединение с обновлениями…','error')})
 }
+let cloudPollBusy=false;
+async function pollCloudChanges(){
+ if(cloudPollBusy||!user||!loaded||document.visibilityState==='hidden'||pendingSnapshot||writing)return;
+ cloudPollBusy=true;
+ try{
+  const [remoteChars,remoteShared]=await Promise.all([getChars(),getShared()]);
+  if(pendingSnapshot||writing)return;
+  const changed=remoteChars.some(rc=>!same(charPayload(rc),lastCharSnapshot.get(Number(rc._slot))||{}));
+  if(changed)await reloadChars();
+  if(remoteShared?.updated_at&&remoteShared.updated_at!==lastUpdate&&meaningful(remoteShared.data)){
+   const remote=remoteShared.data,local=shared(data),base=lastSharedSnapshot||{},merged=mergeRemote(base,local,remote),localChanges=!same(merged,remote);
+   lastSharedSnapshot=clone(remote);lastSharedSerialized=JSON.stringify(remote);lastUpdate=remoteShared.updated_at;
+   data={...merged,chars:data.chars};backup();refresh(false);
+   if(localChanges)queueSave();
+  }
+ }catch(e){console.warn('Резервная синхронизация:',e)}
+ finally{cloudPollBusy=false}
+}
+setInterval(pollCloudChanges,5000);
+window.addEventListener('focus',()=>pollCloudChanges());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollCloudChanges()});
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
+ const sheetRoot=document.getElementById('sheet');
+ const rememberedSlot=(sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot):0)||Number(data.chars?.[current]?._slot)||null;
  try{
-  const refreshed=await client.auth.refreshSession();if(refreshed.error)throw refreshed.error;session=refreshed.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
+  const activeSession=await client.auth.getSession();if(activeSession.error)throw activeSession.error;session=activeSession.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
   const profile=await client.from('campaign_members').upsert({user_id:user.id,email:user.email||''},{onConflict:'user_id'});if(profile.error)throw profile.error;
   const row=await getShared();
   if(meaningful(row?.data)){data={...row.data};lastUpdate=row.updated_at||null;}
   else{const local=localStorage.getItem('lb_party_v2'),old=local?JSON.parse(local):data,s=shared(old);const w=await client.from('campaign_state').update({data:s,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main').select('updated_at');if(w.error)throw w.error;if(!w.data?.length)throw Error('Не удалось загрузить начальные данные');data=s;lastUpdate=w.data[0].updated_at}
-  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
+  data.chars=await getChars();data.chars.sort((a,b)=>Number(a._slot)-Number(b._slot));const rememberedIndex=rememberedSlot===null?-1:data.chars.findIndex(c=>Number(c._slot)===rememberedSlot);current=rememberedIndex>=0?rememberedIndex:0;await getPublicCards();await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
  }catch(e){console.error(e);user=null;isMaster=false;loaded=false;authUI(null);say('Ошибка подключения: '+e.message,'error')}finally{starting=null}
 }
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
@@ -170,7 +230,7 @@ signup.addEventListener('click',async()=>{if(!email.value.trim()||!password.valu
 logout.addEventListener('click',async()=>{if(!confirm('Выйти из общей кампании на этом устройстве?'))return;await client.auth.signOut();user=null;isMaster=false;loaded=false;if(channel){await client.removeChannel(channel);channel=null}authUI(null);say('Вы вышли. Локальная резервная копия сохранена.','info')});
 const oldSave=window.save;if(typeof oldSave==='function')window.save=function(){let x;try{x=oldSave.apply(this,arguments)}catch(e){console.warn('Локальная копия не записалась; продолжаем облачное сохранение.',e)}finally{queueSave()}return x};
 const oldShow=window.show;if(typeof oldShow==='function')window.show=function(id){if(id==='sheet'&&!isMaster&&!data.chars.length){say('Мастер ещё не назначил этому аккаунту персонажа.','info');return}return oldShow.apply(this,arguments)};
-const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(i){if(!data.chars[i])return;return oldOpen.apply(this,arguments)};
+const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(index){const i=Number(index);if(!Number.isInteger(i)||i<0||i>=data.chars.length){say('Лист с индексом '+index+' недоступен. Выбери персонажа из списка.','error');return}return oldOpen.call(this,i)};
 document.querySelector('.role')?.setAttribute('hidden','');
 client.auth.onAuthStateChange((event,session)=>{if(session?.user&&!user)setTimeout(()=>start(session),0);else if(!session?.user&&user){user=null;isMaster=false;loaded=false;if(channel){client.removeChannel(channel);channel=null}authUI(null)}});
 client.auth.getSession().then(r=>{if(r.error)say(r.error.message,'error');if(r.data.session)start(r.data.session);else{authUI(null);say('Войди или создай аккаунт участника кампании','info')}});
