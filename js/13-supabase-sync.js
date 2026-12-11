@@ -151,7 +151,7 @@ function connectRealtime(){
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
  try{
-  const refreshed=await client.auth.refreshSession();if(refreshed.error)throw refreshed.error;session=refreshed.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
+  const activeSession=await client.auth.getSession();if(activeSession.error)throw activeSession.error;session=activeSession.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
   const profile=await client.from('campaign_members').upsert({user_id:user.id,email:user.email||''},{onConflict:'user_id'});if(profile.error)throw profile.error;
   const row=await getShared();
   if(meaningful(row?.data)){data={...row.data};lastUpdate=row.updated_at||null;}
