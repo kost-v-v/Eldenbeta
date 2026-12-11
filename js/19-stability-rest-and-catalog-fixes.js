@@ -134,7 +134,6 @@
    alert('Продолжительный отдых завершён.\\nЗдоровье восстановлено полностью.\\nВосстановлены все кости хитов: '+regained+'.\\nБоевые и обычные очки заклинаний восстановлены.\\nИстощение: '+c.exhaustion+'.');
   }finally{restBusy=false}
  };
- const oldRender=window.renderSheet;
- if(typeof oldRender==='function')window.renderSheet=function(){const result=oldRender.apply(this,arguments);updateRestStatus();return result};
+ (window.eldenbetaSheetRenderCallbacks||(window.eldenbetaSheetRenderCallbacks=[])).push(updateRestStatus);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRestToolbar,{once:true});else installRestToolbar();
 })();

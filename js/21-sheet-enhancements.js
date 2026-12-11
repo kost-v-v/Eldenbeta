@@ -96,7 +96,7 @@
  function refresh(){
   moveCombatPanel();ensureInspiration();hideDuplicateFields();installSourceReplacement();installFreeDice();installHealthMax();ensureConditionInfo();
  }
- if(typeof window.renderSheet==='function'){const old=window.renderSheet;window.renderSheet=function(){const r=old.apply(this,arguments);refresh();return r};}
+ (window.eldenbetaSheetRenderCallbacks||(window.eldenbetaSheetRenderCallbacks=[])).push(refresh);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
  document.addEventListener('click',e=>{const b=e.target.closest('[data-condition-info]');if(b){e.preventDefault();e.stopPropagation();openConditionInfo(b.dataset.conditionInfo);return;}const step=e.target.closest('[data-inspiration-step]');if(step){e.preventDefault();window.changeInspirationPoints(Number(step.dataset.inspirationStep));}},true);
  const grid=$('conditionGrid');if(grid){const observer=new MutationObserver(ensureConditionInfo);observer.observe(grid,{childList:true,subtree:true});}

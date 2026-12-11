@@ -58,7 +58,7 @@ function styles(){
  `;document.head.appendChild(st)
 }
 const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);renderAvatar();return r};
-const oldRender=window.renderSheet;if(typeof oldRender==='function')window.renderSheet=function(){const r=oldRender.apply(this,arguments);renderAvatar();renderCards();return r};
+(window.eldenbetaSheetRenderCallbacks||(window.eldenbetaSheetRenderCallbacks=[])).push(()=>{renderAvatar();renderCards()});
 const oldSpells=window.renderSpells;if(typeof oldSpells==='function')window.renderSpells=function(){const r=oldSpells.apply(this,arguments);renderCards();return r};
 // openChar already runs the full render chain; avatar and spell cards refresh through renderSheet.
 styles();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{renderAvatar();renderCards()},{once:true});else{renderAvatar();renderCards()}

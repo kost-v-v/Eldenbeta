@@ -120,8 +120,8 @@ jobs:
             const originalRenderedSlot = originalSheetRoot?.dataset.characterSlot;
             originalSheetRoot?.classList.add('active');
             try {
-              const slotOne = { ...(originalChars[0] || {}), _slot: 1, name: 'TEST FIRST', race: 'Нумен', klass: 'Волшебник', background: 'Первая предыстория', subclass: 'Подкласс первого', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса первого', description: 'Только первый лист' }], hp: 15, maxhp: 20 };
-              const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория', subclass: 'Подкласс второго', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса второго', description: 'Только второй лист' }], hp: 19, maxhp: 20 };
+              const slotOne = { ...(originalChars[0] || {}), _slot: 1, name: 'TEST FIRST', race: 'Нумен', klass: 'Волшебник', background: 'Первая предыстория', subclass: 'Подкласс первого', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса первого', description: 'Только первый лист' }], spells: [{ name: 'SPELL FIRST', circle: '1', description: 'Только первое заклинание' }], hp: 15, maxhp: 20 };
+              const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория', subclass: 'Подкласс второго', sourceCards: [{ kind: 'subclass', title: 'Карточка подкласса второго', description: 'Только второй лист' }], spells: [{ name: 'SPELL SECOND', circle: '1', description: 'Только второе заклинание' }], hp: 19, maxhp: 20 };
               data.chars = [slotOne, slotTwo];
               current = 0;
               activeCharacterSlot = 1;
@@ -130,11 +130,19 @@ jobs:
               window.selectSheetSection = () => {};
               window.updateDerived = () => {};
 
+              const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
+              const sourcePicker = document.querySelector('[data-source-select="subclass"]');
               window.selectChar('1');
               const secondInitial = current === 1 && char() === slotTwo &&
                 document.getElementById('c-race').value === 'Живой кувшин' &&
                 document.getElementById('c-class').value === 'Паладин' &&
-                document.getElementById('c-background').value === 'Вторая предыстория';
+                document.getElementById('c-background').value === 'Вторая предыстория' &&
+                sourceTitles().includes('Карточка подкласса второго') &&
+                !sourceTitles().includes('Карточка подкласса первого') &&
+                sourcePicker?.value === 'Подкласс второго' &&
+                document.getElementById('spellList').textContent.includes('SPELL SECOND') &&
+                !document.getElementById('spellList').textContent.includes('SPELL FIRST') &&
+                Array.isArray(window.eldenbetaSheetRenderCallbacks) && window.eldenbetaSheetRenderCallbacks.length >= 6;
               document.getElementById('c-race').value = 'Раса второго обновлена';
               document.getElementById('c-race').dispatchEvent(new Event('change', { bubbles: true }));
               document.getElementById('c-class').value = 'Воин';
@@ -178,8 +186,6 @@ jobs:
               activeCharacterSlot = 2;
               window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               const renderedSlotRestored = savedSheetRoot.dataset.characterSlot === '2' && char() === slotTwo;
-              const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
-              const sourcePicker = document.querySelector('[data-source-select="subclass"]');
               const secondSourceUiCorrect = sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
               const hpBefore = slotTwo.hp;
@@ -200,7 +206,9 @@ jobs:
               const focusedRefreshUpdatesIdentity = focusedRefreshDetails.race === 'Раса второго обновлена' && focusedRefreshDetails.klass === 'Воин' && focusedRefreshDetails.background === 'Предыстория второго обновлена' && document.activeElement === hpInput && hpInput.value === '2';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
-                !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого';
+                !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого' &&
+                document.getElementById('spellList').textContent.includes('SPELL FIRST') &&
+                !document.getElementById('spellList').textContent.includes('SPELL SECOND');
               const renderSheetBeforeOpen = window.renderSheet;
               let renderSheetCallsForOpen = 0;
               window.renderSheet = function(){renderSheetCallsForOpen++;return renderSheetBeforeOpen.apply(this,arguments)};
