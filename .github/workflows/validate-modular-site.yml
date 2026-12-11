@@ -331,6 +331,9 @@ jobs:
           }));
           await cloudPage.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle'});
           await cloudPage.waitForFunction(()=>document.getElementById('cloudAuthPanel')?.classList.contains('signed-in'));
+          await cloudPage.waitForSelector('#hpbar', {state:'attached'});
+          const cloudDomReady = await cloudPage.evaluate(()=>({sheet:!!document.getElementById('sheet'),hpbar:!!document.getElementById('hpbar'),abilities:!!document.getElementById('abilities'),name:document.getElementById('sheetName')?.textContent}));
+          if(!cloudDomReady.sheet||!cloudDomReady.hpbar||!cloudDomReady.abilities) throw new Error('Cloud test page DOM is incomplete: '+JSON.stringify(cloudDomReady));
           await cloudPage.evaluate(()=>window.openChar(1));
           await cloudPage.evaluate(()=>window.__releaseMockProfile());
           await cloudPage.waitForFunction(()=>document.body.classList.contains('cloud-ready'));
