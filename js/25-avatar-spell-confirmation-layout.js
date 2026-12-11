@@ -37,18 +37,13 @@ function renderAvatar(){
  const c=current(),el=$('heroAvatar');if(!el||!c)return;
  const slot=Number(c._slot)||0,publicCard=(window.eldenbetaPublicCards||[]).find(x=>Number(x.slot)===slot);
  const src=(typeof c.avatarData==='string'&&c.avatarData.startsWith('data:image/')?c.avatarData:'')||(typeof publicCard?.avatar_data==='string'&&publicCard.avatar_data.startsWith('data:image/')?publicCard.avatar_data:'');
- let img=el.querySelector('img.sheet-avatar-image');
- if(src){
-  if(!img){img=document.createElement('img');img.className='sheet-avatar-image';img.alt='Портрет персонажа';img.decoding='async';el.replaceChildren(img)}
-  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-  el.style.backgroundImage='none';el.classList.add('has-photo');el.setAttribute('aria-label','Портрет персонажа');
- }else{if(img)img.remove();el.style.backgroundImage='none';el.classList.remove('has-photo');el.textContent='✦'}
+ el.replaceChildren();el.style.backgroundImage=src?'url("'+src.replace(/["\\]/g,'')+'")':'none';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.classList.toggle('has-photo',!!src);el.setAttribute('aria-label',src?'Портрет персонажа':'Нет портрета');if(!src)el.textContent='✦';
 }
 function styles(){
  if($('eldenbeta-v25-styles'))return;const st=document.createElement('style');st.id='eldenbeta-v25-styles';st.textContent=`
- #heroAvatar.sheet-avatar{display:grid!important;place-items:center;position:relative;overflow:hidden;background:#100e0a!important;padding:0!important}#heroAvatar.sheet-avatar>.sheet-avatar-image{display:block!important;width:100%!important;height:100%!important;min-width:100%;min-height:100%;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:inherit!important;grid-area:1/1}
- #heroAvatar.sheet-avatar.has-photo{color:transparent!important;text-indent:0!important}
- #heroAvatar.sheet-avatar.has-photo::before,#heroAvatar.sheet-avatar.has-photo::after{display:none!important;content:none!important}#heroAvatar.sheet-avatar.has-photo>.sheet-avatar-image{visibility:visible!important;opacity:1!important}
+ #heroAvatar.sheet-avatar{display:block!important;position:relative;overflow:hidden;background-color:#100e0a!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+ #heroAvatar.sheet-avatar.has-photo{color:transparent!important;text-indent:-9999px!important}
+ #heroAvatar.sheet-avatar.has-photo::before,#heroAvatar.sheet-avatar.has-photo::after{display:none!important;content:none!important}
  .lss-spell-group{width:100%;min-width:0;box-sizing:border-box}
  .lss-spell-columns{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;width:100%;box-sizing:border-box;padding:8px 22px 5px!important;text-align:center!important;align-items:center}
  .lss-spell-columns>span{display:block;min-width:0;text-align:center}
