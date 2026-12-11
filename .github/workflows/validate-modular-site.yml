@@ -194,7 +194,12 @@ jobs:
               // Cloud auth can start after a visible slot was opened; that rendered slot must beat stale pointers.
               activeCharacterSlot = 1;
               current = 0;
-              const visibleSlotWinsDuringCloudStart = window.eldenbetaPreferredCharacterSlot() === 2;
+              // Simulate the user switching sheets while cloud startup awaits Supabase.
+              savedSheetRoot.dataset.characterSlot = '1';
+              const startupSlotCapturedTooEarly = window.eldenbetaPreferredCharacterSlot();
+              savedSheetRoot.dataset.characterSlot = '2';
+              const startupSlotResolvedAtCommit = window.eldenbetaPreferredCharacterSlot();
+              const visibleSlotWinsDuringCloudStart = startupSlotCapturedTooEarly === 1 && startupSlotResolvedAtCommit === 2;
               const secondSourceUiCorrect = sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
               const hpBefore = slotTwo.hp;
