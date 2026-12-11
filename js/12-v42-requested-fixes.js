@@ -55,7 +55,7 @@
  };
  window.removeSourceCard=function(index){const c=char();if(!Array.isArray(c.sourceCards))return;c.sourceCards.splice(index,1);save();renderSourceCards()};
  function renderSourceCards(){
-  const root=$('characterSourceCards');if(!root)return;let active;try{active=char()}catch(e){root.innerHTML='<p class="muted">Лист персонажа ещё не загружен.</p>';return}const cards=active.sourceCards||[];
+  const root=$('characterSourceCards');if(!root)return;const cards=char().sourceCards||[];
   const previouslyOpen=new Set(Array.from(root.querySelectorAll('details.character-source-card[open]')).map(el=>el.dataset.cardKey));
   root.innerHTML=cards.length?cards.map((x,i)=>{const key=String(x.kind||'')+'|'+String(x.title||'');return `<details class="character-source-card" data-card-key="${escText(key)}"><summary>${escText(x.title)}</summary><div class="source-card-meta">${escText(x.source||'Каталог сайта')}${x.page?' · '+escText(x.page):''}</div><div class="source-card-body">${escText(x.description||'Описание отсутствует')}</div><div class="source-card-actions"><button class="btn danger" type="button" onclick="removeSourceCard(${i})">Удалить карточку</button></div></details>`}).join(''):'<p class="muted">Добавь карточку расы, подкласса или предыстории — здесь будут собраны все её навыки и особенности.</p>';
   root.querySelectorAll('details.character-source-card').forEach(el=>{el.open=previouslyOpen.has(el.dataset.cardKey)});
@@ -83,20 +83,7 @@
   if(typeof ensureCombatList==='function')ensureCombatList();const root=$('combatAbilityRows');if(!root)return;const a=char().combatAbilities||[];
   root.innerHTML=a.length?a.map((x,i)=>{const key=x.resourceType==='spellPoints'?'spellPoints':'battlePoints',locked=String(x.source||'').startsWith('Навык оружия ·'),costLabel=x.cost===null||x.cost===''?'Стоимость не указана':Number(x.cost)+' очк.';return `<div class="combat-ability-row"><div class="combat-ability-main"><b>${escText(x.name)}</b><small>${escText(x.source||'Навык оружия')} · ${costLabel}</small>${x.description?`<details><summary>Описание</summary><div class="spell-detail">${escText(x.description)}</div></details>`:''}<div class="combat-ability-settings"><label class="small">Оплата<select onchange="updateCombatAbilitySetting(${i},'resourceType',this.value)"><option value="battlePoints" ${key==='battlePoints'?'selected':''}>Боевые очки заклинаний</option><option value="spellPoints" ${key==='spellPoints'?'selected':''}>Обычные очки заклинаний</option></select></label>${locked?`<span class="small locked-weapon-cost">Стоимость фиксирована: ${costLabel}</span>`:`<label class="small">Стоимость<input type="number" min="0" step="1" placeholder="Не указана" value="${x.cost===null||x.cost===''?'':Math.max(0,Number(x.cost)||0)}" onchange="updateCombatAbilitySetting(${i},'cost',this.value)"></label>`}</div></div><div class="combat-ability-actions"><button class="btn" type="button" onclick="useCombatAbility(${i})">Применить</button><button class="btn danger" type="button" onclick="removeCombatAbility(${i})">×</button></div></div>`}).join(''):'<p class="muted">Пока нет добавленных боевых способностей.</p>';
  };
- // Keep the source selectors and their cards bound to the same character as the main sheet.
- function refreshSourceCharacterUI(){
-  let c;try{c=char()}catch(e){return}
-  const box=$('tab-personality')?.querySelector('.character-source-pickers');
-  if(box)box.querySelectorAll('select[data-source-select]').forEach(select=>{
-   const kind=select.dataset.sourceSelect,value=String(c[kind]??'');
-   if(value&&!Array.from(select.options).some(option=>option.value===value)){
-    const option=document.createElement('option');option.value=value;option.textContent=value+' (сохранено в листе)';select.appendChild(option);
-   }
-   select.value=value;
-  });
-  renderSourceCards();
- }
- const previousRender=window.renderSheet;
- window.renderSheet=function(){const result=typeof previousRender==='function'?previousRender.apply(this,arguments):undefined;ensureSourceCardUI();refreshSourceCharacterUI();return result};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensureSourceCardUI();refreshSourceCharacterUI()});else{ensureSourceCardUI();refreshSourceCharacterUI()}
+ // Re-render cards after each character switch/open while preserving all existing sheet behavior.
+ const previousRender=window.renderSheet;window.renderSheet=function(){if(typeof previousRender==='function')previousRender();ensureSourceCardUI();renderSourceCards();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensureSourceCardUI();renderSourceCards()});else{ensureSourceCardUI();renderSourceCards()}
 })();
