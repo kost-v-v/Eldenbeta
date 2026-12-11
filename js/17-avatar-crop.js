@@ -30,7 +30,9 @@
  function save(){
   const source=$('avatarCropCanvas'),out=document.createElement('canvas');out.width=512;out.height=512;out.getContext('2d').drawImage(source,0,0,640,640,0,0,512,512);
   const c=currentChar();if(!c){alert('Лист персонажа не найден');return}
-  c.avatarData=out.toDataURL('image/jpeg',.84);\n  c.avatarOriginalData=compactOriginal(img);\n  paintPortrait();
+  c.avatarData=out.toDataURL('image/jpeg',.84);
+  c.avatarOriginalData=compactOriginal(img);
+  paintPortrait();
   if(typeof window.save==='function')window.save();
   if(typeof window.renderSheetHero==='function')window.renderSheetHero();
   if(typeof window.renderParty==='function')window.renderParty();
