@@ -77,7 +77,7 @@ async function reloadChars(){
    if(pendingSnapshot||writing){pendingCharReload=true;break}
    // Read the active slot only after the request: the user may switch sheets while it is in flight.
    const selectedSlot=Number(current)||null;
-   const before=JSON.stringify(charPayload(data.chars?.[current]));
+   const before=JSON.stringify(charPayload(data.chars.find(c=>Number(c._slot)===Number(current))));
    const merged=[];let dirty=false;
    for(const rc of remote){
     const slot=Number(rc._slot);
