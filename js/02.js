@@ -5,11 +5,11 @@ let data=JSON.parse(localStorage.getItem('lb_party_v2')||'null');
 if(!data){data={chars:Array.from({length:6},(_,i)=>({name:'',player:'',race:'',klass:'',background:'',alignment:'',level:1,runes:0,maxhp:10,hp:10,thp:0,hitdie:'d8',speed:'30 футов',traits:'',ideals:'',bonds:'',flaws:'',story:'',ac:10,initbonus:0,passive:10,spellstat:'',abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},saveProf:[],skillProf:[],skillExpert:[],items:[],attacks:[],spells:[],slots:Array(9).fill(0)})),shared:[],runes:0,logs:[]};save()}
 let current=0,master=true;
 function save(){localStorage.setItem('lb_party_v2',JSON.stringify(data))}
+// Keep the character collection valid before applying migrations.
+data.chars=Array.isArray(data.chars)?data.chars:[];
 // v8: migrate legacy XP and gold balances to rune counters without losing existing values
 for(const c of data.chars){if(c.runes===undefined)c.runes=Number(c.xp||0);delete c.xp;}
 if(data.runes===undefined)data.runes=Number(data.gold||0);delete data.gold;
-// Keep the character collection valid before applying migrations.
-data.chars=Array.isArray(data.chars)?data.chars:[];
 // v3: extend existing v2 data without deleting any character, inventory or transaction fields
 for(const c of data.chars){c.goals=String(c.goals||'');c.notes=String(c.notes||'');delete c.spellPoints;delete c.spellPointsMax;c.battlePoints=Number.isFinite(c.battlePoints)?c.battlePoints:0;c.battlePointsMax=Number.isFinite(c.battlePointsMax)?c.battlePointsMax:0;c.resourceLogs=Array.isArray(c.resourceLogs)?c.resourceLogs.filter(x=>!(/обычных очков|заклинание \\d+-го уровня/i).test(String(x.message||''))):[];}
 const usedCharacterSlots=new Set();
