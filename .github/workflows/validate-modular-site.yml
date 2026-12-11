@@ -295,8 +295,8 @@ jobs:
           // Exercise the real Supabase startup path with a delayed profile request.
           // The user opens slot 2 while startup is waiting; cloud rows must not repaint slot 1.
           const cloudPage = await browser.newPage();
-          const first = {name:'LOCAL FIRST',race:'Local race 1',klass:'Wizard',background:'Local background 1',subclass:'Local subclass 1',level:1,hp:10,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}};
-          const second = {name:'LOCAL SECOND',race:'Local race 2',klass:'Paladin',background:'Local background 2',subclass:'Local subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}};
+          const first = {name:'LOCAL FIRST',race:'Local race 1',klass:'Wizard',background:'Local background 1',subclass:'Local subclass 1',level:1,hp:10,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},saveProf:[],skillProf:[],skillExpert:[],items:[],attacks:[],slots:Array(9).fill(0)};
+          const second = {name:'LOCAL SECOND',race:'Local race 2',klass:'Paladin',background:'Local background 2',subclass:'Local subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},saveProf:[],skillProf:[],skillExpert:[],items:[],attacks:[],slots:Array(9).fill(0)};
           await cloudPage.addInitScript(({first,second}) => {
             localStorage.setItem('lb_party_v2', JSON.stringify({chars:[{...first,_slot:1},{...second,_slot:2}],mapMarks:[]}));
           }, {first,second});
@@ -308,8 +308,8 @@ jobs:
               const profileWait=new Promise(resolve=>{releaseProfile=resolve});
               window.__releaseMockProfile=()=>releaseProfile({error:null});
               const remote=[
-                {slot:1,owner_user_id:'test-master',character_data:{name:'CLOUD FIRST',race:'Cloud race 1',klass:'Sorcerer',background:'Cloud background 1',subclass:'Cloud subclass 1',level:1,hp:9,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}}},
-                {slot:2,owner_user_id:'test-master',character_data:{name:'CLOUD SECOND',race:'Cloud race 2',klass:'Paladin',background:'Cloud background 2',subclass:'Cloud subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}}}
+                {slot:1,owner_user_id:'test-master',character_data:{name:'CLOUD FIRST',race:'Cloud race 1',klass:'Sorcerer',background:'Cloud background 1',subclass:'Cloud subclass 1',level:1,hp:9,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},saveProf:[],skillProf:[],skillExpert:[],items:[],attacks:[],slots:Array(9).fill(0)}},
+                {slot:2,owner_user_id:'test-master',character_data:{name:'CLOUD SECOND',race:'Cloud race 2',klass:'Paladin',background:'Cloud background 2',subclass:'Cloud subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10},saveProf:[],skillProf:[],skillExpert:[],items:[],attacks:[],slots:Array(9).fill(0)}}
               ];
               const client={
                 auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
