@@ -35,14 +35,14 @@
    if(label.querySelector('.condition-info'))return;
    const input=label.querySelector('input[type="checkbox"]');if(!input)return;
    const key=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!key)return;
-   const name=Array.from(label.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+   const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3);const name=textNodes.map(n=>n.textContent).join('').trim();textNodes.forEach(n=>n.textContent=' ');
    const span=document.createElement('span');span.className='condition-name';span.textContent=name;label.appendChild(span);
    const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=key;label.appendChild(btn);
   });
  }
  function openConditionInfo(key){
-  const input=$('conditionGrid')?.querySelector('input[onchange*="toggleCondition(\\''+key+'\\'"]');
-  const title=input?.closest('label')?.querySelector('.condition-name')?.textContent||key;
+  const label=Array.from($('conditionGrid')?.querySelectorAll('label')||[]).find(el=>(el.querySelector('input')?.getAttribute('onchange')||'').includes("toggleCondition('"+key+"'"));
+  const title=label?.querySelector('.condition-name')?.textContent||key;
   let modal=$('conditionInfoModal');
   if(!modal){modal=document.createElement('div');modal.id='conditionInfoModal';modal.className='condition-info-backdrop';modal.innerHTML='<div class="condition-info-card" role="dialog" aria-modal="true"><button type="button" class="condition-info-close" aria-label="Закрыть">×</button><div class="eyebrow">СОСТОЯНИЕ ПЕРСОНАЖА</div><h3 id="conditionInfoTitle"></h3><p id="conditionInfoText"></p></div>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.condition-info-close'))modal.classList.remove('open')});}
   $('conditionInfoTitle').textContent=title;$('conditionInfoText').textContent=descriptions[key]||'Описание для этого состояния пока не добавлено.';modal.classList.add('open');
@@ -97,6 +97,6 @@
  }
  if(typeof window.renderSheet==='function'){const old=window.renderSheet;window.renderSheet=function(){const r=old.apply(this,arguments);refresh();return r};}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
- document.addEventListener('click',e=>{const b=e.target.closest('[data-condition-info]');if(!b)return;e.preventDefault();e.stopPropagation();openConditionInfo(b.dataset.conditionInfo)},true);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-condition-info]');if(b){e.preventDefault();e.stopPropagation();openConditionInfo(b.dataset.conditionInfo);return;}const step=e.target.closest('[data-inspiration-step]');if(step){e.preventDefault();window.changeInspirationPoints(Number(step.dataset.inspirationStep));}},true);
  const grid=$('conditionGrid');if(grid){const observer=new MutationObserver(ensureConditionInfo);observer.observe(grid,{childList:true,subtree:true});}
 })();
