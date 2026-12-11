@@ -139,15 +139,31 @@ async function flushSaveQueue(){
   else if(pendingCharReload){pendingCharReload=false;reloadChars().catch(console.warn)}
  }
 }
+function snapshotHasChanges(snapshot){
+ if(JSON.stringify(shared(snapshot))!==lastSharedSerialized)return true;
+ for(const c of (snapshot.chars||[])){
+  const slot=Number(c._slot);if(!Number.isInteger(slot)||slot<1)continue;
+  const base=lastCharSnapshot.get(slot);
+  if(!base||!same(charPayload(c),base))return true;
+ }
+ return false;
+}
 function queueSave(){
  if(!user||!loaded)return;
- pendingSnapshot=clone(data);backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
+ const snapshot=clone(data);
+ // A character switch or a modal's temporary input must not count as a data edit.
+ // Otherwise a no-op save can defer a realtime refresh from another device.
+ if(!snapshotHasChanges(snapshot)){backup();return}
+ pendingSnapshot=snapshot;backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
 }
  // Last-resort delegated persistence: several sheet controls are created dynamically.
  // Their own handlers update the active character; this schedules the same cloud queue
  // after those handlers have committed the edited value.
  document.addEventListener('change',e=>{
-  if(!loaded||!user||!e.target?.closest?.('#sheet'))return;
+  const target=e.target;
+  if(!loaded||!user||!target?.closest?.('#sheet'))return;
+  // Selecting another sheet and editing staged HP values are not character-data mutations.
+  if(target.id==='charSelect'||target.matches?.('#healthAmount,#healthMaxAmount,#healthTempAmount'))return;
   queueMicrotask(()=>{if(loaded&&user)queueSave()});
  },true);
 function connectRealtime(){
