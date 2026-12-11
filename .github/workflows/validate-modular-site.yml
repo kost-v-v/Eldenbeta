@@ -189,8 +189,13 @@ jobs:
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого';
+              const renderSheetBeforeOpen = window.renderSheet;
+              let renderSheetCallsForOpen = 0;
+              window.renderSheet = function(){renderSheetCallsForOpen++;return renderSheetBeforeOpen.apply(this,arguments)};
               window.openChar(0);
+              window.renderSheet = renderSheetBeforeOpen;
               const openCardUsesUiIndex = current === 0 && char() === slotOne;
+              const openCardExtraRenderCountIsZero = renderSheetCallsForOpen === 0; console.log('extra openChar render calls observed:',renderSheetCallsForOpen);
 
               const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
               data.chars = [onlyAssignedSlotTwo];
@@ -201,7 +206,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;

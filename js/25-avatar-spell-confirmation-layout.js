@@ -60,6 +60,6 @@ function styles(){
 const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);renderAvatar();return r};
 const oldRender=window.renderSheet;if(typeof oldRender==='function')window.renderSheet=function(){const r=oldRender.apply(this,arguments);renderAvatar();renderCards();return r};
 const oldSpells=window.renderSpells;if(typeof oldSpells==='function')window.renderSpells=function(){const r=oldSpells.apply(this,arguments);renderCards();return r};
-const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(i){const r=oldOpen.apply(this,arguments);window.renderSheet?.();window.renderSheetHero?.();renderAvatar();return r};
+// openChar already runs the full render chain; avatar and spell cards refresh through renderSheet.
 styles();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{renderAvatar();renderCards()},{once:true});else{renderAvatar();renderCards()}
 })();
