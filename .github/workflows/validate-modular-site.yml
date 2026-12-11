@@ -195,7 +195,7 @@ jobs:
               window.openChar(0);
               window.renderSheet = renderSheetBeforeOpen;
               const openCardUsesUiIndex = current === 0 && char() === slotOne;
-              const openCardRenderChainCountIsThree = renderSheetCallsForOpen === 3;
+              const openCardRenderChainCountIsThree = renderSheetCallsForOpen === 3; console.log('openChar full render calls observed:',renderSheetCallsForOpen);
 
               const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
               data.chars = [onlyAssignedSlotTwo];
