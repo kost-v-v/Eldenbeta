@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
- let img=null,zoom=1,x=0,y=0,drag=null;
+ let img=null,zoom=1,x=0,y=0,drag=null,targetSlot=0,loadToken=0;
  function currentChar(){return typeof window.char==='function'?window.char():null}
  function paintPortrait(){
   const el=$('heroAvatar'),c=currentChar();if(!el||!c)return;
@@ -15,7 +15,7 @@
  }
  const originalRender=window.renderSheetHero;
  if(typeof originalRender==='function')window.renderSheetHero=function(){const r=originalRender.apply(this,arguments);paintPortrait();return r};
- function closeCrop(){if($('avatarCropModal'))$('avatarCropModal').hidden=true;img=null;if($('characterPhotoInput'))$('characterPhotoInput').value=''}
+ function closeCrop(){loadToken++;if($('avatarCropModal'))$('avatarCropModal').hidden=true;img=null;targetSlot=0;if($('characterPhotoInput'))$('characterPhotoInput').value=''}
  function draw(){
   if(!img)return;const c=$('avatarCropCanvas'),ctx=c.getContext('2d'),w=640,h=640,scale=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*scale,dh=img.height*scale;
   x=Math.min(0,Math.max(w-dw,x));y=Math.min(0,Math.max(h-dh,y));ctx.clearRect(0,0,w,h);ctx.fillStyle='#090807';ctx.fillRect(0,0,w,h);ctx.drawImage(img,x,y,dw,dh);
@@ -29,10 +29,10 @@
  }
  function save(){
   const source=$('avatarCropCanvas'),out=document.createElement('canvas');out.width=512;out.height=512;out.getContext('2d').drawImage(source,0,0,640,640,0,0,512,512);
-  const c=currentChar();if(!c){alert('Лист персонажа не найден');return}
+  const c=typeof window.characterBySlot==='function'?window.characterBySlot(targetSlot):null;
+  if(!c){alert('Исходный лист персонажа больше недоступен. Портрет не сохранён.');closeCrop();return}
   c.avatarData=out.toDataURL('image/jpeg',.84);
   c.avatarOriginalData=compactOriginal(img);
-  paintPortrait();
   if(typeof window.save==='function')window.save();
   if(typeof window.renderSheetHero==='function')window.renderSheetHero();
   if(typeof window.renderParty==='function')window.renderParty();
@@ -48,7 +48,10 @@
  window.handleCharacterPhoto=function(e){
   const file=e.target.files?.[0];if(!file)return;
   if(!file.type.startsWith('image/')||file.size>12*1024*1024){alert('Выбери изображение размером до 12 МБ.');e.target.value='';return}
-  const reader=new FileReader();reader.onload=()=>{img=new Image();img.onload=()=>{setupCrop();zoom=1;x=y=0;$('avatarCropZoom').value='1';$('avatarCropModal').hidden=false;draw()};img.onerror=()=>alert('Не удалось прочитать изображение');img.src=reader.result};reader.readAsDataURL(file);
+  let selectedSlot;try{selectedSlot=typeof window.currentCharacterSlot==='function'?Number(window.currentCharacterSlot()):Number(currentChar()?._slot)}catch(error){alert('Не удалось определить лист персонажа. Выбери персонажа заново.');e.target.value='';return}
+  if(!Number.isInteger(selectedSlot)||selectedSlot<1){alert('Не удалось определить лист персонажа. Выбери персонажа заново.');e.target.value='';return}
+  const token=++loadToken;
+  const reader=new FileReader();reader.onload=()=>{if(token!==loadToken)return;const nextImage=new Image();nextImage.onload=()=>{if(token!==loadToken)return;if(typeof window.characterBySlot!=='function'||!window.characterBySlot(selectedSlot)){alert('Исходный лист персонажа больше недоступен. Портрет не загружен.');return}img=nextImage;targetSlot=selectedSlot;setupCrop();zoom=1;x=y=0;$('avatarCropZoom').value='1';$('avatarCropModal').hidden=false;draw()};nextImage.onerror=()=>{if(token===loadToken)alert('Не удалось прочитать изображение')};nextImage.src=reader.result};reader.onerror=()=>{if(token===loadToken)alert('Не удалось прочитать файл изображения')};reader.readAsDataURL(file);
  };
  function closePreview(){const m=$('avatarPreviewModal');if(m)m.classList.remove('open');document.removeEventListener('keydown',escPreview)}
  function escPreview(e){if(e.key==='Escape')closePreview()}
