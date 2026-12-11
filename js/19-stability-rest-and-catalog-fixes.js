@@ -119,9 +119,9 @@
    const c=window.char();if(!c)return;ensureRestState(c);
    if(!confirm('Продолжительный отдых длится 8 часов. Подтверждаешь отдых у места благодати? Он восстановит здоровье, часть костей хитов и ресурсы.'))return;
    const level=Math.max(1,Math.min(20,Number(c.level)||1)),spent=Math.max(0,Math.min(level,Number(c.hitDiceSpent)||0));
-   const regained=Math.min(spent,Math.max(1,Math.floor(level/2)));
+   const regained=spent;
    const oldHP=Number(c.hp)||0,oldBattle=Number(c.battlePoints)||0,oldSpell=Number(c.spellPoints)||0,oldExhaustion=Math.max(0,Number(c.exhaustion)||0);
-   c.hp=Math.max(1,Number(c.maxhp)||1);c.thp=0;c.hitDiceSpent=spent-regained;
+   c.hp=Math.max(1,Number(c.maxhp)||1);c.thp=0;c.hitDiceSpent=0;
    if(typeof window.syncBattlePointMaximum==='function')window.syncBattlePointMaximum();
    c.battlePoints=Math.max(0,Number(c.battlePointsMax)||0);
    if(typeof window.calculatedSpellPointMaximum==='function'){
@@ -129,9 +129,9 @@
    }else c.spellPoints=Math.max(0,Number(c.spellPointsMax)||0);
    c.resources.forEach(r=>{if(r.reset==='short'||r.reset==='long')r.current=r.max});
    c.exhaustion=Math.max(0,oldExhaustion-1);
-   if(typeof window.resourceLog==='function')window.resourceLog('Продолжительный отдых (8 часов) у места благодати: ОЗ '+oldHP+' → '+c.hp+'; боевые очки '+oldBattle+' → '+c.battlePoints+'; очки заклинаний '+oldSpell+' → '+c.spellPoints+'; восстановлено костей хитов: '+regained+'; истощение '+oldExhaustion+' → '+c.exhaustion+'.');
+   if(typeof window.resourceLog==='function')window.resourceLog('Продолжительный отдых (8 часов) у места благодати: ОЗ '+oldHP+' → '+c.hp+'; боевые очки '+oldBattle+' → '+c.battlePoints+'; очки заклинаний '+oldSpell+' → '+c.spellPoints+'; восстановлено всех костей хитов: '+regained+'; истощение '+oldExhaustion+' → '+c.exhaustion+'.');
    window.save?.();renderAfterRest();
-   alert('Продолжительный отдых завершён.\\nЗдоровье восстановлено полностью.\\nВосстановлено костей хитов: '+regained+'.\\nБоевые и обычные очки заклинаний восстановлены.\\nИстощение: '+c.exhaustion+'.');
+   alert('Продолжительный отдых завершён.\\nЗдоровье восстановлено полностью.\\nВосстановлены все кости хитов: '+regained+'.\\nБоевые и обычные очки заклинаний восстановлены.\\nИстощение: '+c.exhaustion+'.');
   }finally{restBusy=false}
  };
  const oldRender=window.renderSheet;
