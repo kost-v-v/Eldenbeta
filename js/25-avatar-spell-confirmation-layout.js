@@ -87,7 +87,7 @@ function styles(){
  .lss-spell-attack{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 4px 0}
  .lss-spell-modal{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
  .lss-spell-modal.is-open{display:flex}.lss-spell-modal-backdrop{position:absolute;inset:0;background:#080705d9;backdrop-filter:blur(4px)}
- .lss-spell-modal-panel{position:relative;z-index:1;width:min(620px,100%);max-height:min(82vh,760px);overflow:auto;padding:22px 24px;border:1px solid #9a804e;border-radius:12px;background:linear-gradient(145deg,#29251d,#17140f);box-shadow:0 18px 70px #000b;color:var(--text)}
+ .lss-spell-modal-panel{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;width:min(620px,100%);min-width:0;max-width:100%;max-height:min(82vh,760px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 26px;box-sizing:border-box;border:1px solid #9a804e;border-radius:12px;background:linear-gradient(145deg,#29251d,#17140f);box-shadow:0 18px 70px #000b;color:var(--text)}
  .lss-spell-modal-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:1px solid #806b43;border-radius:8px;background:#342b1d;color:#f1dfb8;font-size:23px;line-height:1;cursor:pointer}
  .lss-spell-modal-level{margin:0 42px 6px 0;font-size:10px;letter-spacing:.06em;color:var(--gold2);font-weight:700}
  .lss-spell-modal-panel h2{margin:0 42px 16px 0;font-size:21px;line-height:1.25}
@@ -95,10 +95,10 @@ function styles(){
  .lss-spell-modal-facts>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border:1px solid #75613c55;border-radius:7px;background:#ffffff05}
  .lss-spell-modal-facts small{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
  .lss-spell-modal-facts b{font-size:12px;overflow-wrap:anywhere}
- .lss-spell-modal-description{padding-top:14px;border-top:1px solid #75613c66;font-size:13px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+ .lss-spell-modal-description{display:block;flex:0 0 auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:14px 0 2px;border-top:1px solid #75613c66;font-size:13px;line-height:1.65;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:auto;overflow:visible}
  body.lss-spell-modal-open{overflow:hidden}
  @media(min-width:900px){.lss-spell-card{grid-template-columns:minmax(240px,1.25fr) minmax(0,2.75fr) 46px!important;grid-template-rows:auto!important;gap:12px!important;padding:12px 16px!important}.lss-spell-main{grid-column:1;grid-row:1;align-self:center}.lss-spell-actions{grid-column:3;grid-row:1}.lss-spell-facts{grid-column:2!important;grid-row:1;align-self:center;border:0;border-left:1px solid #75613c33;padding:0 12px!important;grid-template-columns:1fr 1.3fr 1fr 1fr!important}.lss-spell-attack{grid-column:2;grid-row:2;border-left:1px solid #75613c33;margin-left:12px;padding-left:12px}}
- @media(max-width:700px){.lss-spell-card{gap:8px!important;padding:10px!important}.lss-spell-title{font-size:13px}.lss-spell-fact b{font-size:11px}.lss-spell-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:9px!important}.lss-spell-modal{padding:10px}.lss-spell-modal-panel{padding:18px 16px;max-height:88vh}.lss-spell-modal-panel h2{font-size:18px}}
+ @media(max-width:700px){.lss-spell-card{gap:8px!important;padding:10px!important}.lss-spell-title{font-size:13px}.lss-spell-fact b{font-size:11px}.lss-spell-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:9px!important}.lss-spell-modal{padding:10px;align-items:flex-start}.lss-spell-modal-panel{width:100%;padding:18px 16px 22px;max-height:calc(100vh - 20px)}.lss-spell-modal-panel h2{font-size:18px}.lss-spell-modal-description{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}}
  `;document.head.appendChild(st)
 }
 const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);renderAvatar();return r};
