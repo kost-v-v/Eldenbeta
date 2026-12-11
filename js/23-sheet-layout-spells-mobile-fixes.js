@@ -26,17 +26,12 @@
   statRow?.addEventListener('change',refreshSpellStats);
  }
  function moveBattlePoints(){
-  const panel=$('battlePointsValue')?.closest('.panel'),spells=$('tab-spells'),attacks=$('tab-attacks');
-  if(!panel||!spells||!attacks)return;
+  const panel=$('battlePointsValue')?.closest('.panel'),attacks=$('tab-attacks');if(!panel||!attacks)return;
   panel.classList.add('battle-points-primary');
-  const slot=$('spellSlotsPanel');
-  if(slot&&slot.parentElement===spells)spells.insertBefore(panel,slot);
-  else spells.insertBefore(panel,spells.firstChild);
-  const max=$('battlePointsMax');
-  if(max&&!max.dataset.manualBound){
-   max.dataset.manualBound='1';
-   max.addEventListener('change',()=>{const c=current();if(!c)return;c._battlePointsMaxManual=true;c.battlePointsMax=Math.max(0,Math.floor(Number(max.value)||0));c.battlePoints=Math.min(Math.max(0,Number(c.battlePoints)||0),c.battlePointsMax);window.save?.();window.renderResources?.()});
-  }
+  const attackPanel=[...attacks.querySelectorAll(':scope > .panel')].find(p=>/^атаки$/i.test(p.querySelector('h3')?.textContent?.trim()||''));
+  if(attackPanel&&panel.parentElement===attacks){if(panel.previousElementSibling!==attackPanel)attackPanel.insertAdjacentElement('afterend',panel)}
+  else if(attackPanel)attackPanel.insertAdjacentElement('afterend',panel);
+  const max=$('battlePointsMax');if(max&&!max.dataset.manualBound){max.dataset.manualBound='1';max.addEventListener('change',()=>{const c=current();if(!c)return;c._battlePointsMaxManual=true;c.battlePointsMax=Math.max(0,Math.floor(Number(max.value)||0));c.battlePoints=Math.min(Math.max(0,Number(c.battlePoints)||0),c.battlePointsMax);window.save?.();window.renderResources?.()})}
   const c=current();if(c&&c._battlePointsMaxManual&&max)max.value=String(Math.max(0,Number(c.battlePointsMax)||0));
  }
  function patchManualMaximumSetter(){
