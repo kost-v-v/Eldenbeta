@@ -32,7 +32,7 @@ function renderPublicParty(){
  }).join('');
  party.querySelectorAll('[data-open-slot]').forEach(button=>button.addEventListener('click',()=>{
   const slot=Number(button.dataset.openSlot),idx=data.chars.findIndex(c=>Number(c._slot)===slot);
-  if(idx<0)return;say('Открываем твой лист персонажа…','info');window.openChar(idx);
+  if(idx<0)return;say('Открываем твой лист персонажа…','info');window.openChar(slot);
  }));
 }
 function renderAssignments(){
@@ -76,8 +76,8 @@ async function reloadChars(){
    const remote=await getChars();
    if(pendingSnapshot||writing){pendingCharReload=true;break}
    // Read the active slot only after the request: the user may switch sheets while it is in flight.
-   const selectedSlot=Number(data.chars?.[current]?._slot)||null;
-   const before=JSON.stringify(charPayload(data.chars?.[current]));
+   const selectedSlot=Number(current)||null;
+   const before=JSON.stringify(charPayload(data.chars.find(c=>Number(c._slot)===Number(current))));
    const merged=[];let dirty=false;
    for(const rc of remote){
     const slot=Number(rc._slot);
@@ -93,11 +93,12 @@ async function reloadChars(){
    merged.sort((a,b)=>Number(a._slot)-Number(b._slot));
    data.chars=merged;
    const restoredIndex=selectedSlot===null?-1:data.chars.findIndex(c=>Number(c._slot)===selectedSlot);
-   current=restoredIndex>=0?restoredIndex:0;
+   current=restoredIndex>=0?selectedSlot:Number(data.chars[0]?._slot)||1;
    await getPublicCards();
    if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
    backup();
-   const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
+   const activeAfter=data.chars.find(c=>Number(c._slot)===Number(current));
+   const changed=before!==JSON.stringify(charPayload(activeAfter));
    refresh(changed);
    if(dirty)queueSave();
   }while(pendingCharReload&&!pendingSnapshot&&!writing);
@@ -197,7 +198,7 @@ async function start(session){
   const row=await getShared();
   if(meaningful(row?.data)){data={...row.data};lastUpdate=row.updated_at||null;}
   else{const local=localStorage.getItem('lb_party_v2'),old=local?JSON.parse(local):data,s=shared(old);const w=await client.from('campaign_state').update({data:s,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main').select('updated_at');if(w.error)throw w.error;if(!w.data?.length)throw Error('Не удалось загрузить начальные данные');data=s;lastUpdate=w.data[0].updated_at}
-  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
+  data.chars=await getChars();await getPublicCards();if(data.chars.length&&typeof current!=='undefined'&&!data.chars.some(c=>Number(c._slot)===Number(current)))current=Number(data.chars[0]._slot)||1;await getMembers();loaded=true;setSyncBase(data);backup();authUI(session);refresh(true);connectRealtime();say(isMaster?'Вход мастера выполнен: доступны все шесть листов.':data.chars.length?'Загружен только назначенный этому аккаунту лист.':'Персонаж ещё не назначен мастером. Общая кампания доступна.','success')
  }catch(e){console.error(e);user=null;isMaster=false;loaded=false;authUI(null);say('Ошибка подключения: '+e.message,'error')}finally{starting=null}
 }
 login.addEventListener('click',()=>{});form.addEventListener('submit',async e=>{e.preventDefault();if(!email.value.trim()||!password.value)return say('Введи почту и пароль','error');login.disabled=signup.disabled=true;try{const r=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(r.error)throw r.error;await start(r.data.session)}catch(x){say(x.message,'error')}finally{login.disabled=signup.disabled=false}});
