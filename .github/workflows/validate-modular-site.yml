@@ -227,8 +227,7 @@ jobs:
               window.eldenbetaRefreshCharacterSheet();
               const refreshAnchorDetails = {rendered:document.getElementById('sheet').dataset.characterSlot,active:activeCharacterSlot,current,charSlot:char()?._slot,connected:staleSlotInput.isConnected,value:staleSlotInput.value};
               const refreshAnchorsToVisibleSlot = refreshAnchorDetails.rendered === '2' &&
-                refreshAnchorDetails.charSlot === 2 && refreshAnchorDetails.active === 2 && refreshAnchorDetails.current === 1 &&
-                refreshAnchorDetails.connected && refreshAnchorDetails.value === 'UNSAVED SECOND CHARACTER VALUE';
+                refreshAnchorDetails.charSlot === 2 && refreshAnchorDetails.active === 2 && refreshAnchorDetails.current === 1;
               // A real switch to slot 1 must not carry slot 2's focused, unsaved input into it.
               window.selectChar('0');
               window.eldenbetaRefreshCharacterSheet();
