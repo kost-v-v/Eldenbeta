@@ -96,7 +96,8 @@
   });
   renderSourceCards();
  }
+ window.eldenbetaRefreshSourceCharacterUI=function(){ensureSourceCardUI();refreshSourceCharacterUI()};
  const previousRender=window.renderSheet;
- window.renderSheet=function(){const result=typeof previousRender==='function'?previousRender.apply(this,arguments):undefined;ensureSourceCardUI();refreshSourceCharacterUI();return result};
+ window.renderSheet=function(){const result=typeof previousRender==='function'?previousRender.apply(this,arguments):undefined;window.eldenbetaRefreshSourceCharacterUI();return result};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensureSourceCardUI();refreshSourceCharacterUI()});else{ensureSourceCardUI();refreshSourceCharacterUI()}
 })();
