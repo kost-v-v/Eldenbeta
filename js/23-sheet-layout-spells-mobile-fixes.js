@@ -1,0 +1,90 @@
+/* v1: sheet layout, spellcasting ability, spell cards, battle-point manual cap, mobile auth stability and per-slot portrait refresh. */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const abilityOptions=[['int','Интеллект'],['wis','Мудрость'],['cha','Харизма']];
+ function current(){return typeof window.char==='function'?window.char():null}
+ function refreshSpellStats(){
+  const c=current();if(!c)return;
+  const stat=String(c.spellstat||'').toLowerCase();
+  const modKey=({int:'int',wis:'wis',cha:'cha','интеллект':'int','мудрость':'wis','харизма':'cha','интеллект (int)':'int','мудрость (wis)':'wis','харизма (cha)':'cha'})[stat]||null;
+  const prof=2+Math.floor((Math.max(1,Number(c.level)||1)-1)/4),m=modKey?Math.floor(((Number(c.abilities?.[modKey])||10)-10)/2):null;
+  const atk=$('spellAttack'),dc=$('spellDC');
+  if(atk)atk.value=modKey?(m+prof>=0?'+':'')+(m+prof):'—';
+  if(dc)dc.value=modKey?String(8+prof+m):'—';
+ }
+ function installSpellAbility(){
+  const tab=$('tab-spells'),old=$('c-spellstat');if(!tab||!old)return;
+  if(old.tagName==='SELECT'){old.value=current()?.spellstat||'';return}
+  const select=document.createElement('select');select.id='c-spellstat';select.dataset.key='spellstat';select.setAttribute('aria-label','Заклинательная характеристика');
+  select.innerHTML='<option value="">Не выбрана</option>'+abilityOptions.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+  select.value=current()?.spellstat||'';
+  old.replaceWith(select);
+  select.addEventListener('change',()=>{const c=current();if(!c)return;c.spellstat=select.value;window.save?.();refreshSpellStats()});
+  select.addEventListener('input',refreshSpellStats);
+  const statRow=select.closest('label')?.parentElement;
+  statRow?.addEventListener('change',refreshSpellStats);
+ }
+ function moveBattlePoints(){
+  const panel=$('battlePointsValue')?.closest('.panel'),spells=$('tab-spells'),attacks=$('tab-attacks');
+  if(!panel||!spells||!attacks)return;
+  panel.classList.add('battle-points-primary');
+  const slot=$('spellSlotsPanel');
+  if(slot&&slot.parentElement===spells)spells.insertBefore(panel,slot);
+  else spells.insertBefore(panel,spells.firstChild);
+  const max=$('battlePointsMax');
+  if(max&&!max.dataset.manualBound){
+   max.dataset.manualBound='1';
+   max.addEventListener('change',()=>{const c=current();if(!c)return;c._battlePointsMaxManual=true;c.battlePointsMax=Math.max(0,Math.floor(Number(max.value)||0));c.battlePoints=Math.min(Math.max(0,Number(c.battlePoints)||0),c.battlePointsMax);window.save?.();window.renderResources?.()});
+  }
+  const c=current();if(c&&c._battlePointsMaxManual&&max)max.value=String(Math.max(0,Number(c.battlePointsMax)||0));
+ }
+ function patchBattleMaximum(){
+  const original=window.syncBattlePointMaximum;if(typeof original!=='function'||original.__manualWrapped)return;
+  const wrapped=function(){const c=current();if(c?._battlePointsMaxManual){const mx=Math.max(0,Math.floor(Number(c.battlePointsMax)||0));c.battlePointsMax=mx;c.battlePoints=Math.max(0,Math.min(mx,Number(c.battlePoints)||0));return}return original.apply(this,arguments)};
+  wrapped.__manualWrapped=true;window.syncBattlePointMaximum=wrapped;
+ }
+ function renderSpellCards(){
+  const c=current(),root=$('spellList');if(!c||!root||!Array.isArray(c.spells))return;
+  const circle=s=>{if(typeof window.spellCircle==='function')return Math.max(0,Number(window.spellCircle(s))||0);const v=String(s.circle??s.level??'');if(/заговор|^0/.test(v.toLowerCase()))return 0;return Math.max(0,Number((v.match(/[1-9]/)||[])[0]||0))};
+  const groups=new Map();c.spells.forEach((sp,i)=>{const lv=circle(sp);if(!groups.has(lv))groups.set(lv,[]);groups.get(lv).push({sp,i})});
+  const slotPanel=$('spellSlotsPanel');
+  root.innerHTML=[...groups.keys()].sort((a,b)=>a-b).map(lv=>'<section class="lss-spell-group"><div class="lss-spell-level"><b>'+(lv===0?'Заговоры':lv+'-й уровень')+'</b><span>'+(lv===0?'∞':(slotPanel?'Ячейки '+lv+'+':'—'))+'</span></div><div class="lss-spell-columns"><span title="Время накладывания">⌛</span><span title="Дистанция">▤</span><span title="Атака и спасбросок">⚔</span><span title="Компоненты">◇</span></div>'+groups.get(lv).map(({sp,i})=>{
+   const time=sp.casting||sp.time||'Д';const range=sp.range||sp.distance||'—';const attack=sp.attack||sp.save||'—';const components=sp.components||'—';
+   const meta=[sp.school,sp.type].filter(Boolean).join(' · ');
+   return '<article class="lss-spell-card"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(sp.name||'Без названия')+'</div><div class="lss-spell-sub">'+(lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ')+(meta?' · '+esc(meta):'')+'</div></div><div class="lss-spell-facts"><span>'+esc(time)+'</span><span>'+esc(range)+'</span><span>'+esc(attack)+'</span><span>'+esc(components)+'</span></div><div class="lss-spell-actions"><span>'+(lv===0?'Бесплатно':'Ячейка '+lv+'+')+'</span><button class="lss-spell-cast" type="button" data-cast-spell="'+i+'" aria-label="Применить '+esc(sp.name)+'">✦</button></div>'+(sp.description?'<details class="lss-spell-description"><summary>Описание</summary><div>'+esc(sp.description)+'</div></details>':'')+'</article>'
+  }).join('')+'</section>').join('')||'<p class="muted">Заклинания не добавлены.</p>';
+  if(!root.dataset.lssBound){root.dataset.lssBound='1';root.addEventListener('click',e=>{const b=e.target.closest('[data-cast-spell]');if(b)window.castKnownSpell?.(Number(b.dataset.castSpell))})}
+ }
+ function installStyles(){
+  if($('eldenbeta-v23-styles'))return;const s=document.createElement('style');s.id='eldenbeta-v23-styles';s.textContent=`
+   #tab-spells .battle-points-primary{margin-bottom:16px;border-color:var(--gold2);background:linear-gradient(145deg,#272116,#17140f)}
+   #tab-spells .spell-slots-panel{margin-top:12px}
+   #tab-spells .grid2 label:first-child select{margin-top:5px}
+   .lss-spell-group{margin:18px 0}.lss-spell-level{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;border-bottom:1px solid var(--line);font-size:16px}.lss-spell-level span{font-size:11px;color:var(--gold2)}
+   .lss-spell-columns{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(44px,62px));gap:7px;padding:8px 12px 4px;color:var(--gold2);text-align:center;font-size:17px}
+   .lss-spell-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,auto) 48px;align-items:center;gap:10px;margin:7px 0;padding:9px 10px;border:1px solid #75613c55;border-radius:8px;background:linear-gradient(105deg,#29251d,#1d1b17);color:var(--text)}
+   .lss-spell-title{font-weight:750;font-size:14px;line-height:1.25}.lss-spell-sub{margin-top:4px;font-size:10px;letter-spacing:.04em;color:var(--muted)}
+   .lss-spell-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center;font-size:11px;font-weight:650;color:var(--text);overflow-wrap:anywhere}
+   .lss-spell-actions{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:var(--gold2);white-space:nowrap}
+   .lss-spell-cast{width:38px;height:38px;border:1px solid var(--gold2);border-radius:7px;background:#342b1d;color:#f1dfb8;font-size:21px}
+   .lss-spell-description{grid-column:1/-1;font-size:12px}.lss-spell-description summary{color:var(--gold2);cursor:pointer}.lss-spell-description div{padding:8px 2px;color:var(--text);line-height:1.5}
+   .elden-dice-picker{border-color:var(--gold2)!important;background:radial-gradient(ellipse at top,#332a1b,#17140f 78%)!important;color:var(--text)!important}
+   .elden-die-choice,.elden-dice-expression button{background:#302819!important;border-color:#80683d!important;color:#f0dfbd!important}
+   .elden-die-choice:focus-visible,.elden-dice-mode:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+   @media(max-width:600px){.lss-spell-card{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.lss-spell-facts{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0}.lss-spell-actions{grid-column:2;grid-row:1}.lss-spell-columns{grid-template-columns:minmax(0,1fr) repeat(4,minmax(34px,1fr));font-size:15px}.lss-spell-title{font-size:13px}}
+  `;document.head.appendChild(s)
+ }
+ function refresh(){
+  installStyles();installSpellAbility();patchBattleMaximum();moveBattlePoints();refreshSpellStats();
+  if(typeof window.renderResources==='function')window.renderResources();
+  renderSpellCards();
+ }
+ const oldRender=window.renderSheet;if(typeof oldRender==='function')window.renderSheet=function(){const result=oldRender.apply(this,arguments);refresh();return result};
+ const oldUpdate=window.updateDerived;if(typeof oldUpdate==='function')window.updateDerived=function(){const r=oldUpdate.apply(this,arguments);refreshSpellStats();return r};
+ const oldSpellRender=window.renderSpells;if(typeof oldSpellRender==='function')window.renderSpells=function(){const r=oldSpellRender.apply(this,arguments);installSpellAbility();renderSpellCards();return r};
+ const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);const c=current(),avatar=$('heroAvatar');if(avatar&&c){avatar.style.backgroundImage=c.avatarData?'url("'+String(c.avatarData).replace(/["\\\\]/g,'')+'")':'';avatar.textContent=c.avatarData?'':'✦';avatar.classList.toggle('has-photo',!!c.avatarData)}return r};
+ const oldOpen=window.openChar;if(typeof oldOpen==='function')window.openChar=function(i){const r=oldOpen.apply(this,arguments);window.renderSheet?.();window.renderSheetHero?.();return r};
+ document.addEventListener('change',e=>{if(e.target.matches('[data-key="level"],[data-key="klass"],[data-key^="ability"]'))refreshSpellStats()});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+})();
