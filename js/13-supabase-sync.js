@@ -155,6 +155,27 @@ function connectRealtime(){
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_members'},()=>{if(isMaster)getMembers().then(renderAssignments).catch(console.warn)})
  .subscribe(s=>{if(s==='SUBSCRIBED')say('Облако подключено. Листы защищены правами базы данных.','success');if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')say('Потеряно соединение с обновлениями…','error')})
 }
+let cloudPollBusy=false;
+async function pollCloudChanges(){
+ if(cloudPollBusy||!user||!loaded||document.visibilityState==='hidden'||pendingSnapshot||writing)return;
+ cloudPollBusy=true;
+ try{
+  const [remoteChars,remoteShared]=await Promise.all([getChars(),getShared()]);
+  if(pendingSnapshot||writing)return;
+  const changed=remoteChars.some(rc=>!same(charPayload(rc),lastCharSnapshot.get(Number(rc._slot))||{}));
+  if(changed)await reloadChars();
+  if(remoteShared?.updated_at&&remoteShared.updated_at!==lastUpdate&&meaningful(remoteShared.data)){
+   const remote=remoteShared.data,local=shared(data),base=lastSharedSnapshot||{},merged=mergeRemote(base,local,remote),localChanges=!same(merged,remote);
+   lastSharedSnapshot=clone(remote);lastSharedSerialized=JSON.stringify(remote);lastUpdate=remoteShared.updated_at;
+   data={...merged,chars:data.chars};backup();refresh(false);
+   if(localChanges)queueSave();
+  }
+ }catch(e){console.warn('Резервная синхронизация:',e)}
+ finally{cloudPollBusy=false}
+}
+setInterval(pollCloudChanges,5000);
+window.addEventListener('focus',()=>pollCloudChanges());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollCloudChanges()});
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
  try{
