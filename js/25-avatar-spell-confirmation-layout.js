@@ -11,12 +11,12 @@ function damageInfo(sp,source){
  return out;
 }
 function formatSpellDescription(raw){
-  let value=String(raw??'').replace(/\\r\\n?/g,'\\n').trim();
-  const duplicate=/^\\s*(?:время накладывания|время|дистанция|компоненты|урон|атака\\s*\\/\\s*спасбросок)\\s*:/i;
-  const lines=value.split('\\n');
+  let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
+  const duplicate=/^\s*(?:время накладывания|время|дистанция|компоненты|урон|атака\s*\/\s*спасбросок)\s*:/i;
+  const lines=value.split('\n');
   while(lines.length&&(!lines[0].trim()||duplicate.test(lines[0])))lines.shift();
-  value=lines.join('\\n').replace(/([а-яё])-[ \\t]*\\n[ \\t]*([а-яё])/giu,'$1$2');
-  return value.split(/\\n[ \\t]*\\n+/).map(p=>p.replace(/[ \\t]*\\n[ \\t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
+  value=lines.join('\n').replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
+  return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 }
 function renderCards(){
  const c=current(),root=$('spellList');if(!c||!root||!Array.isArray(c.spells))return;
