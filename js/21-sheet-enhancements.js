@@ -41,15 +41,15 @@
   const grid=$('conditionGrid');if(!grid)return;
   const seen=new Set();
   grid.querySelectorAll('label').forEach(label=>{
-   const key=(label.querySelector('input[type="checkbox"]')?.getAttribute('onchange')||'').match(/toggleCondition\\('([^']+)'/)?.[1]||label.dataset.conditionKey;
+   const key=(label.querySelector('input[type="checkbox"]')?.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1]||label.dataset.conditionKey;
    if(key&&seen.has(key)){label.remove();return;}
    if(key)seen.add(key);
    if(label.querySelector('.condition-info'))return;
    const input=label.querySelector('input[type="checkbox"]');if(!input)return;
-   const key=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!key)return;
+   const infoKey=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!infoKey)return;
    const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3);const name=textNodes.map(n=>n.textContent).join('').trim();textNodes.forEach(n=>n.textContent=' ');
-   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=key;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
-   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=key;label.appendChild(btn);
+   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=infoKey;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
+   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=infoKey;label.appendChild(btn);
   });
  }
  function openConditionInfo(key){
