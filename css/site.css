@@ -859,3 +859,61 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
  .rest-current{width:100%;max-width:none}
  .rest-controls .btn{flex:1 1 135px}
 }
+
+
+/* v51: consistent mobile typography for armory/artifact/Ash descriptions. */
+.er-reading,
+.er-entry .er-reading,
+.er-ash-entry p,
+#armory .db-entry-body,
+#artifacts .db-entry-body {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.72;
+}
+.er-reading p,
+.er-ash-entry p { text-align: inherit; text-align-last: left; }
+
+/* v51: spell cards use the site's warm Lands Between palette, not cold grey. */
+#sheet .spell-known-row {
+  background: linear-gradient(112deg, #30291d 0%, #211c14 58%, #19160f 100%);
+  border-color: #6d5835;
+  box-shadow: inset 0 1px 0 #d8bd7a12, 0 3px 10px #0003;
+}
+#sheet .spell-known-name { color: #ead8aa; }
+#sheet .spell-known-meta { color: #b9a987; }
+#sheet .spell-known-row details summary { color: #d8bd82; }
+
+/* Fixed source-derived weapon skill costs are displayed as read-only text. */
+#sheet .locked-weapon-cost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #51432d;
+  border-radius: 4px;
+  color: #d8c69b;
+  background: #17140f;
+  letter-spacing: 0;
+}
+@media (max-width: 700px) {
+  .er-entry,
+  .er-ash-entry,
+  #armory .db-entry,
+  #artifacts .db-entry { min-width: 0; }
+  .er-reading,
+  .er-entry .er-reading,
+  .er-ash-entry p,
+  #armory .db-entry-body,
+  #artifacts .db-entry-body {
+    font-size: 13px;
+    text-align: justify;
+    text-align-last: left;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
