@@ -292,6 +292,62 @@ jobs:
             throw new Error('Two-sheet isolation regression: ' + JSON.stringify(sheetIsolation));
           }
           console.log('Two-sheet browser regression passed: stable active slot, race, class, background, source cards and subclass selectors stay isolated; changing HP and refreshing while a modal control is focused updates the active sheet without losing focus.');
+          // Exercise the real Supabase startup path with a delayed profile request.
+          // The user opens slot 2 while startup is waiting; cloud rows must not repaint slot 1.
+          const cloudPage = await browser.newPage();
+          const first = {name:'LOCAL FIRST',race:'Local race 1',klass:'Wizard',background:'Local background 1',subclass:'Local subclass 1',level:1,hp:10,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}};
+          const second = {name:'LOCAL SECOND',race:'Local race 2',klass:'Paladin',background:'Local background 2',subclass:'Local subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}};
+          await cloudPage.addInitScript(({first,second}) => {
+            localStorage.setItem('lb_party_v2', JSON.stringify({chars:[{...first,_slot:1},{...second,_slot:2}],mapMarks:[]}));
+          }, {first,second});
+          await cloudPage.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+            status:200,contentType:'application/javascript',
+            body: String.raw\`(() => {
+              const session={user:{id:'test-master',email:'master@example.test',app_metadata:{role:'master'}}};
+              let releaseProfile;
+              const profileWait=new Promise(resolve=>{releaseProfile=resolve});
+              window.__releaseMockProfile=()=>releaseProfile({error:null});
+              const remote=[
+                {slot:1,owner_user_id:'test-master',character_data:{name:'CLOUD FIRST',race:'Cloud race 1',klass:'Sorcerer',background:'Cloud background 1',subclass:'Cloud subclass 1',level:1,hp:9,maxhp:10,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}}},
+                {slot:2,owner_user_id:'test-master',character_data:{name:'CLOUD SECOND',race:'Cloud race 2',klass:'Paladin',background:'Cloud background 2',subclass:'Cloud subclass 2',level:2,hp:18,maxhp:20,sourceCards:[],spells:[],abilities:{str:10,dex:10,con:10,int:10,wis:10,cha:10}}}
+              ];
+              const client={
+                auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
+                from(table){
+                  const q={select(){return q},eq(){return q},order(){
+                    if(table==='campaign_characters')return Promise.resolve({data:remote,error:null});
+                    if(table==='campaign_character_public')return Promise.resolve({data:remote.map(x=>({slot:x.slot,...x.character_data,player:'Test'})),error:null});
+                    if(table==='campaign_members')return Promise.resolve({data:[],error:null});
+                    return Promise.resolve({data:[],error:null});
+                  },maybeSingle:async()=>({data:{data:{mapMarks:[]},updated_at:'2026-12-11T00:00:00Z'},error:null}),
+                  upsert:()=>profileWait,update(){return q},then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};
+                  return q;
+                },
+                channel(){const c={on(){return c},subscribe(){return c}};return c},
+                removeChannel:async()=>({})
+              };
+              window.supabase={createClient:()=>client};
+            })();\`
+          }));
+          await cloudPage.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle'});
+          await cloudPage.waitForFunction(()=>document.getElementById('cloudAuthPanel')?.classList.contains('signed-in'));
+          await cloudPage.evaluate(()=>window.openChar(1));
+          await cloudPage.evaluate(()=>window.__releaseMockProfile());
+          await cloudPage.waitForFunction(()=>document.body.classList.contains('cloud-ready'));
+          const startupIsolation = await cloudPage.evaluate(()=>({
+            slot:document.getElementById('sheet').dataset.characterSlot,
+            name:document.getElementById('sheetName').textContent,
+            race:document.getElementById('c-race').value,
+            klass:document.getElementById('c-class').value,
+            background:document.getElementById('c-background').value,
+            source:document.querySelector('[data-source-select="subclass"]')?.value
+          }));
+          if(startupIsolation.slot!=='2'||startupIsolation.name!=='CLOUD SECOND'||startupIsolation.race!=='Cloud race 2'||
+             startupIsolation.klass!=='Paladin'||startupIsolation.background!=='Cloud background 2'||
+             startupIsolation.source!=='Cloud subclass 2'){
+            throw new Error('Real cloud-start slot isolation regression: '+JSON.stringify(startupIsolation));
+          }
+          await cloudPage.close();
           await browser.close();
           if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
           if (failedRequests.length) throw new Error('Failed resource requests: ' + failedRequests.join(' | '));
