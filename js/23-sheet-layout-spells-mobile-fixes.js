@@ -39,6 +39,11 @@
   }
   const c=current();if(c&&c._battlePointsMaxManual&&max)max.value=String(Math.max(0,Number(c.battlePointsMax)||0));
  }
+ function patchManualMaximumSetter(){
+  const original=window.setResourceMax;if(typeof original!=='function'||original.__manualWrapped)return;
+  const wrapped=function(k,v){if(k==='battlePoints'){const c=current();if(!c)return;c._battlePointsMaxManual=true;c.battlePointsMax=Math.max(0,Math.floor(Number(v)||0));c.battlePoints=Math.min(Math.max(0,Number(c.battlePoints)||0),c.battlePointsMax);window.save?.();window.renderResources?.();return}return original.apply(this,arguments)};
+  wrapped.__manualWrapped=true;window.setResourceMax=wrapped;
+ }
  function patchBattleMaximum(){
   const original=window.syncBattlePointMaximum;if(typeof original!=='function'||original.__manualWrapped)return;
   const wrapped=function(){const c=current();if(c?._battlePointsMaxManual){const mx=Math.max(0,Math.floor(Number(c.battlePointsMax)||0));c.battlePointsMax=mx;c.battlePoints=Math.max(0,Math.min(mx,Number(c.battlePoints)||0));return}return original.apply(this,arguments)};
@@ -76,7 +81,7 @@
   `;document.head.appendChild(s)
  }
  function refresh(){
-  installStyles();installSpellAbility();patchBattleMaximum();moveBattlePoints();refreshSpellStats();
+  installStyles();installSpellAbility();patchManualMaximumSetter();patchBattleMaximum();moveBattlePoints();refreshSpellStats();
   if(typeof window.renderResources==='function')window.renderResources();
   renderSpellCards();
  }
