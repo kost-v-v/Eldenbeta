@@ -194,10 +194,8 @@ jobs:
               hpInput.focus();
               document.getElementById('c-race').value = 'Нумен';
               window.eldenbetaRefreshCharacterSheet();
-              const focusedRefreshUpdatesIdentity = document.getElementById('c-race').value === 'Живой кувшин' &&
-                document.getElementById('c-class').value === 'Паладин' &&
-                document.getElementById('c-background').value === 'Вторая предыстория' &&
-                document.activeElement === hpInput && hpInput.value === '2';
+              const focusedRefreshDetails = {race:document.getElementById('c-race')?.value,klass:document.getElementById('c-class')?.value,background:document.getElementById('c-background')?.value,activeId:document.activeElement?.id,healthValue:hpInput.value,healthConnected:hpInput.isConnected};
+              const focusedRefreshUpdatesIdentity = focusedRefreshDetails.race === 'Живой кувшин' && focusedRefreshDetails.klass === 'Паладин' && focusedRefreshDetails.background === 'Вторая предыстория' && document.activeElement === hpInput && hpInput.value === '2';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого';
@@ -219,7 +217,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, focusedRefreshUpdatesIdentity, focusedRefreshDetails, firstSourceUiCorrect, openCardUsesUiIndex, openCardExtraRenderCountIsZero, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
