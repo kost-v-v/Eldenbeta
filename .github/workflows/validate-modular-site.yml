@@ -130,11 +130,16 @@ jobs:
               window.selectSheetSection = () => {};
               window.updateDerived = () => {};
 
+              const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
+              const sourcePicker = document.querySelector('[data-source-select="subclass"]');
               window.selectChar('1');
               const secondInitial = current === 1 && char() === slotTwo &&
                 document.getElementById('c-race').value === 'Живой кувшин' &&
                 document.getElementById('c-class').value === 'Паладин' &&
-                document.getElementById('c-background').value === 'Вторая предыстория';
+                document.getElementById('c-background').value === 'Вторая предыстория' &&
+                sourceTitles().includes('Карточка подкласса второго') &&
+                !sourceTitles().includes('Карточка подкласса первого') &&
+                sourcePicker?.value === 'Подкласс второго';
               document.getElementById('c-race').value = 'Раса второго обновлена';
               document.getElementById('c-race').dispatchEvent(new Event('change', { bubbles: true }));
               document.getElementById('c-class').value = 'Воин';
@@ -178,8 +183,6 @@ jobs:
               activeCharacterSlot = 2;
               window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
               const renderedSlotRestored = savedSheetRoot.dataset.characterSlot === '2' && char() === slotTwo;
-              const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
-              const sourcePicker = document.querySelector('[data-source-select="subclass"]');
               const secondSourceUiCorrect = sourceTitles().includes('Карточка подкласса второго') &&
                 !sourceTitles().includes('Карточка подкласса первого') && sourcePicker?.value === 'Подкласс второго';
               const hpBefore = slotTwo.hp;
