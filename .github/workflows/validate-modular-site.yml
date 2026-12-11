@@ -107,51 +107,80 @@ jobs:
           if ((await page.locator('#weaponryResults').locator('*').count()) === 0) {
             throw new Error('Weapon catalog did not render');
           }
-          const slotIsolation = await page.evaluate(() => {
+          const sheetIsolation = await page.evaluate(() => {
             const originalChars = data.chars;
             const originalCurrent = current;
+            const originalSave = window.save;
             const originalShow = window.show;
             const originalSelectSection = window.selectSheetSection;
-            const originalRenderSheet = window.renderSheet;
-            const originalRenderHero = window.renderSheetHero;
-            const originalRenderAvatar = window.renderAvatar;
+            const originalUpdateDerived = window.updateDerived;
             try {
-              const onlySlotTwo = { ...(originalChars.find(c => Number(c._slot) === 2) || originalChars[1] || {}), _slot: 2 };
-              data.chars = [onlySlotTwo];
-              current = 1;
+              const slotOne = { ...(originalChars[0] || {}), _slot: 1, name: 'TEST FIRST', race: 'Нумен', klass: 'Волшебник', background: 'Первая предыстория' };
+              const slotTwo = { ...(originalChars[1] || {}), _slot: 2, name: 'TEST SECOND', race: 'Живой кувшин', klass: 'Паладин', background: 'Вторая предыстория' };
+              data.chars = [slotOne, slotTwo];
+              current = 0;
+              window.save = () => {};
               window.show = () => {};
               window.selectSheetSection = () => {};
-              window.renderSheet = () => {};
-              window.renderSheetHero = () => {};
-              window.renderAvatar = () => {};
-              window.openChar(2);
-              const opensCorrectSlot = current === 2 && char() === onlySlotTwo;
+              window.updateDerived = () => {};
 
-              const slotOne = { _slot: 1, name: 'TEST A', race: 'Нумен' };
-              const slotTwo = { _slot: 2, name: 'TEST B', race: 'Живой кувшин' };
-              data.chars = [slotOne, slotTwo];
-              current = 2;
-              char().race = 'TEST SLOT TWO';
-              const editsOnlySelectedSlot = slotOne.race === 'Нумен' && slotTwo.race === 'TEST SLOT TWO';
+              window.selectChar('1');
+              const secondInitial = current === 1 && char() === slotTwo &&
+                document.getElementById('c-race').value === 'Живой кувшин' &&
+                document.getElementById('c-class').value === 'Паладин' &&
+                document.getElementById('c-background').value === 'Вторая предыстория';
+              document.getElementById('c-race').value = 'Раса второго обновлена';
+              document.getElementById('c-race').dispatchEvent(new Event('change', { bubbles: true }));
+              document.getElementById('c-class').value = 'Воин';
+              document.getElementById('c-class').dispatchEvent(new Event('change', { bubbles: true }));
+              document.getElementById('c-background').value = 'Предыстория второго обновлена';
+              document.getElementById('c-background').dispatchEvent(new Event('change', { bubbles: true }));
+              const secondChanged = slotTwo.race === 'Раса второго обновлена' && slotTwo.klass === 'Воин' && slotTwo.background === 'Предыстория второго обновлена';
 
-              current = 99;
-              let staleSlotRejected = false;
-              try { char(); } catch (error) { staleSlotRejected = /99/.test(error.message); }
-              return { opensCorrectSlot, editsOnlySelectedSlot, staleSlotRejected };
+              window.selectChar('0');
+              const firstStillOriginal = current === 0 && char() === slotOne &&
+                document.getElementById('c-race').value === 'Нумен' &&
+                document.getElementById('c-class').value === 'Волшебник' &&
+                document.getElementById('c-background').value === 'Первая предыстория';
+              document.getElementById('c-race').value = 'Раса первого обновлена';
+              document.getElementById('c-race').dispatchEvent(new Event('change', { bubbles: true }));
+              document.getElementById('c-class').value = 'Варвар';
+              document.getElementById('c-class').dispatchEvent(new Event('change', { bubbles: true }));
+              document.getElementById('c-background').value = 'Предыстория первого обновлена';
+              document.getElementById('c-background').dispatchEvent(new Event('change', { bubbles: true }));
+              const firstChanged = slotOne.race === 'Раса первого обновлена' && slotOne.klass === 'Варвар' && slotOne.background === 'Предыстория первого обновлена';
+
+              window.selectChar('1');
+              const secondStayedIndependent = char() === slotTwo &&
+                document.getElementById('c-race').value === 'Раса второго обновлена' &&
+                document.getElementById('c-class').value === 'Воин' &&
+                document.getElementById('c-background').value === 'Предыстория второго обновлена';
+              window.openChar(0);
+              const openCardUsesUiIndex = current === 0 && char() === slotOne;
+
+              const onlyAssignedSlotTwo = { ...slotTwo, _slot: 2 };
+              data.chars = [onlyAssignedSlotTwo];
+              current = 0;
+              window.renderSheet();
+              window.openChar(0);
+              const soleNonFirstDbSlotOpens = current === 0 && char() === onlyAssignedSlotTwo &&
+                currentCharacterSlot() === 2 &&
+                document.getElementById('charSelect').value === '0' &&
+                document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, openCardUsesUiIndex, soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
+              window.save = originalSave;
               window.show = originalShow;
               window.selectSheetSection = originalSelectSection;
-              window.renderSheet = originalRenderSheet;
-              window.renderSheetHero = originalRenderHero;
-              window.renderAvatar = originalRenderAvatar;
+              window.updateDerived = originalUpdateDerived;
             }
           });
-          if (!slotIsolation.opensCorrectSlot || !slotIsolation.editsOnlySelectedSlot || !slotIsolation.staleSlotRejected) {
-            throw new Error('Character slot isolation regression: ' + JSON.stringify(slotIsolation));
+          if (!Object.values(sheetIsolation).every(Boolean)) {
+            throw new Error('Two-sheet isolation regression: ' + JSON.stringify(sheetIsolation));
           }
-          console.log('Character slot regression passed: a sole sheet at slot 2 opens, edits remain within the selected slot, and stale slot IDs fail closed.');
+          console.log('Two-sheet browser regression passed: each sheet displays, edits, and retains its own race, class, and background after switching in both directions.');
           await browser.close();
           if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
           if (failedRequests.length) throw new Error('Failed resource requests: ' + failedRequests.join(' | '));
