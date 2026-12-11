@@ -12,9 +12,9 @@ function damageInfo(sp,source){
 }
 function formatSpellDescription(raw){
   let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
-  const duplicate=/^\s*(?:время накладывания|время|дистанция|компоненты|урон|атака\s*\/\s*спасбросок)\s*:/i;
+  const metadata=/^\s*(?:время накладывания|время|дистанция|компоненты|длительность|урон|атака\s*\/\s*спасбросок)\s*:/i;
   const lines=value.split('\n');
-  while(lines.length&&(!lines[0].trim()||duplicate.test(lines[0])))lines.shift();
+  while(lines.length&&(!lines[0].trim()||metadata.test(lines[0])||/^\s*(?:заговор-молитва|ритуал|заклинание)\b/i.test(lines[0])))lines.shift();
   value=lines.join('\n').replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
   return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 }
@@ -47,11 +47,11 @@ function renderCards(){
 function openSpellPopup(index){
  const c=current();if(!c||!Array.isArray(c.spells)||!c.spells[index])return;
  const sp=c.spells[index],catalog=Array.isArray(window.SPELL_CATALOG)?window.SPELL_CATALOG:[],source=catalog.find(x=>x.name===sp.name)||{},lv=typeof window.spellCircle==='function'?Math.max(0,Number(window.spellCircle(sp))||0):Math.max(0,Number((String(sp.circle??sp.level??'').match(/[1-9]/)||[])[0]||0));
- const desc=sp.description||sp.full||source.full||source.description||'Описание для этого заклинания пока не добавлено.',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',attack=sp.attack||sp.save||source.attack||'—',components=sp.components||source.components||'—';
+ const desc=sp.description||sp.full||source.full||source.description||'Описание для этого заклинания пока не добавлено.',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',components=sp.components||source.components||'—',duration=sp.duration||source.duration||'—';
  let modal=$('lssSpellInfoModal');if(!modal){modal=document.createElement('div');modal.id='lssSpellInfoModal';modal.className='lss-spell-modal';modal.innerHTML='<div class="lss-spell-modal-backdrop" data-close-spell></div><section class="lss-spell-modal-panel" role="dialog" aria-modal="true" aria-labelledby="lssSpellModalTitle"><button type="button" class="lss-spell-modal-close" data-close-spell aria-label="Закрыть">×</button><div class="lss-spell-modal-level"></div><h2 id="lssSpellModalTitle"></h2><div class="lss-spell-modal-facts"></div><div class="lss-spell-modal-description"></div></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target.closest('[data-close-spell]'))closeSpellPopup()});modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeSpellPopup()})}
  modal.querySelector('.lss-spell-modal-level').textContent=lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ';
  modal.querySelector('#lssSpellModalTitle').textContent=sp.name||'Без названия';
- const facts=[['Время накладывания',time],['Дистанция',range],['Урон',damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—'],['Компоненты',components],['Атака / спасбросок',attack]];
+ const facts=[['Время накладывания',time],['Дистанция',range],['Длительность',duration],['Урон',damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—'],['Компоненты',components]];
  modal.querySelector('.lss-spell-modal-facts').innerHTML=facts.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
  modal.querySelector('.lss-spell-modal-description').innerHTML=formatSpellDescription(desc);
  modal.classList.add('is-open');document.body.classList.add('lss-spell-modal-open');modal.querySelector('.lss-spell-modal-close').focus();
