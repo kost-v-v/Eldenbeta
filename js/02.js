@@ -15,6 +15,18 @@ for(const c of data.chars){c.goals=String(c.goals||'');c.notes=String(c.notes||'
 const usedCharacterSlots=new Set();
 data.chars=data.chars.map((c,i)=>{let slot=Number(c?._slot);if(!Number.isInteger(slot)||slot<1||slot>6||usedCharacterSlots.has(slot)){slot=i+1;while(usedCharacterSlots.has(slot))slot++}usedCharacterSlots.add(slot);return {...(c||{}),_slot:slot}});
 current=0;
+// Stable identity for the active sheet. The UI index is derived from this slot,
+// never treated as a second source of truth during cloud refreshes.
+let activeCharacterSlot=Number(data.chars?.[current]?._slot)||null;
+function setActiveCharacterSlot(slot){
+ const id=Number(slot);
+ const matches=Number.isInteger(id)&&id>0?data.chars.filter(c=>Number(c?._slot)===id):[];
+ if(matches.length===1){activeCharacterSlot=id;current=data.chars.indexOf(matches[0]);return true}
+ const first=data.chars?.[0];
+ activeCharacterSlot=Number(first?._slot)||null;
+ current=first?0:-1;
+ return false;
+}
 data.mapMarks=Array.isArray(data.mapMarks)?data.mapMarks:[];data.chars.forEach((c,i)=>{if(/^Погасший\s+\d+$/i.test(c.name||''))c.name='';});data.chronicles=Array.isArray(data.chronicles)?data.chronicles:[];data.bestiary=Array.isArray(data.bestiary)?data.bestiary:[];data.lore=Array.isArray(data.lore)?data.lore:[];save();
 function log(action,detail,who='Система'){data.logs.unshift({date:new Date().toLocaleString('ru-RU'),action,detail,who});save();renderLogs()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -22,25 +34,16 @@ function mod(n){return Math.floor((Number(n||10)-10)/2)}
 function sign(n){return n>=0?'+'+n:String(n)}
 function prof(c){return 2+Math.floor((Number(c.level||1)-1)/4)}
 function char(){
- let index=Number(current);
- const sheet=document.getElementById('sheet');
- // When the sheet is already visible, its rendered DB slot is the authority.
- // If an async cloud refresh changes array order before the DOM is redrawn,
- // reconcile the UI index to that slot instead of editing another character.
- if(!renderingCharacterSheet&&sheet?.classList.contains('active')){
-  const renderedSlot=Number(sheet.dataset.characterSlot);
-  const indexed=data.chars?.[index];
-  if(renderedSlot&&Number(indexed?._slot)!==renderedSlot){
-   const renderedIndex=data.chars.findIndex(c=>Number(c?._slot)===renderedSlot);
-   if(renderedIndex<0)throw new Error('Отображаемый лист персонажа больше не доступен. Обнови лист перед изменением данных.');
-   index=renderedIndex;
-   current=index;
-   const selector=document.getElementById('charSelect');
-   if(selector)selector.value=String(index);
-  }
+ if(activeCharacterSlot!==null){
+  const matches=data.chars.filter(c=>Number(c?._slot)===Number(activeCharacterSlot));
+  if(matches.length!==1)throw new Error('Активный лист персонажа больше не доступен. Выбери персонажа из списка.');
+  current=data.chars.indexOf(matches[0]);
+  return matches[0];
  }
- if(!Number.isInteger(index)||index<0||index>=data.chars.length)throw new Error('Активный лист персонажа не выбран или больше недоступен. Выбери персонажа из списка.');
- return data.chars[index];
+ if(!Number.isInteger(Number(current))||Number(current)<0||Number(current)>=data.chars.length)throw new Error('Активный лист персонажа не выбран или больше недоступен. Выбери персонажа из списка.');
+ const selected=data.chars[Number(current)];
+ activeCharacterSlot=Number(selected?._slot)||null;
+ return selected;
 }
 function currentCharacterSlot(){const c=char();return Number(c?._slot)||Number(current)+1}
 // Resolve asynchronous character operations by immutable database slot, never by the currently selected index.
@@ -51,8 +54,8 @@ function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.togg
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function toggleRole(){master=!master;document.getElementById('roleLabel').textContent=master?'РЕЖИМ МАСТЕРА · ДЕМО':'РЕЖИМ ИГРОКА · ДЕМО'}
 function renderParty(){document.getElementById('partyCards').innerHTML=data.chars.map((c,i)=>{const hp=Math.max(0,Number(c.hp)||0),max=Math.max(0,Number(c.maxhp)||0),pct=max?Math.max(0,Math.min(100,hp/max*100)):0;return `<div class="panel"><div class="row between"><span class="pill">СЛОТ ${c._slot||i+1}</span><span class="small">УРОВЕНЬ ${c.level||1}</span></div><h3 style="margin-top:12px">${esc(c.name||'Безымянный герой')}</h3><p class="muted">${esc([c.race,c.klass].filter(Boolean).join(' · ')||'Раса и класс не указаны')}</p><p class="small">${esc(c.player||'Игрок не назначен')}</p><div class="party-card-hp"><div class="party-card-hp-label"><span>ЗДОРОВЬЕ</span><strong>${hp} / ${max} ОЗ</strong></div><div class="party-card-hpbar"><i style="width:${pct}%"></i></div></div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="openChar(${i})">Открыть лист</button></div></div>`}).join('')}
-function openChar(index){const i=Number(index);if(!Number.isInteger(i)||i<0||i>=data.chars.length)return;current=i;show('sheet');selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}
-function selectChar(v){const i=Number(v);if(!Number.isInteger(i)||i<0||i>=data.chars.length)return;current=i;withCharacterSheetRender(()=>renderSheet());selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}
+function openChar(index){const i=Number(index);if(!Number.isInteger(i)||i<0||i>=data.chars.length)return;setActiveCharacterSlot(data.chars[i]._slot);show('sheet');selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}
+function selectChar(v){const i=Number(v);if(!Number.isInteger(i)||i<0||i>=data.chars.length)return;setActiveCharacterSlot(data.chars[i]._slot);withCharacterSheetRender(()=>renderSheet());selectSheetSection('stats','ХАРАКТЕРИСТИКИ И НАВЫКИ')}
 function renderSheet(){renderingCharacterSheet++;try{let c=char();const sheetRoot=document.getElementById('sheet');if(sheetRoot)sheetRoot.dataset.characterSlot=String(Number(c?._slot)||Number(current)+1);document.getElementById('charSelect').innerHTML=data.chars.map((x,i)=>`<option value="${i}" ${i===Number(current)?'selected':''}>${x._slot||i+1}. ${esc(x.name||'Персонаж '+(x._slot||i+1))}</option>`).join('');document.getElementById('sheetName').textContent=c.name||'Персонаж';keys.forEach(k=>{let el=document.querySelector('[data-key="'+k+'"]');if(el){if(k==='klass'&&c[k]&&!Array.from(el.options).some(o=>o.value===c[k])){let opt=document.createElement('option');opt.value=c[k];opt.textContent=c[k]+' (сохранённый класс)';el.appendChild(opt)}el.value=c[k]??''}});syncBattlePointMaximum();renderAbilities();renderAttacks();renderSpells();renderPersonal();renderCharacterFeats();updateDerived();renderResources();renderSheetHero();renderRuneWallet();renderLevelUpPanel()}finally{renderingCharacterSheet--}}
 keys.forEach(k=>{let el=document.querySelector('[data-key="'+k+'"]');if(el)el.addEventListener('change',()=>{let c=char();c[k]=['level','runes','maxhp','hp','thp','ac','initbonus','initiative','passive'].includes(k)?Number(el.value):el.value;if(k==='name')document.getElementById('sheetName').textContent=c.name;save();if(k==='level'||k==='klass')syncSpellPointMaximum(true);if(k==='level'||k==='klass'||k==='battleStyle'){syncBattlePointMaximum();renderResources()}updateDerived();renderParty();if(k==='level'||k==='klass')renderSpells()})});
 function renderAbilities(){
