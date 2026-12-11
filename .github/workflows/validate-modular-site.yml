@@ -206,7 +206,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardRenderChainCountIsThree, soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, openCardRenderChainCountIsThree, openCardRenderCount: String(renderSheetCallsForOpen), soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
