@@ -50,7 +50,7 @@
   const entry=sourceEntries(kind).find(x=>norm(x.title)===norm(title));if(!entry)return;
   const c=char();c.sourceCards=Array.isArray(c.sourceCards)?c.sourceCards:[];
   if(c.sourceCards.some(x=>x.kind===kind&&norm(x.title)===norm(title)))return alert('Эта карточка уже добавлена в лист персонажа.');
-  c.sourceCards.push({...entry});c[kind]=title;const target=$('c-'+kind);if(target)target.value=title;
+  c.sourceCards.push({...entry,kind});c[kind]=title;const target=$('c-'+kind);if(target)target.value=title;
   save();renderSourceCards();if(typeof renderSheetHero==='function')renderSheetHero();
  };
  window.removeSourceCard=function(index){const c=char();if(!Array.isArray(c.sourceCards))return;c.sourceCards.splice(index,1);save();renderSourceCards()};
