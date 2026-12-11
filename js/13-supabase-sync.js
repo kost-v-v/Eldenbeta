@@ -10,7 +10,7 @@ const authStore=(()=>{
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
 const client=window.supabase.createClient('https://wpvivtfpqflkjnrzbnnh.supabase.co','sb_publishable_jew_aIbUyf2ZVEBjQHAwnA_l4ep7Fu2',{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), panel=$('cloudAuthPanel'),status=$('cloudAuthStatus'),message=$('cloudAuthMessage'),layout=document.querySelector('.layout'),form=$('cloudLoginForm'),email=$('cloudEmail'),password=$('cloudPassword'),login=$('cloudLoginButton'),signup=$('cloudSignupButton'),logout=$('cloudLogoutButton'),party=$('partyCards');
-let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false,reloadInFlight=false;
+let user=null,isMaster=false,loaded=false,starting=null,channel=null,timer=null,writing=false,saveRetryCount=0,lastUpdate=null,members=[],publicCards=[],pendingSnapshot=null,lastSharedSnapshot=null,lastSharedSerialized=null,lastCharSnapshot=new Map(),pendingSheetRefresh=false,pendingCharReload=false,reloadInFlight=false;
 const say=(s,k='info')=>{message.textContent=s;message.dataset.kind=k};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const meaningful=x=>!!x&&typeof x==='object'&&Object.keys(x).length>0;
@@ -137,12 +137,25 @@ async function flushSaveQueue(){
  if(!user||!loaded||!pendingSnapshot)return;
  if(writing){clearTimeout(timer);timer=setTimeout(flushSaveQueue,180);return}
  const snapshot=pendingSnapshot;pendingSnapshot=null;writing=true;
- try{await saveCloud(snapshot);say('Изменения сохранены','success')}
- catch(e){console.error(e);if(!pendingSnapshot)pendingSnapshot=snapshot;say('Ошибка облачного сохранения: '+e.message,'error')}
+ let retryPaused=false;
+ try{
+  await saveCloud(snapshot);
+  saveRetryCount=0;
+  say('Изменения сохранены','success');
+ }
+ catch(e){
+  console.error(e);
+  if(!pendingSnapshot)pendingSnapshot=snapshot;
+  saveRetryCount++;
+  const delay=Math.min(1000*Math.pow(2,Math.min(saveRetryCount-1,5)),30000);
+  retryPaused=saveRetryCount>=6;
+  say('Ошибка облачного сохранения: '+e.message+(retryPaused?' Автоповторы приостановлены; после следующего изменения попробуем снова.':''),'error');
+  if(!retryPaused)timer=setTimeout(flushSaveQueue,delay);
+ }
  finally{
   writing=false;
-  if(pendingSnapshot){clearTimeout(timer);timer=setTimeout(flushSaveQueue,180)}
-  else if(pendingCharReload){pendingCharReload=false;reloadChars().catch(console.warn)}
+  if(pendingSnapshot&&!retryPaused&&!timer){clearTimeout(timer);timer=setTimeout(flushSaveQueue,1000)}
+  else if(!pendingSnapshot&&pendingCharReload){pendingCharReload=false;reloadChars().catch(console.warn)}
  }
 }
 function snapshotHasChanges(snapshot){
@@ -160,7 +173,7 @@ function queueSave(){
  // A character switch or a modal's temporary input must not count as a data edit.
  // Otherwise a no-op save can defer a realtime refresh from another device.
  if(!snapshotHasChanges(snapshot)){backup();return}
- pendingSnapshot=snapshot;backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
+ pendingSnapshot=snapshot;saveRetryCount=0;backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
 }
  // Last-resort delegated persistence: several sheet controls are created dynamically.
  // Their own handlers update the active character; this schedules the same cloud queue
