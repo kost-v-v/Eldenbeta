@@ -195,7 +195,7 @@ jobs:
               document.getElementById('c-race').value = 'Нумен';
               window.eldenbetaRefreshCharacterSheet();
               const focusedRefreshDetails = {race:document.getElementById('c-race')?.value,klass:document.getElementById('c-class')?.value,background:document.getElementById('c-background')?.value,activeId:document.activeElement?.id,healthValue:hpInput.value,healthConnected:hpInput.isConnected};
-              const focusedRefreshUpdatesIdentity = focusedRefreshDetails.race === 'Живой кувшин' && focusedRefreshDetails.klass === 'Паладин' && focusedRefreshDetails.background === 'Вторая предыстория' && document.activeElement === hpInput && hpInput.value === '2';
+              const focusedRefreshUpdatesIdentity = focusedRefreshDetails.race === 'Раса второго обновлена' && focusedRefreshDetails.klass === 'Воин' && focusedRefreshDetails.background === 'Предыстория второго обновлена' && document.activeElement === hpInput && hpInput.value === '2';
               window.selectChar('0');
               const firstSourceUiCorrect = sourceTitles().includes('Карточка подкласса первого') &&
                 !sourceTitles().includes('Карточка подкласса второго') && sourcePicker?.value === 'Подкласс первого';
