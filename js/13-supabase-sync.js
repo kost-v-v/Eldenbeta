@@ -53,17 +53,36 @@ function setSyncBase(snapshot){
  lastSharedSnapshot=clone(shared(snapshot));lastSharedSerialized=JSON.stringify(lastSharedSnapshot);
  lastCharSnapshot=new Map((snapshot.chars||[]).filter(c=>Number(c._slot)).map(c=>[Number(c._slot),clone(charPayload(c))]));
 }
+function renderCurrentSheetPreservingFocus(){
+ const root=document.getElementById('sheet');
+ if(!root||!root.classList.contains('active')||!data.chars.length||typeof window.renderSheet!=='function')return;
+ const focused=root.contains(document.activeElement)?document.activeElement:null;
+ const keepValue=focused&&(focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement);
+ const value=keepValue?focused.value:null;
+ const start=keepValue&&typeof focused.selectionStart==='number'?focused.selectionStart:null;
+ const end=keepValue&&typeof focused.selectionEnd==='number'?focused.selectionEnd:null;
+ const direction=keepValue?focused.selectionDirection:null;
+ try{
+  if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());
+  else window.renderSheet();
+ }catch(e){console.warn(e);return}
+ // A cloud refresh must update every section, even while Safari/Chrome keeps focus
+ // inside the sheet. Preserve only the actively edited text control, not stale sibling fields.
+ if(focused&&focused.isConnected){
+  if(keepValue){focused.value=value;if(start!==null&&end!==null)try{focused.setSelectionRange(start,end,direction||'none')}catch(e){}}
+  if(document.activeElement!==focused)try{focused.focus({preventScroll:true})}catch(e){focused.focus()}
+ }
+ pendingSheetRefresh=false;
+}
+window.eldenbetaRefreshCharacterSheet=renderCurrentSheetPreservingFocus;
 function refresh(renderCurrent=true){
  try{renderPublicParty()}catch(e){console.warn(e)}
- if(renderCurrent&&document.getElementById('sheet')?.classList.contains('active')&&data.chars.length&&typeof renderSheet==='function'){
-  if(document.querySelector('#sheet :focus'))pendingSheetRefresh=true;
-  else try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}
- }
+ if(renderCurrent)try{renderCurrentSheetPreservingFocus()}catch(e){console.warn(e)}
  for(const fn of ['renderLogs','renderBestiary','renderLore','renderGM','renderMapPins','renderShared','renderTreasury'])try{if(typeof window[fn]==='function')window[fn]()}catch(e){console.warn(e)}
  renderAssignments();document.querySelectorAll('.navbtn[data-view="sheet"]').forEach(b=>b.hidden=!isMaster&&!data.chars.length);
  if(!isMaster&&!data.chars.length&&document.getElementById('sheet')?.classList.contains('active'))window.show('party');
 }
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingSheetRefresh&&!document.querySelector('#sheet :focus')){pendingSheetRefresh=false;try{if(typeof window.eldenbetaWithCharacterSheetRender==='function')window.eldenbetaWithCharacterSheetRender(()=>window.renderSheet());else renderSheet()}catch(e){console.warn(e)}}},0)});
+document.addEventListener('focusout',()=>{if(pendingSheetRefresh)setTimeout(()=>renderCurrentSheetPreservingFocus(),0)});
 async function reloadChars(){
  if(pendingSnapshot||writing){pendingCharReload=true;return}
  if(reloadInFlight){pendingCharReload=true;return}
