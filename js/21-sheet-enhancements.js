@@ -23,22 +23,33 @@
  };
  function cNow(){return typeof window.char==='function'?window.char():null}
  function ensureInspiration(){
-  const c=cNow(),panel=$('conditionPanel');if(!c||!panel)return;
+  const c=cNow(),target=$('tab-attacks');if(!c||!target)return;
   c.inspirationPoints=Math.max(0,Math.min(3,Math.floor(Number(c.inspirationPoints)||0)));
-  let box=panel.querySelector('.inspiration-points');
-  if(!box){box=document.createElement('div');box.className='inspiration-points';box.innerHTML='<div><b>Очки вдохновения</b><small>Максимум 3</small></div><button type="button" class="btn secondary" data-inspiration-step="-1">−</button><strong id="inspirationPointsValue">0 / 3</strong><button type="button" class="btn secondary" data-inspiration-step="1">＋</button>';const line=panel.querySelector('.status-line');(line||panel.querySelector('h3')).insertAdjacentElement('afterend',box);}
+  const boxes=Array.from(document.querySelectorAll('.inspiration-points'));
+  let box=boxes.shift()||document.createElement('div');
+  boxes.forEach(el=>el.remove());
+  box.className='inspiration-points';
+  if(!box.querySelector('#inspirationPointsValue'))box.innerHTML='<div><b>Очки вдохновения</b><small>Максимум 3</small></div><button type="button" class="btn secondary" data-inspiration-step="-1">−</button><strong id="inspirationPointsValue">0 / 3</strong><button type="button" class="btn secondary" data-inspiration-step="1">＋</button>';
+  const firstPanel=target.querySelector(':scope > .panel');
+  if(firstPanel&&box.parentElement!==target)target.insertBefore(box,firstPanel);
+  else if(!box.parentElement)target.insertBefore(box,target.firstChild);
+  else if(box.parentElement!==target)target.insertBefore(box,target.firstChild);
   $('inspirationPointsValue').textContent=c.inspirationPoints+' / 3';
  }
  window.changeInspirationPoints=function(delta){const c=cNow();if(!c)return;c.inspirationPoints=Math.max(0,Math.min(3,Math.floor(Number(c.inspirationPoints)||0)+Number(delta||0)));window.save?.();ensureInspiration()};
  function ensureConditionInfo(){
   const grid=$('conditionGrid');if(!grid)return;
+  const seen=new Set();
   grid.querySelectorAll('label').forEach(label=>{
+   const key=(label.querySelector('input[type="checkbox"]')?.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1]||label.dataset.conditionKey;
+   if(key&&seen.has(key)){label.remove();return;}
+   if(key)seen.add(key);
    if(label.querySelector('.condition-info'))return;
    const input=label.querySelector('input[type="checkbox"]');if(!input)return;
-   const key=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!key)return;
+   const infoKey=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!infoKey)return;
    const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3);const name=textNodes.map(n=>n.textContent).join('').trim();textNodes.forEach(n=>n.textContent=' ');
-   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=key;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
-   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=key;label.appendChild(btn);
+   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=infoKey;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
+   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=infoKey;label.appendChild(btn);
   });
  }
  function openConditionInfo(key){
