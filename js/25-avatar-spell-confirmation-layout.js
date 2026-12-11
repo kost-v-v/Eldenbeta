@@ -10,12 +10,29 @@ function damageInfo(sp,source){
  const out=[];let m;while((m=rx.exec(raw))){const dice=(m[1]||m[2]||'').replace(/\s+/g,'').replace(/[kк]/gi,'к'),type=types[(m[3]||'').toLowerCase()]||(m[3]||'').toLowerCase();if(dice&&!out.some(x=>x.dice===dice&&x.type===type))out.push({dice,type})}
  return out;
 }
-function formatSpellDescription(raw){
+function formatSpellDescription(raw,meta={}){
   let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
-  const metadata=/^\s*(?:время накладывания|время|дистанция|компоненты|длительность|урон|атака\s*\/\s*спасбросок)\s*:/i;
-  const lines=value.split('\n');
-  while(lines.length&&(!lines[0].trim()||metadata.test(lines[0])||/^\s*(?:заговор-молитва|ритуал|заклинание)\b/i.test(lines[0])))lines.shift();
-  value=lines.join('\n').replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
+  value=value.replace(/^\s*(?:заговор-молитва|заговор|ритуал|заклинание)(?:\s*\([^)]*\))?\s*/i,'');
+  const fields=[
+    ['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],
+    ['Компоненты',meta.components],['Длительность',meta.duration],['Урон',meta.damage]
+  ].filter(([,v])=>v&&v!=='—').sort((a,b)=>String(b[1]).length-String(a[1]).length);
+  let changed=true;
+  while(changed){
+    changed=false;
+    value=value.replace(/^\s+/,'');
+    for(const [label,expected] of fields){
+      const prefix=label+':';
+      if(value.slice(0,prefix.length).toLocaleLowerCase('ru')!==prefix.toLocaleLowerCase('ru'))continue;
+      const rest=value.slice(prefix.length).replace(/^\s+/,'');
+      const expectedText=String(expected).trim();
+      if(rest.slice(0,expectedText.length).toLocaleLowerCase('ru')===expectedText.toLocaleLowerCase('ru')){
+        value=rest.slice(expectedText.length).replace(/^\s+/,'');
+        changed=true;break;
+      }
+    }
+  }
+  value=value.replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
   return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 }
 function renderCards(){
@@ -53,7 +70,7 @@ function openSpellPopup(index){
  modal.querySelector('#lssSpellModalTitle').textContent=sp.name||'Без названия';
  const facts=[['Время накладывания',time],['Дистанция',range],['Длительность',duration],['Урон',damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—'],['Компоненты',components]];
  modal.querySelector('.lss-spell-modal-facts').innerHTML=facts.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
- modal.querySelector('.lss-spell-modal-description').innerHTML=formatSpellDescription(desc);
+ modal.querySelector('.lss-spell-modal-description').innerHTML=formatSpellDescription(desc,{time,range,components,duration,damage:damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')});
  modal.classList.add('is-open');document.body.classList.add('lss-spell-modal-open');modal.querySelector('.lss-spell-modal-close').focus();
 }
 function closeSpellPopup(){const modal=$('lssSpellInfoModal');if(!modal)return;modal.classList.remove('is-open');document.body.classList.remove('lss-spell-modal-open')}
@@ -109,7 +126,7 @@ function styles(){
  .lss-spell-modal-description{display:block;flex:0 0 auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:11px 0 0;border-top:1px solid #75613c66;font-size:14px;line-height:1.58;text-align:left!important;text-align-last:auto!important;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;overflow:visible}.lss-spell-modal-description p{margin:0 0 10px;padding:0;text-align:left!important;text-align-last:auto!important;white-space:normal;word-spacing:normal;letter-spacing:normal}.lss-spell-modal-description p:last-child{margin-bottom:0}
  body.lss-spell-modal-open{overflow:hidden}
  @media(min-width:900px){.lss-spell-card{grid-template-columns:minmax(240px,1.25fr) minmax(0,2.75fr) 46px!important;grid-template-rows:auto!important;gap:12px!important;padding:12px 16px!important}.lss-spell-main{grid-column:1;grid-row:1;align-self:center}.lss-spell-actions{grid-column:3;grid-row:1}.lss-spell-facts{grid-column:2!important;grid-row:1;align-self:center;border:0;border-left:1px solid #75613c33;padding:0 12px!important;grid-template-columns:1fr 1.3fr 1fr 1fr!important}.lss-spell-attack{grid-column:2;grid-row:2;border-left:1px solid #75613c33;margin-left:12px;padding-left:12px}}
- @media(max-width:700px){#tab-spells #spellList .lss-spell-card{grid-template-columns:minmax(0,1fr) 38px!important;grid-template-rows:auto auto;gap:10px!important;padding:13px 12px!important;border-radius:7px;background:linear-gradient(145deg,#201d16,#11110e)}#tab-spells #spellList .lss-spell-title{font-family:Georgia,serif;font-size:17px;line-height:1.35;color:var(--gold2)}#tab-spells #spellList .lss-spell-sub{display:none}#tab-spells #spellList .lss-spell-mobile-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#tab-spells #spellList .lss-spell-actions{grid-column:2;grid-row:1;align-self:start;width:38px}#tab-spells #spellList .lss-spell-actions>span{display:none}#tab-spells #spellList .lss-spell-cast{width:36px!important;min-width:36px!important;height:36px!important;max-width:36px}#tab-spells #spellList .lss-spell-facts{grid-column:1/-1!important;grid-row:2;grid-template-columns:1fr!important;gap:9px!important;margin:0;padding:11px 0 0!important;border-top:1px solid rgba(173,139,82,.2)}#tab-spells #spellList .lss-spell-fact{gap:4px;padding:0 2px!important}#tab-spells #spellList .lss-spell-fact small{font-size:9px}#tab-spells #spellList .lss-spell-fact b{font-size:13px;font-weight:600;color:#eee2ca;line-height:1.45}#tab-spells #spellList .lss-spell-attack{grid-column:1/-1;margin:0;padding:8px 2px 0;border-top:1px solid rgba(173,139,82,.12);font-size:12px}.lss-spell-modal{padding:10px;align-items:flex-start}.lss-spell-modal-panel{width:100%;padding:16px 15px 18px;max-height:calc(100vh - 20px)}.lss-spell-modal-facts{gap:7px;margin-bottom:10px}.lss-spell-modal-description{font-size:14px;line-height:1.58;padding-top:11px}.lss-spell-modal-description p{margin-bottom:9px}.lss-spell-modal-panel h2{font-size:18px}.lss-spell-modal-description{font-size:14px;line-height:1.58;white-space:normal;overflow-wrap:break-word;word-break:normal}}
+ @media(max-width:700px){.lss-spell-card{gap:8px!important;padding:10px!important}.lss-spell-title{font-size:13px}.lss-spell-fact b{font-size:11px}.lss-spell-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:9px!important}.lss-spell-modal{padding:10px;align-items:flex-start}.lss-spell-modal-panel{width:100%;padding:16px 15px 18px;max-height:calc(100vh - 20px)}.lss-spell-modal-facts{gap:7px;margin-bottom:10px}.lss-spell-modal-description{font-size:14px;line-height:1.58;padding-top:11px}.lss-spell-modal-description p{margin-bottom:9px}.lss-spell-modal-panel h2{font-size:18px}.lss-spell-modal-description{font-size:14px;line-height:1.58;white-space:normal;overflow-wrap:break-word;word-break:normal}}
  `;document.head.appendChild(st)
 }
 const oldHero=window.renderSheetHero;if(typeof oldHero==='function')window.renderSheetHero=function(){const r=oldHero.apply(this,arguments);renderAvatar();return r};
