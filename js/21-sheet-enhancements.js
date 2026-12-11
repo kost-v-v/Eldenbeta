@@ -41,20 +41,27 @@
   const grid=$('conditionGrid');if(!grid)return;
   const seen=new Set();
   grid.querySelectorAll('label').forEach(label=>{
-   const key=(label.querySelector('input[type="checkbox"]')?.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1]||label.dataset.conditionKey;
+   const input=label.querySelector('input[type="checkbox"]');
+   const key=input?.getAttribute('onchange')?.match(/toggleCondition\('([^']+)'/)?.[1]||label.dataset.conditionKey;
    if(key&&seen.has(key)){label.remove();return;}
    if(key)seen.add(key);
-   if(label.querySelector('.condition-info'))return;
-   const input=label.querySelector('input[type="checkbox"]');if(!input)return;
-   const infoKey=(input.getAttribute('onchange')||'').match(/toggleCondition\('([^']+)'/)?.[1];if(!infoKey)return;
-   const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3);const name=textNodes.map(n=>n.textContent).join('').trim();textNodes.forEach(n=>n.textContent=' ');
-   const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=infoKey;span.title='Нажми, чтобы прочитать описание';label.appendChild(span);
-   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=infoKey;label.appendChild(btn);
+   if(!input||!key)return;
+   label.dataset.conditionKey=key;
+   const existing=label.querySelector('.condition-info');
+   const textNodes=Array.from(label.childNodes).filter(n=>n.nodeType===3&&n.textContent.trim());
+   if(!label.querySelector('.condition-name')){
+    const name=textNodes.map(n=>n.textContent).join(' ').trim();
+    textNodes.forEach(n=>n.remove());
+    const span=document.createElement('span');span.className='condition-name';span.textContent=name;span.dataset.conditionInfo=key;span.title='Нажми, чтобы прочитать описание';
+    if(existing)label.insertBefore(span,existing);else label.appendChild(span);
+   }
+   if(existing){existing.dataset.conditionInfo=key;existing.title='Описание состояния';return;}
+   const btn=document.createElement('button');btn.type='button';btn.className='condition-info';btn.textContent='ⓘ';btn.title='Описание состояния';btn.dataset.conditionInfo=key;label.appendChild(btn);
   });
  }
  function openConditionInfo(key){
   const label=Array.from($('conditionGrid')?.querySelectorAll('label')||[]).find(el=>(el.querySelector('input')?.getAttribute('onchange')||'').includes("toggleCondition('"+key+"'"));
-  const title=label?.querySelector('.condition-name')?.textContent||key;
+  const title=label?.querySelector('.condition-name')?.textContent||label?.textContent?.replace('ⓘ','').trim()||key;
   let modal=$('conditionInfoModal');
   if(!modal){modal=document.createElement('div');modal.id='conditionInfoModal';modal.className='condition-info-backdrop';modal.innerHTML='<div class="condition-info-card" role="dialog" aria-modal="true"><button type="button" class="condition-info-close" aria-label="Закрыть">×</button><div class="eyebrow">СОСТОЯНИЕ ПЕРСОНАЖА</div><h3 id="conditionInfoTitle"></h3><p id="conditionInfoText"></p></div>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.condition-info-close'))modal.classList.remove('open')});}
   $('conditionInfoTitle').textContent=title;$('conditionInfoText').textContent=descriptions[key]||'Описание для этого состояния пока не добавлено.';modal.classList.add('open');
