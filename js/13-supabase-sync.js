@@ -98,7 +98,8 @@ async function reloadChars(){
    if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
    backup();
    const activeAfter=data.chars[current];
-   const changed=before!==JSON.stringify(charPayload(activeAfter));
+   const activeSlotAfter=Number(activeAfter?._slot)||null;
+   const changed=selectedSlot!==activeSlotAfter||before!==JSON.stringify(charPayload(activeAfter));
    refresh(changed);
    if(dirty)queueSave();
   }while(pendingCharReload&&!pendingSnapshot&&!writing);
