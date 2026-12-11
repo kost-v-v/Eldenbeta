@@ -155,6 +155,21 @@ jobs:
                 document.getElementById('c-race').value === 'Раса второго обновлена' &&
                 document.getElementById('c-class').value === 'Воин' &&
                 document.getElementById('c-background').value === 'Предыстория второго обновлена';
+
+              // Simulate an async refresh leaving the old sheet visible while the array pointer changes.
+              const intendedIndex = current;
+              current = 0;
+              const renderedSheetKeepsItsSlot = char() === slotTwo && current === intendedIndex;
+              current = intendedIndex;
+              const savedSheetRoot = document.getElementById('sheet');
+              const renderedSlotBeforeRemoval = savedSheetRoot.dataset.characterSlot;
+              data.chars = [slotOne];
+              let unavailableRenderedSlotRejected = false;
+              try { char(); } catch (error) { unavailableRenderedSlotRejected = /Отображаемый лист/.test(error.message); }
+              data.chars = [slotOne, slotTwo];
+              current = 1;
+              window.renderSheet();
+              const renderedSlotRestored = savedSheetRoot.dataset.characterSlot === '2' && char() === slotTwo;
               const sourceTitles = () => Array.from(document.querySelectorAll('#characterSourceCards details.character-source-card summary')).map(x => x.textContent.trim());
               const sourcePicker = document.querySelector('[data-source-select="subclass"]');
               const secondSourceUiCorrect = sourceTitles().includes('Карточка подкласса второго') &&
@@ -182,7 +197,7 @@ jobs:
                 currentCharacterSlot() === 2 &&
                 document.getElementById('charSelect').value === '0' &&
                 document.getElementById('charSelect').selectedOptions[0].textContent.startsWith('2.');
-              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, soleNonFirstDbSlotOpens };
+              return { secondInitial, secondChanged, firstStillOriginal, firstChanged, secondStayedIndependent, renderedSheetKeepsItsSlot, unavailableRenderedSlotRejected, renderedSlotRestored, secondSourceUiCorrect, hpChangeOnlySecond, firstSourceUiCorrect, openCardUsesUiIndex, soleNonFirstDbSlotOpens };
             } finally {
               data.chars = originalChars;
               current = originalCurrent;
