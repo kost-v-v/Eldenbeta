@@ -72,24 +72,29 @@ async function reloadChars(){
   do{
    pendingCharReload=false;
    if(pendingSnapshot||writing){pendingCharReload=true;break}
+   // Keep the selected character by its database slot, never by a transient array index.
+   const selectedSlot=Number(data.chars?.[current]?._slot)||null;
    const before=JSON.stringify(charPayload(data.chars?.[current]));
    const remote=await getChars();
-   // A user may have edited the sheet while the network request was in flight.
-   // Never apply a fetched snapshot over an edit/save that started meanwhile.
    if(pendingSnapshot||writing){pendingCharReload=true;break}
    const merged=[];let dirty=false;
    for(const rc of remote){
-    const slot=Number(rc._slot),local=data.chars.find(c=>Number(c._slot)===slot),base=lastCharSnapshot.get(slot)||charPayload(rc);
+    const slot=Number(rc._slot);
+    if(!Number.isInteger(slot)||slot<1||slot>6)continue;
+    const local=data.chars.find(c=>Number(c._slot)===slot);
+    const base=lastCharSnapshot.get(slot)||charPayload(rc);
     const mergedPayload=mergeRemote(base,charPayload(local||rc),charPayload(rc));
     if(!same(mergedPayload,charPayload(rc)))dirty=true;
-    merged.push({...mergedPayload,_slot:rc._slot,_owner:rc._owner});
+    merged.push({...mergedPayload,_slot:slot,_owner:rc._owner});
     lastCharSnapshot.set(slot,clone(charPayload(rc)));
    }
+   // A stable slot order makes UI indices deterministic for both master and players.
+   merged.sort((a,b)=>Number(a._slot)-Number(b._slot));
    data.chars=merged;
+   const restoredIndex=selectedSlot===null?-1:data.chars.findIndex(c=>Number(c._slot)===selectedSlot);
+   current=restoredIndex>=0?restoredIndex:0;
    await getPublicCards();
-   // Do not redraw controls while a fresh local edit is pending.
    if(pendingSnapshot||writing){pendingCharReload=true;if(dirty)queueSave();break}
-   if(data.chars.length&&typeof current!=='undefined'&&current>=data.chars.length)current=0;
    backup();
    const changed=before!==JSON.stringify(charPayload(data.chars?.[current]));
    refresh(changed);
@@ -136,6 +141,13 @@ function queueSave(){
  if(!user||!loaded)return;
  pendingSnapshot=clone(data);backup();clearTimeout(timer);timer=setTimeout(flushSaveQueue,500);say('Есть несохранённые изменения…','pending');
 }
+ // Last-resort delegated persistence: several sheet controls are created dynamically.
+ // Their own handlers update the active character; this schedules the same cloud queue
+ // after those handlers have committed the edited value.
+ document.addEventListener('change',e=>{
+  if(!loaded||!user||!e.target?.closest?.('#sheet'))return;
+  queueMicrotask(()=>{if(loaded&&user)queueSave()});
+ },true);
 function connectRealtime(){
  if(channel)client.removeChannel(channel);
  channel=client.channel('eldenbeta-campaign')
