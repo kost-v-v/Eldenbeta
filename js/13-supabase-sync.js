@@ -75,9 +75,14 @@ async function reloadChars(){
    // Preserve the selected DB slot while keeping the UI pointer as the array index.
    const remote=await getChars();
    if(pendingSnapshot||writing){pendingCharReload=true;break}
-   // Read selection after the request: the user may switch sheets while it is in flight.
-   const selectedSlot=Number(data.chars?.[current]?._slot)||null;
-   const before=JSON.stringify(charPayload(data.chars?.[current]));
+   // The rendered sheet is the source of truth for identity. The array pointer can
+   // briefly lag behind the visible sheet during async refreshes or legacy handlers.
+   const sheetRoot=document.getElementById('sheet');
+   const renderedSlot=sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot)||null:null;
+   const indexedSlot=Number(data.chars?.[current]?._slot)||null;
+   const selectedSlot=renderedSlot||indexedSlot;
+   const selectedCharacter=selectedSlot===null?data.chars?.[current]:data.chars.find(c=>Number(c._slot)===selectedSlot);
+   const before=JSON.stringify(charPayload(selectedCharacter));
    const merged=[];let dirty=false;
    for(const rc of remote){
     const slot=Number(rc._slot);
@@ -209,7 +214,8 @@ window.addEventListener('focus',()=>pollCloudChanges());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollCloudChanges()});
 async function start(session){
  if(!session?.user||starting===session.user.id)return;if(user?.id===session.user.id&&loaded)return;starting=session.user.id;
- const rememberedSlot=Number(data.chars?.[current]?._slot)||null;
+ const sheetRoot=document.getElementById('sheet');
+ const rememberedSlot=(sheetRoot?.classList.contains('active')?Number(sheetRoot.dataset.characterSlot):0)||Number(data.chars?.[current]?._slot)||null;
  try{
   const activeSession=await client.auth.getSession();if(activeSession.error)throw activeSession.error;session=activeSession.data.session||session;user=session.user;isMaster=user.app_metadata?.role==='master';if(typeof master!=='undefined')master=isMaster;authUI(session);say('Загружаем кампанию и доступные листы…','pending');
   const profile=await client.from('campaign_members').upsert({user_id:user.id,email:user.email||''},{onConflict:'user_id'});if(profile.error)throw profile.error;
