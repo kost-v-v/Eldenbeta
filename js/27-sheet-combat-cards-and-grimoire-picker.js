@@ -49,49 +49,52 @@
    @media(max-width:600px){#combatAbilityRows .lss-combat-card{grid-template-columns:minmax(0,1fr) 40px;gap:7px}#combatAbilityRows .lss-combat-card .lss-spell-facts{grid-template-columns:repeat(2,minmax(0,1fr))}#combatAbilityRows .lss-combat-card .lss-spell-actions{grid-column:2;grid-row:1}#combatAbilityRows .lss-combat-card .lss-combat-settings>div{display:grid;grid-template-columns:1fr}}\
   ';
   document.head.appendChild(style);
+  const compact=document.createElement('style');compact.id='eldenbeta-v27-combat-compact';compact.textContent="\n   #combatAbilitiesList.combat-abilities-panel{margin-top:16px;padding-top:13px;border-top:1px solid #8d754b55}\n   #combatAbilitiesList .combat-abilities-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}\n   #combatAbilitiesList .combat-abilities-heading h4{margin:0;font-size:14px;color:var(--gold2)}\n   #combatAbilitiesList .combat-abilities-heading>span{font-size:10px;color:var(--muted)}\n   #combatAbilityRows .lss-combat-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;padding:9px 10px;border-radius:8px;cursor:pointer}\n   #combatAbilityRows .combat-card-main{flex:1;min-width:0}\n   #combatAbilityRows .combat-card-main .lss-spell-title{font-size:13px}\n   #combatAbilityRows .combat-card-main .lss-spell-sub{font-size:9px;overflow-wrap:anywhere}\n   #combatAbilityRows .combat-card-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;max-width:62%}\n   #combatAbilityRows .combat-payment-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid #75613c66;border-radius:7px;background:#100e0a66}\n   #combatAbilityRows .combat-payment-switch button{min-height:27px;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}\n   #combatAbilityRows .combat-payment-switch button.is-active.is-battle{border-color:#a98a4d;background:#5b4724;color:#f4dfae}\n   #combatAbilityRows .combat-payment-switch button.is-active.is-spell{border-color:#718b9a;background:#263e4b;color:#d7edf7}\n   #combatAbilityRows .combat-cost-edit{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:10px;white-space:nowrap}\n   #combatAbilityRows .combat-cost-edit input{width:48px;min-width:48px;height:28px;padding:3px 5px;text-align:center;font-size:12px}\n   #combatAbilityRows .combat-cost-fixed{font-size:10px;color:var(--gold2);white-space:nowrap}\n   #combatAbilityRows .lss-spell-cast{width:30px!important;min-width:30px!important;height:30px!important;max-width:30px;font-size:14px}\n   #combatAbilityRows .lss-combat-remove{width:25px;height:25px;border:1px solid #8b5146;border-radius:6px;background:#38211d;color:#e8b7a9;line-height:1;cursor:pointer}\n   @media(max-width:650px){#combatAbilityRows .lss-combat-card{align-items:flex-start;flex-direction:column;gap:8px}#combatAbilityRows .combat-card-controls{max-width:100%;width:100%;justify-content:flex-start;gap:5px}#combatAbilityRows .combat-payment-switch button{padding:4px 7px}#combatAbilityRows .combat-cost-edit{margin-left:2px}}\n";document.head.appendChild(compact);
  }
  function ensureCombatPanel(){
-  const tab=$('tab-attacks');if(!tab)return null;
-  let panel=$('combatAbilitiesList');
-  if(!panel){
-   panel=document.createElement('div');panel.id='combatAbilitiesList';
-   panel.innerHTML='<h3>Боевые способности оружия и пеплы войны</h3><div class="small">Навыки, добавленные из справочников вооружения и Пепла войны.</div><div id="combatAbilityRows"></div>';
+   const tab=$('tab-spells');if(!tab)return null;
+   const resource=$('battlePointsValue')?.closest('.panel');if(!resource)return null;
+   let panel=$('combatAbilitiesList');
+   if(!panel){
+    panel=document.createElement('section');panel.id='combatAbilitiesList';
+    panel.innerHTML='<div class="combat-abilities-heading"><h4>Боевые способности</h4><span>Навыки оружия и пеплы войны</span></div><div id="combatAbilityRows"></div>';
+   }
+   panel.classList.add('combat-abilities-panel');
+   if(panel.parentElement!==resource)resource.appendChild(panel);
+   if(!$('combatAbilityRows')){const root=document.createElement('div');root.id='combatAbilityRows';panel.appendChild(root)}
+   return panel;
   }
-  panel.classList.add('panel','combat-abilities-panel');
-  const anchor=$('conditionPanel');
-  if(anchor&&panel.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',panel);
-  else if(!panel.parentElement)tab.appendChild(panel);
-  if(!$('combatAbilityRows')){const root=document.createElement('div');root.id='combatAbilityRows';panel.appendChild(root)}
-  return panel;
- }
  function renderCombatAbilities(){
-  const c=current();if(!c)return;
-  c.combatAbilities=Array.isArray(c.combatAbilities)?c.combatAbilities:[];
-  ensureCombatPanel();
-  const root=$('combatAbilityRows');if(!root)return;
-  root.innerHTML=c.combatAbilities.length?c.combatAbilities.map((a,i)=>{
-   const costRaw=a.cost,hasCost=costRaw!==null&&costRaw!==''&&Number.isFinite(Number(costRaw))&&Number(costRaw)>0;
-   const cost=hasCost?Math.floor(Number(costRaw)):0;
-   const pool=a.resourceType==='spellPoints'?'Обычные очки':'Боевые очки';
-   const source=String(a.source||'Навык оружия');
-   const ash=source.startsWith('Пепел войны ·')||Boolean(a.ash);
-   const locked=source.startsWith('Навык оружия ·');
-   const facts=[['Стоимость',hasCost?cost+' очк.':'Не указана'],['Оплата',pool],['Сродство',a.affinity||'—'],['Совместимость',a.compatible||'—']];
-   const visibleFacts=facts;
-   return '<article class="lss-spell-card lss-combat-card"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(a.name||'Навык оружия')+'</div><div class="lss-spell-sub">'+(ash?'ПЕПЕЛ ВОЙНЫ':'БОЕВАЯ СПОСОБНОСТЬ')+' · '+esc(source)+'</div></div><div class="lss-spell-actions"><span>'+(hasCost?cost+' ОЧК.':'—')+'</span><button class="lss-spell-cast" type="button" data-combat-use="'+i+'" aria-label="Применить '+esc(a.name)+'" '+(!hasCost?'disabled title="Стоимость не указана"':'')+'>✦</button><button class="lss-combat-remove" type="button" data-combat-remove="'+i+'" aria-label="Удалить '+esc(a.name)+'">×</button></div><div class="lss-spell-facts">'+visibleFacts.map(([k,v])=>'<span class="lss-spell-fact"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></span>').join('')+'</div>'+(a.description?'<details class="lss-spell-description"><summary>Описание навыка</summary><div>'+esc(a.description)+'</div></details>':'')+'<details class="lss-combat-settings"><summary>Настройки стоимости и оплаты</summary><div><label>Источник оплаты <select data-combat-setting="resourceType" data-combat-index="'+i+'"><option value="battlePoints" '+(a.resourceType!=='spellPoints'?'selected':'')+'>Боевые очки</option><option value="spellPoints" '+(a.resourceType==='spellPoints'?'selected':'')+'>Обычные очки</option></select></label>'+(!locked?'<label>Стоимость <input type="number" min="0" step="1" data-combat-setting="cost" data-combat-index="'+i+'" value="'+(hasCost?cost:'')+'" placeholder="Не указана"></label>':'<span>Стоимость задана источником</span>')+'</div></details></article>';
-  }).join(''):'<p class="muted">Пока нет добавленных боевых способностей. Добавь Пепел войны из справочника, чтобы он появился здесь.</p>';
- }
+   const c=current();if(!c)return;
+   c.combatAbilities=Array.isArray(c.combatAbilities)?c.combatAbilities:[];
+   ensureCombatPanel();
+   const root=$('combatAbilityRows');if(!root)return;
+   root.innerHTML=c.combatAbilities.length?c.combatAbilities.map((a,i)=>{
+    const costRaw=a.cost,hasCost=costRaw!==null&&costRaw!==''&&Number.isFinite(Number(costRaw))&&Number(costRaw)>0;
+    const cost=hasCost?Math.floor(Number(costRaw)):0;
+    const pool=a.resourceType==='spellPoints'?'spellPoints':'battlePoints';
+    const source=String(a.source||'Навык оружия');
+    const ash=source.startsWith('Пепел войны ·')||Boolean(a.ash);
+    const locked=source.startsWith('Навык оружия ·');
+    const payment='<div class="combat-payment-switch" role="group" aria-label="Источник оплаты"><button type="button" data-combat-payment="battlePoints" data-combat-index="'+i+'" class="'+(pool==='battlePoints'?'is-active is-battle':'')+'" aria-pressed="'+(pool==='battlePoints')+'">Боевые</button><button type="button" data-combat-payment="spellPoints" data-combat-index="'+i+'" class="'+(pool==='spellPoints'?'is-active is-spell':'')+'" aria-pressed="'+(pool==='spellPoints')+'">Обычные</button></div>';
+    const costControl=locked?'<span class="combat-cost-fixed">'+(hasCost?cost+' очк.':'Цена не задана')+'</span>':'<label class="combat-cost-edit"><span>Стоимость</span><input type="number" min="0" step="1" data-combat-setting="cost" data-combat-index="'+i+'" value="'+(hasCost?cost:'')+'" placeholder="—" aria-label="Стоимость способности"></label>';
+    return '<article class="lss-spell-card lss-combat-card" data-combat-open="'+i+'" tabindex="0" role="button" aria-label="Открыть описание: '+esc(a.name||'Навык оружия')+'"><div class="combat-card-main"><div class="lss-spell-title">'+esc(a.name||'Навык оружия')+'</div><div class="lss-spell-sub">'+(ash?'ПЕПЕЛ ВОЙНЫ':'БОЕВАЯ СПОСОБНОСТЬ')+' · '+esc(source)+'</div></div><div class="combat-card-controls">'+payment+costControl+'<button class="lss-spell-cast" type="button" data-combat-use="'+i+'" aria-label="Применить '+esc(a.name)+'" '+(!hasCost?'disabled title="Стоимость не указана"':'')+'>✦</button><button class="lss-combat-remove" type="button" data-combat-remove="'+i+'" aria-label="Удалить '+esc(a.name)+'">×</button></div></article>';
+   }).join(''):'<p class="muted">Пока нет добавленных боевых способностей. Добавь Пепел войны из справочника, чтобы он появился здесь.</p>';
+  }
  function bindCombatEvents(){
-  const root=$('combatAbilityRows');if(!root||root.dataset.v27Bound)return;root.dataset.v27Bound='1';
-  root.addEventListener('click',e=>{
-   const use=e.target.closest('[data-combat-use]');if(use){e.preventDefault();e.stopPropagation();window.useCombatAbility?.(Number(use.dataset.combatUse));return}
-   const remove=e.target.closest('[data-combat-remove]');if(remove){e.preventDefault();e.stopPropagation();window.removeCombatAbility?.(Number(remove.dataset.combatRemove))}
-  });
-  root.addEventListener('change',e=>{
-   const el=e.target.closest('[data-combat-setting]');if(!el)return;
-   window.updateCombatAbilitySetting?.(Number(el.dataset.combatIndex),el.dataset.combatSetting,el.value);
-  });
- }
+   const root=$('combatAbilityRows');if(!root||root.dataset.v27Bound)return;root.dataset.v27Bound='1';
+   root.addEventListener('click',e=>{
+    const use=e.target.closest('[data-combat-use]');if(use){e.preventDefault();e.stopPropagation();window.useCombatAbility?.(Number(use.dataset.combatUse));return}
+    const remove=e.target.closest('[data-combat-remove]');if(remove){e.preventDefault();e.stopPropagation();window.removeCombatAbility?.(Number(remove.dataset.combatRemove));return}
+    const payment=e.target.closest('[data-combat-payment]');if(payment){e.preventDefault();e.stopPropagation();window.updateCombatAbilitySetting?.(Number(payment.dataset.combatIndex),'resourceType',payment.dataset.combatPayment);return}
+    const card=e.target.closest('[data-combat-open]');if(card&&root.contains(card))openCombatAbilityPopup(Number(card.dataset.combatOpen));
+   });
+   root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-combat-open]')){e.preventDefault();openCombatAbilityPopup(Number(e.target.dataset.combatOpen))}});
+   root.addEventListener('change',e=>{
+    const el=e.target.closest('[data-combat-setting]');if(!el)return;
+    e.stopPropagation();window.updateCombatAbilitySetting?.(Number(el.dataset.combatIndex),el.dataset.combatSetting,el.value);
+   });
+  }
  function overrideAshAdder(){
   window.addAshSkillToSheet=function(index){
    const x=ashRows()[index];if(!x)return;
@@ -113,6 +116,25 @@
    }
   };
  }
+ function openCombatAbilityPopup(index){
+  const c=current(),a=c?.combatAbilities?.[index];if(!a)return;
+  let modal=$('combatAbilityInfoModal');
+  if(!modal){
+   modal=document.createElement('div');modal.id='combatAbilityInfoModal';modal.className='lss-spell-modal';
+   modal.innerHTML='<div class="lss-spell-modal-backdrop" data-close-combat></div><section class="lss-spell-modal-panel" role="dialog" aria-modal="true" aria-labelledby="combatAbilityModalTitle"><button type="button" class="lss-spell-modal-close" data-close-combat aria-label="Закрыть">×</button><div class="lss-spell-modal-level"></div><h2 id="combatAbilityModalTitle"></h2><div class="lss-spell-modal-facts"></div><div class="lss-spell-modal-description"></div></section>';
+   document.body.appendChild(modal);
+   modal.addEventListener('click',e=>{if(e.target.closest('[data-close-combat]'))closeCombatAbilityPopup()});
+   modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeCombatAbilityPopup()});
+  }
+  const source=String(a.source||'Навык оружия'),ash=source.startsWith('Пепел войны ·')||Boolean(a.ash);
+  modal.querySelector('.lss-spell-modal-level').textContent=ash?'ПЕПЕЛ ВОЙНЫ':'БОЕВАЯ СПОСОБНОСТЬ';
+  modal.querySelector('#combatAbilityModalTitle').textContent=a.name||'Навык оружия';
+  const facts=[['Стоимость',a.cost===null||a.cost===''?'Не указана':Math.max(0,Number(a.cost)||0)+' очк.'],['Оплата',a.resourceType==='spellPoints'?'Обычные очки заклинаний':'Боевые очки заклинаний'],['Сродство',a.affinity||'—'],['Совместимость',a.compatible||'—']];
+  modal.querySelector('.lss-spell-modal-facts').innerHTML=facts.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+  const desc=modal.querySelector('.lss-spell-modal-description');desc.textContent=a.description||'Описание для этой способности пока не добавлено.';desc.style.whiteSpace='pre-line';
+  modal.classList.add('is-open');document.body.classList.add('lss-spell-modal-open');modal.querySelector('.lss-spell-modal-close').focus();
+ }
+ function closeCombatAbilityPopup(){const modal=$('combatAbilityInfoModal');if(!modal)return;modal.classList.remove('is-open');if(!$('lssSpellInfoModal')?.classList.contains('is-open'))document.body.classList.remove('lss-spell-modal-open')}
  function pickerCatalog(){return spellRows()}
  function setupSpellPicker(){
   const tab=$('tab-spells'),oldInput=$('spellName');if(!tab||!oldInput)return;
