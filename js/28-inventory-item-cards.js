@@ -89,17 +89,17 @@
   const style=document.createElement('style');style.id='eldenbeta-inventory-card-styles';
   style.textContent=`
    #personalList .inventory-card-list{display:grid;grid-template-columns:1fr;gap:7px}
-   #personalList .inventory-item-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 12px;min-width:0}
-   #personalList .inventory-item-main{min-width:0;flex:1}
+   #personalList .inventory-item-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center;gap:12px;margin:0;padding:10px 12px;min-width:0}
+   #personalList .inventory-item-main{grid-column:1!important;grid-row:1!important;min-width:0;flex:1}
    #personalList .inventory-item-main .lss-spell-title{font-size:13px;overflow-wrap:anywhere}
    #personalList .inventory-item-main .lss-spell-sub{font-size:10px;overflow-wrap:anywhere}
    #personalList .inventory-item-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
    #personalList .inventory-item-tags span{padding:3px 7px;border:1px solid #75613c55;border-radius:5px;background:#ffffff05;color:var(--muted);font-size:10px}
-   #personalList .inventory-item-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+   #personalList .inventory-item-actions{grid-column:2!important;grid-row:1!important;display:flex;align-items:center;gap:6px;flex-shrink:0}
    #personalList .inventory-item-actions .btn{padding:6px 9px;font-size:11px}
    #personalList .inventory-item-actions [data-inventory-remove]{min-width:28px;padding:5px 8px}
    #inventoryItemInfoModal .inventory-modal-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #75613c66}
-   @media(max-width:600px){#personalList .inventory-item-card{align-items:flex-start;flex-direction:column;gap:9px}#personalList .inventory-item-actions{width:100%;justify-content:flex-start}#inventoryItemInfoModal .inventory-modal-actions{justify-content:stretch}#inventoryItemInfoModal .inventory-modal-actions .btn{flex:1}}
+   @media(max-width:600px){#personalList .inventory-item-card{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:flex-start;gap:9px}#personalList .inventory-item-actions{grid-column:1!important;grid-row:2!important;width:100%;justify-content:flex-start}#inventoryItemInfoModal .inventory-modal-actions{justify-content:stretch}#inventoryItemInfoModal .inventory-modal-actions .btn{flex:1}}
   `;
   document.head.appendChild(style);
  }
