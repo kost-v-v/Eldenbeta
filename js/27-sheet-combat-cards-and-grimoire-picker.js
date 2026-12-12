@@ -23,7 +23,7 @@
    #combatAbilityRows .lss-combat-card{grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;align-items:center;gap:8px 10px}\
    #combatAbilityRows .lss-combat-card .lss-spell-main{grid-column:1;grid-row:1;min-width:0}\
    #combatAbilityRows .lss-combat-card .lss-spell-actions{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:5px}\
-   #combatAbilityRows .lss-combat-card .lss-spell-facts{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))}\
+   #combatAbilityRows .lss-combat-card .lss-spell-facts{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}\
    #combatAbilityRows .lss-combat-card .lss-spell-description{grid-column:1/-1;grid-row:3;margin:0;font-size:12px}\
    #combatAbilityRows .lss-combat-card .lss-spell-description summary{color:var(--gold2);cursor:pointer;font-size:11px}\
    #combatAbilityRows .lss-combat-card .lss-spell-description>div{padding:8px 2px;color:var(--text);line-height:1.5;white-space:pre-line}\
@@ -77,7 +77,7 @@
    const ash=source.startsWith('Пепел войны ·')||Boolean(a.ash);
    const locked=source.startsWith('Навык оружия ·');
    const facts=[['Стоимость',hasCost?cost+' очк.':'Не указана'],['Оплата',pool],['Сродство',a.affinity||'—'],['Совместимость',a.compatible||'—']];
-   const visibleFacts=ash?facts.filter((f,j)=>j!==1):facts;
+   const visibleFacts=facts;
    return '<article class="lss-spell-card lss-combat-card"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(a.name||'Навык оружия')+'</div><div class="lss-spell-sub">'+(ash?'ПЕПЕЛ ВОЙНЫ':'БОЕВАЯ СПОСОБНОСТЬ')+' · '+esc(source)+'</div></div><div class="lss-spell-actions"><span>'+(hasCost?cost+' ОЧК.':'—')+'</span><button class="lss-spell-cast" type="button" data-combat-use="'+i+'" aria-label="Применить '+esc(a.name)+'" '+(!hasCost?'disabled title="Стоимость не указана"':'')+'>✦</button><button class="lss-combat-remove" type="button" data-combat-remove="'+i+'" aria-label="Удалить '+esc(a.name)+'">×</button></div><div class="lss-spell-facts">'+visibleFacts.map(([k,v])=>'<span class="lss-spell-fact"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></span>').join('')+'</div>'+(a.description?'<details class="lss-spell-description"><summary>Описание навыка</summary><div>'+esc(a.description)+'</div></details>':'')+'<details class="lss-combat-settings"><summary>Настройки стоимости и оплаты</summary><div><label>Источник оплаты <select data-combat-setting="resourceType" data-combat-index="'+i+'"><option value="battlePoints" '+(a.resourceType!=='spellPoints'?'selected':'')+'>Боевые очки</option><option value="spellPoints" '+(a.resourceType==='spellPoints'?'selected':'')+'>Обычные очки</option></select></label>'+(!locked?'<label>Стоимость <input type="number" min="0" step="1" data-combat-setting="cost" data-combat-index="'+i+'" value="'+(hasCost?cost:'')+'" placeholder="Не указана"></label>':'<span>Стоимость задана источником</span>')+'</div></details></article>';
   }).join(''):'<p class="muted">Пока нет добавленных боевых способностей. Добавь Пепел войны из справочника, чтобы он появился здесь.</p>';
  }
