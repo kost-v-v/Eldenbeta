@@ -87,6 +87,7 @@
     const use=e.target.closest('[data-combat-use]');if(use){e.preventDefault();e.stopPropagation();window.useCombatAbility?.(Number(use.dataset.combatUse));return}
     const remove=e.target.closest('[data-combat-remove]');if(remove){e.preventDefault();e.stopPropagation();window.removeCombatAbility?.(Number(remove.dataset.combatRemove));return}
     const payment=e.target.closest('[data-combat-payment]');if(payment){e.preventDefault();e.stopPropagation();window.updateCombatAbilitySetting?.(Number(payment.dataset.combatIndex),'resourceType',payment.dataset.combatPayment);return}
+    if(e.target.closest('input,select,label'))return;
     const card=e.target.closest('[data-combat-open]');if(card&&root.contains(card))openCombatAbilityPopup(Number(card.dataset.combatOpen));
    });
    root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-combat-open]')){e.preventDefault();openCombatAbilityPopup(Number(e.target.dataset.combatOpen))}});
