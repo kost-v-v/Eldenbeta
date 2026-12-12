@@ -186,7 +186,7 @@
     range:source.range||'',
     components:source.components||'',
     duration:source.duration||'',
-    description:source.full||source.description||'',
+    description:window.eldenbetaCleanSpellDescription?.(source.full||source.description||'',{time:source.casting,range:source.range,components:source.components,duration:source.duration})||(source.full||source.description||''),
     source:source.source||''
    });
    window.save?.();window.renderSpells?.();
