@@ -186,7 +186,7 @@
     range:source.range||'',
     components:source.components||'',
     duration:source.duration||'',
-    description:typeof window.eldenbetaSpellEffectText==='function'?window.eldenbetaSpellEffectText(source.description??''):String(source.description??''),
+    description:String(source.description??''),
     source:source.source||''
    });
    window.save?.();window.renderSpells?.();
