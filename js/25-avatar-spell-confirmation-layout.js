@@ -11,9 +11,9 @@ function damageInfo(sp,source){
  return out;
 }
 function cleanSpellDescription(raw,meta={}){
- let value=String(raw??'').replace(/\\r\\n?/g,'\\n').trim();
- value=value.replace(/([а-яё])-[ \\t]*\\n[ \\t]*([а-яё])/giu,'$1$2');
- value=value.replace(/^\\s*(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\\s*(?:\\d+\\s*[-–]?\\s*(?:го|й)\\s+уровня)?(?:\\s*\\([^)]*\\))?\\s*)/i,'');
+ let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
+ value=value.replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
+ value=value.replace(/^\s*(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\s*(?:\d+\s*[-–]?\s*(?:го|й)\s+уровня)?(?:\s*\([^)]*\))?\s*)/i,'');
  const fields=[
   ['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],
   ['Компоненты',meta.components],['Длительность',meta.duration],['Урон',meta.damage]
@@ -21,14 +21,14 @@ function cleanSpellDescription(raw,meta={}){
  let changed=true;
  while(changed){
   changed=false;
-  value=value.replace(/^\\s+/,'');
+  value=value.replace(/^\s+/,'');
   for(const [label,expected] of fields){
    const prefix=label+':';
    if(value.slice(0,prefix.length).toLocaleLowerCase('ru')!==prefix.toLocaleLowerCase('ru'))continue;
-   const rest=value.slice(prefix.length).replace(/^\\s+/,'');
+   const rest=value.slice(prefix.length).replace(/^\s+/,'');
    const expectedText=String(expected).trim();
    if(rest.slice(0,expectedText.length).toLocaleLowerCase('ru')===expectedText.toLocaleLowerCase('ru')){
-    value=rest.slice(expectedText.length).replace(/^[\\s,;|·—–-]+/,'');
+    value=rest.slice(expectedText.length).replace(/^[\s,;|·—–-]+/,'');
     changed=true;break;
    }
   }
@@ -38,7 +38,7 @@ function cleanSpellDescription(raw,meta={}){
 window.eldenbetaCleanSpellDescription=cleanSpellDescription;
 function formatSpellDescription(raw,meta={}){
  const value=cleanSpellDescription(raw,meta);
- return value.split(/\\n[ \\t]*\\n+/).map(p=>p.replace(/[ \\t]*\\n[ \\t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
+ return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 }
 function renderCards(){
  const c=current(),root=$('spellList');if(!c||!root||!Array.isArray(c.spells))return;
