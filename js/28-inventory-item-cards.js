@@ -15,10 +15,61 @@
    ['Совместимость',item.compatible||'']
   ].filter(([,v])=>v!==''&&v!==null&&v!==undefined);
  }
+ const catalogKindLabels={weaponry:'Оружие',artifact:'Артефакты',ash:'Пеплы войны',spirit:'Прахи духов'};
+ const catalogKinds=['weaponry','artifact','ash','spirit'];
+ function catalogRows(kind){
+  let rows=window.ELDEN_CATALOG_DATA?.[kind];
+  if(!Array.isArray(rows)||!rows.length){
+   const node=$(kind+'Data');
+   if(node){try{rows=JSON.parse(node.textContent||'[]')}catch(e){rows=[]}}
+  }
+  if(!Array.isArray(rows))rows=[];
+  const seen=new Set();
+  return rows.filter(x=>{
+   const key=String(x.title||x.ash||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase('ru');
+   if(!key||seen.has(key))return false;seen.add(key);return true;
+  });
+ }
+ function ensureCatalogSearch(root){
+  let panel=$('inventoryCatalogSearch');
+  if(!panel){
+   panel=document.createElement('section');panel.id='inventoryCatalogSearch';panel.className='inventory-catalog-search';
+   panel.innerHTML='<div class="inventory-catalog-search-head"><b>Найти предмет в справочниках</b><span>Оружие · Артефакты · Пеплы · Прахи</span></div><div class="inventory-catalog-search-controls"><input id="inventoryCatalogQuery" type="search" autocomplete="off" placeholder="Название предмета или часть описания…" aria-label="Поиск предмета в каталогах"><select id="inventoryCatalogKind" aria-label="Категория предмета"><option value="all">Все категории</option><option value="weaponry">Оружие</option><option value="artifact">Артефакты</option><option value="ash">Пеплы войны</option><option value="spirit">Прахи духов</option></select></div><div id="inventoryCatalogResults" class="inventory-catalog-results" aria-live="polite"></div>';
+   root.parentElement?.insertBefore(panel,root);
+  }
+  const input=$('inventoryCatalogQuery'),select=$('inventoryCatalogKind'),results=$('inventoryCatalogResults');
+  if(!input||!select||!results||panel.dataset.bound)return;
+  const render=()=>{
+   const q=String(input.value||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+   const kinds=select.value==='all'?catalogKinds:[select.value];
+   if(!q){results.innerHTML='<div class="inventory-catalog-hint">Введи название или часть описания, чтобы найти предмет в справочниках.</div>';return}
+   const found=[];
+   kinds.forEach(kind=>catalogRows(kind).forEach((item,index)=>{
+    const text=Object.values(item||{}).filter(v=>typeof v==='string'||typeof v==='number').join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е');
+    if(text.includes(q))found.push({kind,item,index});
+   }));
+   if(!found.length){results.innerHTML='<div class="inventory-catalog-hint">Ничего не найдено. Попробуй другое название.</div>';return}
+   results.innerHTML=found.slice(0,15).map(({kind,item,index})=>{
+    const name=item.title||item.ash||'Без названия',source=item.source||'Книга кампании';
+    const detail=kind==='ash'?[item.affinity,item.skillName].filter(Boolean).join(' · '):kind==='spirit'?String(item.body||'').slice(0,140):String(item.category||'');
+    return '<div class="inventory-catalog-result"><div class="inventory-catalog-result-info"><b>'+escHtml(name)+'</b><small>'+escHtml(catalogKindLabels[kind]+' · '+source)+'</small>'+(detail?'<span>'+escHtml(detail)+'</span>':'')+'</div><button type="button" class="btn secondary" data-inventory-catalog-add="'+kind+'" data-inventory-catalog-index="'+index+'">＋ Добавить</button></div>';
+   }).join('')+(found.length>15?'<div class="inventory-catalog-hint">Показаны первые 15 результатов. Уточни поиск, чтобы сузить список.</div>':'');
+  };
+  input.addEventListener('input',render);select.addEventListener('change',render);
+  results.addEventListener('click',e=>{
+   const button=e.target.closest('[data-inventory-catalog-add]');if(!button)return;
+   const add=window.addCatalogItem;
+   if(typeof add!=='function'){results.insertAdjacentHTML('beforeend','<div class="inventory-catalog-hint">Добавление из справочника временно недоступно.</div>');return}
+   add(button.dataset.inventoryCatalogAdd,Number(button.dataset.inventoryCatalogIndex));
+   render();
+  });
+  panel.dataset.bound='1';render();
+ }
  function renderInventoryCards(){
   const c=typeof char==='function'?char():null;
   const root=$('personalList');
   if(!root||!c)return;
+  ensureCatalogSearch(root);
   const items=Array.isArray(c.items)?c.items:[];
   root.innerHTML=items.length?'<div class="personal-catalog-items inventory-card-list">'+items.map((item,i)=>{
    const category=item.category||catalogLabels[item.catalogType]||'Предмет';
@@ -102,6 +153,7 @@
    @media(max-width:600px){#personalList .inventory-item-card{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:flex-start;gap:9px}#personalList .inventory-item-actions{grid-column:1!important;grid-row:2!important;width:100%;justify-content:flex-start}#inventoryItemInfoModal .inventory-modal-actions{justify-content:stretch}#inventoryItemInfoModal .inventory-modal-actions .btn{flex:1}}
   `;
   document.head.appendChild(style);
+  const catalogStyle=document.createElement('style');catalogStyle.id='eldenbeta-inventory-catalog-search-styles';catalogStyle.textContent="\n   #inventoryCatalogSearch{margin:10px 0 14px;padding:11px;border:1px solid #75613c66;border-radius:9px;background:linear-gradient(105deg,#29251d,#1d1b17)}\n   #inventoryCatalogSearch .inventory-catalog-search-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}\n   #inventoryCatalogSearch .inventory-catalog-search-head b{font-size:13px;color:var(--gold2)}\n   #inventoryCatalogSearch .inventory-catalog-search-head span{font-size:10px;color:var(--muted)}\n   #inventoryCatalogSearch .inventory-catalog-search-controls{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:7px}\n   #inventoryCatalogSearch .inventory-catalog-search-controls input,#inventoryCatalogSearch .inventory-catalog-search-controls select{width:100%;min-width:0;box-sizing:border-box}\n   #inventoryCatalogSearch .inventory-catalog-results{display:grid;gap:5px;margin-top:8px}\n   #inventoryCatalogSearch .inventory-catalog-hint{padding:7px 2px;color:var(--muted);font-size:11px}\n   #inventoryCatalogSearch .inventory-catalog-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 9px;border:1px solid #75613c44;border-radius:7px;background:#ffffff04}\n   #inventoryCatalogSearch .inventory-catalog-result-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}\n   #inventoryCatalogSearch .inventory-catalog-result-info b{font-size:12px;overflow-wrap:anywhere}\n   #inventoryCatalogSearch .inventory-catalog-result-info small{font-size:9px;color:var(--muted)}\n   #inventoryCatalogSearch .inventory-catalog-result-info span{font-size:10px;color:var(--text);overflow-wrap:anywhere}\n   #inventoryCatalogSearch .inventory-catalog-result .btn{flex-shrink:0;padding:6px 9px;font-size:10px}\n   @media(max-width:600px){#inventoryCatalogSearch .inventory-catalog-search-head{align-items:flex-start;flex-direction:column;gap:3px}#inventoryCatalogSearch .inventory-catalog-search-controls{grid-template-columns:1fr}#inventoryCatalogSearch .inventory-catalog-result{align-items:flex-start}#inventoryCatalogSearch .inventory-catalog-result .btn{align-self:center}}\n";document.head.appendChild(catalogStyle);
  }
  window.renderPersonal=renderInventoryCards;
  installStyles();
