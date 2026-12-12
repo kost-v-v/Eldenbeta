@@ -172,7 +172,11 @@
   }
  }
  function init(){
-  installStyles();ensureCombatPanel();bindCombatEvents();overrideAshAdder();setupSpellPicker();renderCombatAbilities();
+  installStyles();
+  window.renderCombatAbilities=renderCombatAbilities;
+  window.addCombatAbility=function(item){const c=current();if(!c)return;c.combatAbilities=Array.isArray(c.combatAbilities)?c.combatAbilities:[];if(c.combatAbilities.some(x=>x.name===item.name&&x.source===item.source))return;c.combatAbilities.push(item);window.save?.();renderCombatAbilities();};
+  window.removeCombatAbility=function(index){const c=current();if(!c||!Array.isArray(c.combatAbilities))return;c.combatAbilities.splice(index,1);window.save?.();renderCombatAbilities();};
+  ensureCombatPanel();bindCombatEvents();overrideAshAdder();setupSpellPicker();renderCombatAbilities();
   if(!window.eldenbetaV27Callback){
    window.eldenbetaV27Callback=()=>{ensureCombatPanel();renderCombatAbilities();};
    (window.eldenbetaSheetRenderCallbacks||(window.eldenbetaSheetRenderCallbacks=[])).push(window.eldenbetaV27Callback);
