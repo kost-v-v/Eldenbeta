@@ -13,17 +13,24 @@ function damageInfo(sp,source){
 function cleanSpellDescription(raw,meta={}){
  let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
  value=value.replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
- value=value.replace(/^\s*(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\s*(?:\d+\s*[-–]?\s*(?:го|й)\s+уровня)?(?:\s*\([^)]*\))?\s*)/i,'');
- const fields=[['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],['Компоненты',meta.components],['Длительность',meta.duration]];
- const escRe=s=>String(s).replace(/[.*+?^()|[\]\\]/g,'\\$&');
- for(const [label,expected] of fields){
-  if(!expected)continue;
-  const flexible=String(expected).trim().split(/\s+/).map(escRe).join('\\s+');
-  const rx=new RegExp('^\\s*'+escRe(label)+'\\s*:\\s*'+flexible+'\\s*','i');
+ // Каталог Гримуара хранит description отдельно от full, но в части записей
+ // служебные строки попали и в описание. Удаляем их по названию поля,
+ // независимо от порядка и от того, совпадает ли значение с метаданными карточки.
+ value=value.split('\n').filter(line=>{
+  const t=line.trim();
+  if(!t)return true;
+  if(/^(?:время\s+накладывания|время|дистанция|дальность|компоненты|длительность)\s*:/i.test(t))return false;
+  return true;
+ }).join('\n').trim();
+ value=value.replace(/^\s*(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\s*(?:\d+\s*[-–]?\s*(?:го|й)\s+уровня)?(?:\s*\([^)]*\))?\s*)\n?/i,'');
+ // Если текст был скопирован из полного блока, удаляем повторяющиеся
+ // характеристики даже при отличающемся форматировании значения.
+ const fields=['Время накладывания','Время','Дистанция','Дальность','Компоненты','Длительность'];
+ for(const label of fields){
+  const rx=new RegExp('^\\s*'+label+'\\s*:[^\\n]*(?:\\n|$)','gim');
   value=value.replace(rx,'');
  }
- value=value.replace(/^\s+/,'');
- return value.trim();
+ return value.replace(/^\s+/,'').trim();
 }
 window.eldenbetaCleanSpellDescription=cleanSpellDescription;
 function formatSpellDescription(raw,meta={}){
