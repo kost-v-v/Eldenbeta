@@ -36,6 +36,13 @@ function cleanSpellDescription(raw,meta={}){
  return value.trim();
 }
 window.eldenbetaCleanSpellDescription=cleanSpellDescription;
+function resolveSpellDescription(sp,source,meta={}){
+ const saved=String(sp?.description||sp?.full||'').trim();
+ const hasRepeatedHeader=/^(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\\s+\\d+[^\\n]*|время накладывания\\s*:|дистанция\\s*:|компоненты\\s*:|длительность\\s*:)/i.test(saved);
+ if(hasRepeatedHeader&&source?.description)return String(source.description).trim();
+ return saved||String(source?.description||source?.full||'').trim()||'Описание для этого заклинания пока не добавлено.';
+}
+
 function formatSpellDescription(raw,meta={}){
  const value=cleanSpellDescription(raw,meta);
  return value.split(/\n[ \t]*\n+/).map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
@@ -69,7 +76,7 @@ function renderCards(){
 function openSpellPopup(index){
  const c=current();if(!c||!Array.isArray(c.spells)||!c.spells[index])return;
  const sp=c.spells[index],catalog=Array.isArray(window.SPELL_CATALOG)?window.SPELL_CATALOG:[],source=catalog.find(x=>x.name===sp.name)||{},lv=typeof window.spellCircle==='function'?Math.max(0,Number(window.spellCircle(sp))||0):Math.max(0,Number((String(sp.circle??sp.level??'').match(/[1-9]/)||[])[0]||0));
- const desc=sp.description||sp.full||source.full||source.description||'Описание для этого заклинания пока не добавлено.',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',components=sp.components||source.components||'—',duration=sp.duration||source.duration||'—';
+ const desc=resolveSpellDescription(sp,source,{time:sp.casting||source.casting,range:sp.range||source.range,components:sp.components||source.components,duration:sp.duration||source.duration}),damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',components=sp.components||source.components||'—',duration=sp.duration||source.duration||'—';
  let modal=$('lssSpellInfoModal');if(!modal){modal=document.createElement('div');modal.id='lssSpellInfoModal';modal.className='lss-spell-modal';modal.innerHTML='<div class="lss-spell-modal-backdrop" data-close-spell></div><section class="lss-spell-modal-panel" role="dialog" aria-modal="true" aria-labelledby="lssSpellModalTitle"><button type="button" class="lss-spell-modal-close" data-close-spell aria-label="Закрыть">×</button><div class="lss-spell-modal-level"></div><h2 id="lssSpellModalTitle"></h2><div class="lss-spell-modal-facts"></div><div class="lss-spell-modal-description"></div></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target.closest('[data-close-spell]'))closeSpellPopup()});modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeSpellPopup()})}
  modal.querySelector('.lss-spell-modal-level').textContent=lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ';
  modal.querySelector('#lssSpellModalTitle').textContent=sp.name||'Без названия';
