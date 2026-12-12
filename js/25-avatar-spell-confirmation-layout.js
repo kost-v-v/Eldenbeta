@@ -14,25 +14,15 @@ function cleanSpellDescription(raw,meta={}){
  let value=String(raw??'').replace(/\r\n?/g,'\n').trim();
  value=value.replace(/([а-яё])-[ \t]*\n[ \t]*([а-яё])/giu,'$1$2');
  value=value.replace(/^\s*(?:(?:чары|молитвы?|заклинание|заговор-молитва|заговор|ритуал)\s*(?:\d+\s*[-–]?\s*(?:го|й)\s+уровня)?(?:\s*\([^)]*\))?\s*)/i,'');
- const fields=[
-  ['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],
-  ['Компоненты',meta.components],['Длительность',meta.duration],['Урон',meta.damage]
- ].filter(([,v])=>v&&v!=='—').sort((a,b)=>String(b[1]).length-String(a[1]).length);
- let changed=true;
- while(changed){
-  changed=false;
-  value=value.replace(/^\s+/,'');
-  for(const [label,expected] of fields){
-   const prefix=label+':';
-   if(value.slice(0,prefix.length).toLocaleLowerCase('ru')!==prefix.toLocaleLowerCase('ru'))continue;
-   const rest=value.slice(prefix.length).replace(/^\s+/,'');
-   const expectedText=String(expected).trim();
-   if(rest.slice(0,expectedText.length).toLocaleLowerCase('ru')===expectedText.toLocaleLowerCase('ru')){
-    value=rest.slice(expectedText.length).replace(/^[\s,;|·—–-]+/,'');
-    changed=true;break;
-   }
-  }
+ const fields=[['Время накладывания',meta.time],['Время',meta.time],['Дистанция',meta.range],['Компоненты',meta.components],['Длительность',meta.duration]];
+ const escRe=s=>String(s).replace(/[.*+?^()|[\]\\]/g,'\\$&');
+ for(const [label,expected] of fields){
+  if(!expected)continue;
+  const flexible=String(expected).trim().split(/\s+/).map(escRe).join('\\s+');
+  const rx=new RegExp('^\\s*'+escRe(label)+'\\s*:\\s*'+flexible+'\\s*','i');
+  value=value.replace(rx,'');
  }
+ value=value.replace(/^\s+/,'');
  return value.trim();
 }
 window.eldenbetaCleanSpellDescription=cleanSpellDescription;
@@ -51,7 +41,7 @@ function renderCards(){
   const total=Number(max[lv-1])||0,spent=Math.max(0,Math.min(total,Number(used[lv-1])||0)),free=total-spent;
   const pips=total?'<div class="lss-slot-pips" role="group" aria-label="Ячейки '+lv+' круга"><span class="lss-slot-count">'+free+' / '+total+'</span>'+Array.from({length:Math.min(20,total)},(_,j)=>'<button type="button" class="lss-slot-pip '+(j<free?'ready':'spent')+'" data-slot-toggle="'+lv+'" data-slot-index="'+j+'" aria-pressed="'+(j<free?'false':'true')+'" aria-label="'+(j<free?'Потратить':'Восстановить')+' ячейку '+lv+' круга"></button>').join('')+'</div>':'';
   return '<section class="lss-spell-group"><div class="lss-spell-level"><b>'+(lv===0?'Заговоры':lv+'-й уровень')+'</b>'+pips+'</div>'+groups.get(lv).map(({sp,i})=>{
-   const source=catalog.find(x=>x.name===sp.name)||{},desc=sp.description||sp.full||source.full||source.description||'',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',attack=sp.attack||sp.save||source.attack||'—',components=sp.components||source.components||'—',meta=[sp.school||source.school,sp.type||source.type].filter(Boolean).join(' · '),damageText=damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—';
+   const source=catalog.find(x=>x.name===sp.name)||{},desc=sp.description||sp.full||source.description||source.full||'',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',attack=sp.attack||sp.save||source.attack||'—',components=sp.components||source.components||'—',meta=[sp.school||source.school,sp.type||source.type].filter(Boolean).join(' · '),damageText=damage.map(x=>x.dice+(x.type?' '+x.type:'')).join(' · ')||'—';
    const info=[['Время накладывания',time],['Дистанция',range],['Урон',damageText],['Компоненты',components]];
    const mobileTags=[sp.type||source.type,lv===0?'Заговор':lv+' уровень',sp.school||source.school,lv===0?'Бесплатно':'Ячейка '+lv+'+',sp.source||source.source].filter(Boolean);
    return '<article class="lss-spell-card" data-open-spell="'+i+'" tabindex="0" role="button" aria-label="Открыть сведения о заклинании '+esc(sp.name||'Без названия')+'"><div class="lss-spell-main"><div class="lss-spell-title">'+esc(sp.name||'Без названия')+'</div><div class="lss-spell-sub">'+(lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ')+(meta?' · '+esc(meta):'')+'</div><div class="lss-spell-mobile-tags">'+mobileTags.map(tag=>'<span class="lss-spell-mobile-tag">'+esc(tag)+'</span>').join('')+'</div></div><div class="lss-spell-actions"><span>'+(lv===0?'Бесплатно':'Ячейка '+lv+'+')+'</span><button class="lss-spell-cast" type="button" data-cast-spell="'+i+'" aria-label="Применить '+esc(sp.name)+'">✦</button></div><div class="lss-spell-facts">'+info.map(([label,value])=>'<span class="lss-spell-fact"><small>'+label+'</small><b>'+esc(value)+'</b></span>').join('')+'</div>'+(attack!=='—'?'<div class="lss-spell-attack"><small>Атака / спасбросок</small><b>'+esc(attack)+'</b></div>':'')+'</article>';
@@ -69,7 +59,7 @@ function renderCards(){
 function openSpellPopup(index){
  const c=current();if(!c||!Array.isArray(c.spells)||!c.spells[index])return;
  const sp=c.spells[index],catalog=Array.isArray(window.SPELL_CATALOG)?window.SPELL_CATALOG:[],source=catalog.find(x=>x.name===sp.name)||{},lv=typeof window.spellCircle==='function'?Math.max(0,Number(window.spellCircle(sp))||0):Math.max(0,Number((String(sp.circle??sp.level??'').match(/[1-9]/)||[])[0]||0));
- const desc=sp.description||sp.full||source.full||source.description||'Описание для этого заклинания пока не добавлено.',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',components=sp.components||source.components||'—',duration=sp.duration||source.duration||'—';
+ const desc=sp.description||sp.full||source.description||source.full||'Описание для этого заклинания пока не добавлено.',damage=damageInfo(sp,source),time=sp.casting||source.casting||sp.time||'—',range=sp.range||source.range||'—',components=sp.components||source.components||'—',duration=sp.duration||source.duration||'—';
  let modal=$('lssSpellInfoModal');if(!modal){modal=document.createElement('div');modal.id='lssSpellInfoModal';modal.className='lss-spell-modal';modal.innerHTML='<div class="lss-spell-modal-backdrop" data-close-spell></div><section class="lss-spell-modal-panel" role="dialog" aria-modal="true" aria-labelledby="lssSpellModalTitle"><button type="button" class="lss-spell-modal-close" data-close-spell aria-label="Закрыть">×</button><div class="lss-spell-modal-level"></div><h2 id="lssSpellModalTitle"></h2><div class="lss-spell-modal-facts"></div><div class="lss-spell-modal-description"></div></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target.closest('[data-close-spell]'))closeSpellPopup()});modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeSpellPopup()})}
  modal.querySelector('.lss-spell-modal-level').textContent=lv===0?'ЗАГОВОР':lv+'-Й УРОВЕНЬ';
  modal.querySelector('#lssSpellModalTitle').textContent=sp.name||'Без названия';
