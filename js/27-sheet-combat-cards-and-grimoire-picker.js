@@ -186,7 +186,7 @@
     range:source.range||'',
     components:source.components||'',
     duration:source.duration||'',
-    description:typeof window.eldenbetaCleanSpellDescription==='function'?window.eldenbetaCleanSpellDescription(source.full||source.description||'',{time:source.casting,range:source.range,components:source.components,duration:source.duration}):(source.full||source.description||''),
+    description:source.description||window.eldenbetaCleanSpellDescription?.(source.full||'',{time:source.casting,range:source.range,components:source.components,duration:source.duration})||source.full||'',
     source:source.source||''
    });
    window.save?.();window.renderSpells?.();
