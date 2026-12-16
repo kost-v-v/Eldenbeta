@@ -113,7 +113,9 @@
   modal.querySelector('#inventoryItemModalTitle').textContent=item.name||'Без названия';
   modal.querySelector('.lss-spell-modal-facts').innerHTML=itemFacts(item).map(([label,value])=>'<div><small>'+escHtml(label)+'</small><b>'+escHtml(value)+'</b></div>').join('');
   const description=modal.querySelector('.lss-spell-modal-description');
-  description.textContent=item.description||'Для этого предмета подробное описание не добавлено.';
+  let descriptionText=item.description||'Для этого предмета подробное описание не добавлено.';
+  if(item.catalogType==='ash')descriptionText=descriptionText.split(/\\r?\\n/).filter(line=>!/^\\s*(?:Пепел|Сродство|Совместимое\\s+оружие|Навык)\\s*:/i.test(line)).join('\\n').replace(/^\\s+|\\s+$/g,'').replace(/\\n{3,}/g,'\\n\\n');
+  description.textContent=descriptionText;
   description.style.whiteSpace='pre-line';
   modal.classList.add('is-open');
   document.body.classList.add('lss-spell-modal-open');
