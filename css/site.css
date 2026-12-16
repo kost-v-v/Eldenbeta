@@ -1242,3 +1242,41 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     margin-bottom:0!important;
   }
 }
+
+
+/* Preserve the previously approved desktop typography; all new text-flow changes above are mobile-only. */
+@media(min-width:701px){
+  #weaponryResults > .db-entry > .db-entry-body,
+  #artifactResults > .db-entry > .db-entry-body,
+  #weaponryResults > .db-entry > .db-entry-body p,
+  #artifactResults > .db-entry > .db-entry-body p,
+  #inventoryItemInfoModal[data-item-catalog-type="weaponry"] .lss-spell-modal-description,
+  #inventoryItemInfoModal[data-item-catalog-type="artifact"] .lss-spell-modal-description{
+    text-align:justify!important;
+    text-align-last:left!important;
+    text-justify:inter-word!important;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+    white-space:pre-line;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    -webkit-hyphens:auto!important;
+    hyphens:auto!important;
+    line-height:1.72!important;
+  }
+  #weaponryResults > .db-entry > .db-entry-body p,
+  #artifactResults > .db-entry > .db-entry-body p{
+    white-space:normal!important;
+    margin:0 0 10px!important;
+  }
+  #weaponryResults > .db-entry > .db-entry-body p:last-child,
+  #artifactResults > .db-entry > .db-entry-body p:last-child{
+    margin-bottom:0!important;
+  }
+  #inventoryItemInfoModal[data-item-catalog-type="weaponry"] .lss-spell-modal-description,
+  #inventoryItemInfoModal[data-item-catalog-type="artifact"] .lss-spell-modal-description{
+    white-space:pre-line!important;
+    overflow-wrap:anywhere!important;
+    padding:12px 2px 4px;
+  }
+}
