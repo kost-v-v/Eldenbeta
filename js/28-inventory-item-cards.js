@@ -116,8 +116,19 @@
   const description=modal.querySelector('.lss-spell-modal-description');
   let descriptionText=item.description||'Для этого предмета подробное описание не добавлено.';
   if(item.catalogType==='ash')descriptionText=descriptionText.split(/\r?\n/).filter(line=>!/^\s*(?:Пепел|Сродство|Совместимое\s+оружие|Навык)\s*:/i.test(line)).join('\n').replace(/^\s+|\s+$/g,'').replace(/\n{3,}/g,'\n\n');
-  description.textContent=descriptionText;
-  description.style.whiteSpace='pre-line';
+  /* On phones, render weapon/artifact descriptions with the same paragraph
+     formatter used by the spell grimoire. Desktop keeps its original plain-text flow. */
+  if((item.catalogType==='weaponry'||item.catalogType==='artifact')&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
+   const paragraphs=String(descriptionText).replace(/\\r\\n?/g,'\\n').trim()
+    .split(/\\n[ \\t]*\\n+/)
+    .map(p=>p.replace(/[ \\t]*\\n[ \\t]*/g,' ').trim())
+    .filter(Boolean);
+   description.innerHTML=paragraphs.map(p=>'<p>'+escHtml(p)+'</p>').join('');
+   description.style.whiteSpace='normal';
+  }else{
+   description.textContent=descriptionText;
+   description.style.whiteSpace='pre-line';
+  }
   modal.classList.add('is-open');
   document.body.classList.add('lss-spell-modal-open');
   modal.querySelector('.lss-spell-modal-close').focus();
