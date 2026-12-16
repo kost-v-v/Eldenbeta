@@ -1094,3 +1094,92 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
  .catalog-item-content{padding:0 11px 11px}
  .catalog-item-content .catalog-actions .btn{flex:1 1 100%;width:100%}
 }
+
+
+/* v52: consistent natural text flow in all expandable cards.
+   Avoid justified lines that stretch spaces between words, especially on mobile. */
+.db-entry-body,
+.catalog-item-content .db-entry-body,
+.catalog-item-content .ash-description,
+.spell-detail,
+.er-reading,
+.er-entry .er-reading,
+.er-ash-entry p,
+.beast-source,
+.race-detail-text,
+.race-text,
+.book-page-text,
+.lss-spell-description,
+.lss-spell-description>div,
+.lss-spell-modal-description,
+.inventory-item-info,
+#armory .db-entry-body,
+#artifacts .db-entry-body,
+#weaponryResults .db-entry-body,
+#artifactResults .db-entry-body,
+#ashResults .db-entry-body {
+  text-align:left!important;
+  text-align-last:auto!important;
+  text-justify:auto!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  hyphens:auto;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.db-entry-body,
+.catalog-item-content .db-entry-body,
+.spell-detail,
+.er-reading,
+.race-detail-text,
+.race-text,
+.book-page-text,
+.lss-spell-description,
+.lss-spell-description>div,
+.lss-spell-modal-description {
+  white-space:normal;
+}
+.db-entry-body p,
+.spell-detail p,
+.er-reading p,
+.race-detail-text p,
+.race-text p,
+.book-page-text p,
+.catalog-item-content .ash-description p {
+  text-align:left!important;
+  text-align-last:auto!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  margin-top:0;
+  margin-bottom:9px;
+}
+.db-entry-body p:last-child,
+.spell-detail p:last-child,
+.er-reading p:last-child,
+.race-detail-text p:last-child,
+.race-text p:last-child,
+.book-page-text p:last-child,
+.catalog-item-content .ash-description p:last-child {
+  margin-bottom:0;
+}
+@media(max-width:700px){
+  .db-entry-body,
+  .catalog-item-content .db-entry-body,
+  .spell-detail,
+  .er-reading,
+  .er-entry .er-reading,
+  .er-ash-entry p,
+  .race-detail-text,
+  .race-text,
+  .book-page-text,
+  .lss-spell-description,
+  .lss-spell-description>div,
+  .lss-spell-modal-description {
+    text-align:left!important;
+    text-align-last:auto!important;
+    text-justify:auto!important;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+    line-height:1.68;
+  }
+}
