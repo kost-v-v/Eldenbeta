@@ -1043,3 +1043,33 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
  #spellCatalog .spell-db-entry>summary>div{padding:0 1px}
  #spellCatalog .spell-db-entry .db-entry-body{padding:14px 16px 16px!important}
 }
+
+
+/* Shared treasury: prevent mobile overflow and turn the inventory table into compact cards. */
+#shared{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#shared>.panel,#shared #sharedList{min-width:0;max-width:100%;box-sizing:border-box}
+#shared .shared-add-form{display:grid;grid-template-columns:minmax(0,1.5fr) 90px minmax(130px,1fr) 160px auto;gap:9px;align-items:stretch}
+#shared .shared-add-form>*{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#shared .shared-inventory-table{width:100%;max-width:100%;table-layout:fixed}
+#shared .shared-inventory-table th,#shared .shared-inventory-table td{min-width:0;overflow-wrap:anywhere;word-break:normal}
+#shared .shared-inventory-table td:last-child .btn{margin:2px 3px 2px 0}
+@media(max-width:760px){
+ #shared .shared-add-form{grid-template-columns:minmax(0,1fr) 88px}
+ #shared .shared-add-form select,#shared .shared-add-form input#sharedFrom,#shared .shared-add-form button{grid-column:1/-1}
+ #shared .shared-add-form button{width:100%}
+ #shared .shared-inventory-table{display:block;border:0}
+ #shared .shared-inventory-table tr:first-child{display:none}
+ #shared .shared-inventory-table tbody{display:block;width:100%}
+ #shared .shared-inventory-table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 12px;width:100%;box-sizing:border-box;padding:12px;margin:0 0 10px;border:1px solid #665334;border-radius:6px;background:linear-gradient(145deg,#211d15,#14120e)}
+ #shared .shared-inventory-table td{display:block;min-width:0;width:auto;padding:2px 0;border:0;overflow-wrap:anywhere}
+ #shared .shared-inventory-table td:before{content:attr(data-label);display:block;margin-bottom:3px;color:var(--gold2);font:9px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+ #shared .shared-inventory-table td:first-child{grid-column:1/-1;font-weight:700;color:#eee2ca;font-size:14px}
+ #shared .shared-inventory-table td:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding-top:5px}
+ #shared .shared-inventory-table td:last-child:before{flex:0 0 100%}
+ #shared .shared-inventory-table td:last-child .btn{flex:1 1 110px;min-width:0;margin:0;padding:9px 7px;white-space:normal}
+}
+@media(max-width:380px){
+ #shared .shared-add-form{grid-template-columns:minmax(0,1fr) 76px;gap:7px}
+ #shared .shared-inventory-table tr{padding:10px;gap:6px 9px}
+ #shared .shared-inventory-table td:last-child .btn{flex-basis:100%}
+}
