@@ -46,7 +46,7 @@
      body='<div class="race-detail"><div class="race-detail-heading"><div class="race-detail-title">'+esc(x.title)+'</div><span class="race-page">Книга игрока · стр. '+esc(x.page||'—')+'</span></div><div class="race-detail-text">'+plainParagraphs(raw).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')+'</div>'+(x.image?'<img class="race-illustration" src="'+esc(x.image)+'" alt="Иллюстрация: '+esc(x.title)+'">':'')+'</div>';
     }else{
      let description=String(x.body||'Описание отсутствует.').trim();
-     if(kind==='weaponry'||kind==='artifact'){const parts=description.split(/\r?\n/);headerDetail=(parts.shift()||'').trim();description=parts.join('\n').trim();}
+     if(kind==='weaponry'||kind==='artifact'){const parts=description.split(/\r?\n/);headerDetail=(parts.shift()||'').trim();if(/\bСродство\s*$/i.test(headerDetail)&&/^\s*\([^\r\n)]*\)\s*$/.test(parts[0]||'')){headerDetail+=' '+parts.shift().trim();}description=parts.join('\n').trim();}
      body='<div class="db-entry-body">'+plainParagraphs(description).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
     }
     let add='';
