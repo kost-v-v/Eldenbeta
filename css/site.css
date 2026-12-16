@@ -937,3 +937,75 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 #tab-personality #c-race,#tab-personality #c-background,#tab-personality #c-level{display:none}
 #tab-personality label:has(>#c-race),#tab-personality label:has(>#c-background),#tab-personality label:has(>#c-level){display:none!important}
 @media(max-width:600px){.inspiration-points{gap:7px;padding:10px}.free-dice-button{width:50px;height:50px;font-size:27px;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.condition-info-card{padding:20px}}
+
+
+/* Readability: library and background cards expand naturally without inner scrollbars. */
+.book-page-content,
+.lore-master-page .book-page-content,
+.background-page .book-page-content,
+#backgrounds .book-page-content {
+  display: block;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 18px 20px;
+}
+.book-page-text,
+.lore-master-page .book-page-text,
+.background-page .book-page-text,
+#backgrounds .book-page-text {
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  overflow-y: visible;
+  overflow-x: visible;
+  padding-right: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: normal;
+  color: #e5ddcc;
+}
+.book-page-text p,
+.lore-master-page .book-page-text p,
+.background-page .book-page-text p,
+#backgrounds .book-page-text p {
+  margin: 0 0 15px;
+}
+.lore-master-page .book-page-content,
+.background-page .book-page-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+#backgrounds .book-page-content {
+  padding: 18px 20px;
+}
+#backgrounds .book-page-text {
+  max-width: 100%;
+  line-height: 1.8;
+}
+#backgrounds .book-page-text h4,
+.lore-master-page .book-page-text h4 {
+  margin: 22px 0 9px;
+  color: var(--gold2);
+  font-size: 18px;
+}
+#backgrounds .book-page-text ul,
+.lore-master-page .book-page-text ul {
+  margin: 8px 0 16px;
+  padding-left: 22px;
+  line-height: 1.8;
+}
+@media(max-width:650px) {
+  .book-page-content,
+  .lore-master-page .book-page-content,
+  .background-page .book-page-content,
+  #backgrounds .book-page-content {
+    padding: 14px 13px;
+  }
+  .book-page-text,
+  .lore-master-page .book-page-text,
+  .background-page .book-page-text,
+  #backgrounds .book-page-text {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}
