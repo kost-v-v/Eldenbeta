@@ -31,13 +31,13 @@
    list.sort((a,b)=>sort.value==='page'?(Number(a.page)||0)-(Number(b.page)||0):title(a).localeCompare(title(b),'ru'));
    if(!list.length){results.innerHTML='<div class="db-empty">По вашему запросу ничего не найдено.</div>';return}
    results.innerHTML=list.map(x=>{
-    const ix=unique.indexOf(x);let body='';
+    const ix=unique.indexOf(x);let body='',headerDetail='';
     if(kind==='ash'){
      body='<div class="ash-fields"><div><span class="ash-label">Пепел</span><b>'+esc(x.ash||x.title)+'</b></div><div><span class="ash-label">Сродство</span><b>'+esc(x.affinity||'—')+'</b></div><div><span class="ash-label">Совместимое оружие</span><b>'+esc(x.compatible||'—')+'</b></div><div><span class="ash-label">Навык</span><b>'+esc(x.skillName||'—')+'</b><span class="db-tag">'+esc(x.skillCost||'—')+' ОЗ</span></div><div class="ash-description"><span class="ash-label">Описание эффекта</span><div class="db-entry-body">'+plainParagraphs(x.skillDescription||'Описание эффекта не указано.').map(p=>'<p>'+esc(p)+'</p>').join('')+'</div><span class="db-tag">'+esc(x.skillSource||x.source||'Источник не указан')+(x.skillPage?' · стр. '+esc(x.skillPage):'')+'</span></div></div>';
     }else if(kind==='spirit'){
      const b=spiritBody(x).replace(/^Прах духов\s*\([^)]+\)\s*/,'');
      const cost=(String(x.body||'').match(/Прах духов\s*\([^)]+\)/)||[])[0]||'Прах духов';
-     body='<div class="spirit-detail"><span class="db-tag">'+esc(cost)+'</span><div class="db-entry-body">'+plainParagraphs(b).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div></div>';
+     headerDetail=cost;body='<div class="spirit-detail"><div class="db-entry-body">'+plainParagraphs(b).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div></div>';
     }else if(kind==='subclass'){
      const t=String(x.body||'').replace(/^Подклассы\s*\n/i,'');
      body='<div class="subclass-class">'+esc(x.className||'Класс не указан')+' · Подкласс</div><div class="subclass-text">'+plainParagraphs(t).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
@@ -45,14 +45,16 @@
      const raw=String(x.body||'').replace(/^<p>|<\/p>$/g,'').replace(/<b>(.*?)<\/b>/g,'**$1**');
      body='<div class="race-detail"><div class="race-detail-heading"><div class="race-detail-title">'+esc(x.title)+'</div><span class="race-page">Книга игрока · стр. '+esc(x.page||'—')+'</span></div><div class="race-detail-text">'+plainParagraphs(raw).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')+'</div>'+(x.image?'<img class="race-illustration" src="'+esc(x.image)+'" alt="Иллюстрация: '+esc(x.title)+'">':'')+'</div>';
     }else{
-     body='<div class="db-entry-body">'+plainParagraphs(x.body||'Описание отсутствует.').map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
+     let description=String(x.body||'Описание отсутствует.').trim();
+     if(kind==='weaponry'||kind==='artifact'){const parts=description.split(/\r?\n/);headerDetail=(parts.shift()||'').trim();description=parts.join('\n').trim();}
+     body='<div class="db-entry-body">'+plainParagraphs(description).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
     }
     let add='';
     if(kind==='weaponry')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="weaponry" data-catalog-index="'+ix+'">＋ Добавить оружие персонажу</button><button class="btn secondary" data-catalog-action="weapon-skill" data-catalog-index="'+ix+'">＋ Добавить навык в оружейные навыки</button></div>';
     else if(kind==='artifact')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="artifact" data-catalog-index="'+ix+'">＋ Добавить артефакт персонажу</button></div>';
     else if(kind==='ash')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="ash" data-catalog-index="'+ix+'">＋ Добавить пепел и навык персонажу</button><button class="btn secondary" data-catalog-action="ash-skill" data-catalog-index="'+ix+'">＋ Только навык в оружейные навыки</button></div>';
     else if(kind==='spirit')add='<div class="catalog-actions"><button class="btn add-to-sheet" data-catalog-action="add" data-catalog-kind="spirit" data-catalog-index="'+ix+'">＋ Добавить прах персонажу</button></div>';
-    return '<details class="db-entry '+(kind==='subclass'?'db-subclass-entry':kind==='race'?'db-race-entry':'')+'"><summary><div><div class="db-entry-title">'+esc(title(x))+'</div><div class="db-entry-meta"><span class="db-tag">'+esc(x.category||'')+'</span><span class="db-tag">'+esc(x.source||'')+(x.page?' · стр. '+esc(x.page):'')+'</span></div></div></summary>'+body+add+'</details>';
+    return '<details class="db-entry '+(kind==='subclass'?'db-subclass-entry':kind==='race'?'db-race-entry':'')+'"><summary><div><div class="db-entry-title">'+esc(title(x))+'</div><div class="db-entry-meta">'+(headerDetail?'<span class="db-tag db-entry-kind">'+esc(headerDetail)+'</span>':'')+(x.category?'<span class="db-tag">'+esc(x.category)+'</span>':'')+(x.source?'<span class="db-tag">'+esc(x.source)+(x.page?' · стр. '+esc(x.page):'')+'</span>':'')+'</div></div></summary>'+body+add+'</details>';
    }).join('');
    results.querySelectorAll('[data-catalog-action]').forEach(button=>{
     if(button.dataset.bound)return;button.dataset.bound='1';
