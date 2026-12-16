@@ -50,6 +50,16 @@
   ';
   document.head.appendChild(style);
   const compact=document.createElement('style');compact.id='eldenbeta-v27-combat-compact';compact.textContent="\n   #combatAbilitiesList.combat-abilities-panel{margin-top:16px;padding-top:13px;border-top:1px solid #8d754b55}\n   #combatAbilitiesList .combat-abilities-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}\n   #combatAbilitiesList .combat-abilities-heading h4{margin:0;font-size:14px;color:var(--gold2)}\n   #combatAbilitiesList .combat-abilities-heading>span{font-size:10px;color:var(--muted)}\n   #combatAbilityRows .lss-combat-card{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px;margin:7px 0;padding:9px 10px;border-radius:8px;cursor:pointer;min-width:0}\n   #combatAbilityRows .combat-card-main{flex:0 1 auto;min-width:0;max-width:100%}\n   #combatAbilityRows .combat-card-main .lss-spell-title{font-size:13px}\n   #combatAbilityRows .combat-card-main .lss-spell-sub{font-size:9px;overflow-wrap:anywhere}\n   #combatAbilityRows .combat-card-controls{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:0 1 auto;flex-wrap:wrap;max-width:100%;min-width:0}\n   #combatAbilityRows .combat-payment-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid #75613c66;border-radius:7px;background:#100e0a66}\n   #combatAbilityRows .combat-payment-switch button{min-height:27px;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}\n   #combatAbilityRows .combat-payment-switch button.is-active.is-battle{border-color:#a98a4d;background:#5b4724;color:#f4dfae}\n   #combatAbilityRows .combat-payment-switch button.is-active.is-spell{border-color:#718b9a;background:#263e4b;color:#d7edf7}\n   #combatAbilityRows .combat-cost-edit{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:10px;white-space:nowrap}\n   #combatAbilityRows .combat-cost-edit input{width:48px;min-width:48px;height:28px;padding:3px 5px;text-align:center;font-size:12px}\n   #combatAbilityRows .combat-cost-fixed{font-size:10px;color:var(--gold2);white-space:nowrap}\n   #combatAbilityRows .lss-spell-cast{width:30px!important;min-width:30px!important;height:30px!important;max-width:30px;font-size:14px}\n   #combatAbilityRows .lss-combat-remove{width:25px;height:25px;border:1px solid #8b5146;border-radius:6px;background:#38211d;color:#e8b7a9;line-height:1;cursor:pointer}\n   @media(max-width:760px){#combatAbilityRows .lss-combat-card{align-items:flex-start;flex-direction:column;flex-wrap:nowrap;gap:8px;padding:10px}#combatAbilityRows .combat-card-main{width:100%;max-width:100%}#combatAbilityRows .combat-card-controls{max-width:100%;width:100%;justify-content:flex-start;gap:6px}#combatAbilityRows .combat-payment-switch button{padding:5px 8px}#combatAbilityRows .combat-cost-fixed{font-size:11px}}\n";document.head.appendChild(compact);
+  const ashDescriptionStyle=document.createElement('style');
+  ashDescriptionStyle.id='eldenbeta-v27-ash-description-mobile';
+  ashDescriptionStyle.textContent=[
+   '@media(max-width:700px){',
+   '#combatAbilityInfoModal[data-ash-description="true"] .lss-spell-modal-description{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:11px 0 0;font:14px/1.58 Georgia,serif;color:var(--text);text-align:left!important;text-align-last:auto!important;white-space:normal!important;overflow:visible;overflow-wrap:break-word;word-break:normal;word-spacing:normal;letter-spacing:normal;-webkit-hyphens:none;hyphens:none}',
+   '#combatAbilityInfoModal[data-ash-description="true"] .lss-spell-modal-description p{display:block;margin:0 0 10px;padding:0;font:inherit;text-align:left!important;text-align-last:auto!important;white-space:normal!important;overflow-wrap:break-word;word-break:normal;word-spacing:normal;letter-spacing:normal}',
+   '#combatAbilityInfoModal[data-ash-description="true"] .lss-spell-modal-description p:last-child{margin-bottom:0}',
+   '}'
+  ].join('');
+  document.head.appendChild(ashDescriptionStyle);
  }
  function ensureCombatPanel(){
    const tab=$('tab-spells');if(!tab)return null;
@@ -132,7 +142,19 @@
   modal.querySelector('#combatAbilityModalTitle').textContent=a.name||'Навык оружия';
   const facts=[['Стоимость',a.cost===null||a.cost===''?'Не указана':Math.max(0,Number(a.cost)||0)+' очк.'],['Оплата',a.resourceType==='spellPoints'?'Обычные очки заклинаний':'Боевые очки заклинаний'],['Сродство',a.affinity||'—'],['Совместимость',a.compatible||'—']];
   modal.querySelector('.lss-spell-modal-facts').innerHTML=facts.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
-  const desc=modal.querySelector('.lss-spell-modal-description');desc.textContent=a.description||'Описание для этой способности пока не добавлено.';desc.style.whiteSpace='pre-line';
+  const desc=modal.querySelector('.lss-spell-modal-description');
+  modal.dataset.ashDescription=ash?'true':'false';
+  const descriptionText=String(a.description||'Описание для этой способности пока не добавлено.').replace(/\r\n?/g,'\n').trim();
+  if(ash&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
+   const paragraphs=descriptionText.split(/\n[ \t]*\n+/)
+    .map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').replace(/[ \t]{2,}/g,' ').trim())
+    .filter(Boolean);
+   desc.innerHTML=paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('');
+   desc.style.whiteSpace='normal';
+  }else{
+   desc.textContent=descriptionText;
+   desc.style.whiteSpace='pre-line';
+  }
   modal.classList.add('is-open');document.body.classList.add('lss-spell-modal-open');modal.querySelector('.lss-spell-modal-close').focus();
  }
  function closeCombatAbilityPopup(){const modal=$('combatAbilityInfoModal');if(!modal)return;modal.classList.remove('is-open');if(!$('lssSpellInfoModal')?.classList.contains('is-open'))document.body.classList.remove('lss-spell-modal-open')}
