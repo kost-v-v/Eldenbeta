@@ -1216,3 +1216,73 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
   aside .navbtn[data-view="ashes"] {flex:0 0 auto}
   #ashes {min-width:0}
 }
+
+/* Restore the original catalogue card appearance for artifacts only. */
+#artifactResults .db-entry{
+  min-width:0!important;
+  border:1px solid rgba(173,139,82,.28)!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(37,32,24,.96),rgba(21,19,16,.98))!important;
+  overflow:hidden!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.13)!important;
+}
+#artifactResults .db-entry[open]{border-color:rgba(202,162,91,.55)!important}
+#artifactResults .db-entry>summary{
+  list-style:none!important;
+  cursor:pointer!important;
+  padding:14px 16px!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:12px!important;
+  background:transparent!important;
+}
+#artifactResults .db-entry>summary::-webkit-details-marker{display:none!important}
+#artifactResults .db-entry>summary:after{
+  content:'＋'!important;
+  margin-left:auto!important;
+  color:#c6a66c!important;
+  font-size:17px!important;
+  line-height:1!important;
+}
+#artifactResults .db-entry[open]>summary:after{content:'−'!important}
+#artifactResults .db-entry .db-entry-title{
+  font-family:Georgia,serif!important;
+  font-weight:700!important;
+  color:#f0e6d3!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+}
+#artifactResults .db-entry .db-entry-meta{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+  margin-top:7px!important;
+}
+#artifactResults .db-entry .db-tag,
+#artifactResults .db-entry .db-entry-kind{
+  font-size:10px!important;
+  font-weight:400!important;
+  line-height:1.4!important;
+  padding:3px 7px!important;
+  border-radius:4px!important;
+  background:rgba(190,151,84,.12)!important;
+  border:1px solid rgba(190,151,84,.22)!important;
+  color:#c9ad79!important;
+}
+#artifactResults .db-entry .db-entry-body{
+  border-top:1px solid rgba(173,139,82,.2)!important;
+  padding:14px 16px 17px!important;
+  color:#d5cbb9!important;
+  font-size:13px!important;
+  line-height:1.72!important;
+  white-space:normal!important;
+}
+#artifactResults .db-entry .db-entry-body p{
+  margin:0 0 10px!important;
+  font-size:13px!important;
+  line-height:1.72!important;
+}
+#artifactResults .db-entry .db-entry-body p:last-child{margin-bottom:0!important}
+@media(max-width:520px){
+  #artifactResults .db-entry>summary{padding:12px!important}
+}
