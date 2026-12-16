@@ -1286,3 +1286,65 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 @media(max-width:520px){
   #artifactResults .db-entry>summary{padding:12px!important}
 }
+
+
+/* v54: restore the original full-width weapon catalogue cards and contain artifact text.
+   Scoped to the public catalogues only; character-sheet styles are intentionally untouched. */
+#weaponryResults{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+  min-width:0;
+}
+#weaponryResults>.db-entry{
+  width:100%;
+  min-width:0;
+  margin:0 0 10px;
+  border-radius:4px;
+  background:linear-gradient(145deg,#211d16,#14120f);
+  border:1px solid rgba(173,139,82,.3);
+  box-shadow:none;
+}
+#weaponryResults>.db-entry>summary{
+  padding:12px 14px;
+  align-items:flex-start;
+}
+#weaponryResults>.db-entry .db-entry-body{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-align:left!important;
+  text-align-last:auto!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  line-height:1.68;
+}
+#artifactResults>.db-entry{
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+#artifactResults>.db-entry .db-entry-body,
+#artifactResults>.db-entry .db-entry-body p{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  text-align:left!important;
+  text-align-last:auto!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+}
+#artifactResults>.db-entry .db-entry-body{
+  overflow:hidden;
+  line-height:1.68;
+}
