@@ -110,6 +110,7 @@
   if(!item)return;
   const modal=ensureModal();
   modal.dataset.itemIndex=String(index);
+  modal.dataset.itemCatalogType=item.catalogType||'custom';
   modal.querySelector('#inventoryItemModalTitle').textContent=item.name||'Без названия';
   modal.querySelector('.lss-spell-modal-facts').innerHTML=itemFacts(item).map(([label,value])=>'<div><small>'+escHtml(label)+'</small><b>'+escHtml(value)+'</b></div>').join('');
   const description=modal.querySelector('.lss-spell-modal-description');
