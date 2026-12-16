@@ -31,8 +31,8 @@
   terms.forEach(term=>{
    const rolls=Array.from({length:term.count},()=>1+Math.floor(Math.random()*term.die));
    let kept=rolls.slice(),label='';
-   if(term.die===20&&term.count===1&&mode!=='normal'){
-    const pair=[rolls[0],1+Math.floor(Math.random()*20)],chosen=mode==='advantage'?Math.max(...pair):Math.min(...pair);
+   if(term.die===20&&(term.count===1||term.count===2)&&mode!=='normal'){
+    const pair=term.count===2?rolls:[rolls[0],1+Math.floor(Math.random()*20)],chosen=mode==='advantage'?Math.max(...pair):Math.min(...pair);
     label=' ('+pair.join(', ')+') → '+chosen+' · '+modeLabels[mode].toLowerCase();kept=[chosen];
    }
    const subtotal=kept.reduce((a,b)=>a+b,0)*term.sign;total+=subtotal;
