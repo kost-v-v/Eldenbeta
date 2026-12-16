@@ -89,8 +89,32 @@
  }
  function boot(){
   datasets=Object.fromEntries(keys.map(k=>[k,loadData(k)]));
-  keys.forEach(k=>{const root=document.getElementById(k+'Index');if(root){try{renderRoot(root)}catch(e){console.error('Catalogue render failed:',k,e);const out=document.getElementById(k+'Results');if(out)out.innerHTML='<div class="db-empty">Ошибка загрузки каталога.</div>'}}});
+  keys.forEach(k=>{
+   const root=document.getElementById(k+'Index');
+   if(!root)return;
+   try{
+    renderRoot(root);
+   }catch(e){
+    console.error('Catalogue render failed:',k,e);
+    const out=document.getElementById(k+'Results');
+    if(out)out.innerHTML='<div class="db-empty">Не удалось загрузить раздел. Обнови страницу; подробности доступны в консоли.</div>';
+   }
+  });
   renderSpellbook();
+  const backgroundList=document.getElementById('backgroundPageList');
+  if(backgroundList&&!backgroundList.dataset.filtersReady){
+   backgroundList.dataset.filtersReady='1';
+   document.querySelectorAll('[data-background-filter]').forEach(button=>{
+    button.addEventListener('click',()=>{
+     const group=button.dataset.backgroundFilter;
+     document.querySelectorAll('[data-background-filter]').forEach(item=>item.classList.toggle('active',item===button));
+     backgroundList.querySelectorAll('.background-page').forEach(page=>{
+      const kind=page.dataset.backgroundKind||'background';
+      page.hidden=!(group==='all'||kind===group);
+     });
+    });
+   });
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
