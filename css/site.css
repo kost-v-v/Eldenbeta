@@ -1283,3 +1283,63 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     padding:12px 2px 4px;
   }
 }
+
+
+/* v58: make mobile catalogue descriptions use the exact reading typography
+   of the character-sheet Ash detail popup (14px Georgia, 1.58 line-height,
+   left alignment, natural paragraphs). Desktop is deliberately untouched. */
+@media(max-width:700px){
+  #weaponryResults > .db-entry > .db-entry-body,
+  #artifactResults > .db-entry > .db-entry-body,
+  #ashResults .ash-description > .db-entry-body{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:11px 15px 15px!important;
+    color:var(--text,#d5cbb9)!important;
+    font:14px/1.58 Georgia,serif!important;
+    text-align:left!important;
+    text-align-last:auto!important;
+    text-justify:auto!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+    -webkit-hyphens:none!important;
+    hyphens:none!important;
+  }
+
+  #weaponryResults > .db-entry > .db-entry-body p,
+  #artifactResults > .db-entry > .db-entry-body p,
+  #ashResults .ash-description > .db-entry-body p{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0 0 9px!important;
+    padding:0!important;
+    font:inherit!important;
+    text-align:left!important;
+    text-align-last:auto!important;
+    text-justify:auto!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+    -webkit-hyphens:none!important;
+    hyphens:none!important;
+  }
+
+  #weaponryResults > .db-entry > .db-entry-body p:last-child,
+  #artifactResults > .db-entry > .db-entry-body p:last-child,
+  #ashResults .ash-description > .db-entry-body p:last-child{
+    margin-bottom:0!important;
+  }
+}
