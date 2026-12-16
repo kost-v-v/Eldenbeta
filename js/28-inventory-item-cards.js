@@ -119,9 +119,9 @@
   /* On phones, render weapon/artifact descriptions with the same paragraph
      formatter used by the spell grimoire. Desktop keeps its original plain-text flow. */
   if((item.catalogType==='weaponry'||item.catalogType==='artifact')&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
-   const paragraphs=String(descriptionText).replace(/\\r\\n?/g,'\\n').trim()
-    .split(/\\n[ \\t]*\\n+/)
-    .map(p=>p.replace(/[ \\t]*\\n[ \\t]*/g,' ').trim())
+   const paragraphs=String(descriptionText).replace(/\r\n?/g,'\n').trim()
+    .split(/\n[ \t]*\n+/)
+    .map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim())
     .filter(Boolean);
    description.innerHTML=paragraphs.map(p=>'<p>'+escHtml(p)+'</p>').join('');
    description.style.whiteSpace='normal';
