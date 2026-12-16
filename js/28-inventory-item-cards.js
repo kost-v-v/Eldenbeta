@@ -3,6 +3,8 @@
  const $=id=>document.getElementById(id);
  const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const catalogLabels={weaponry:'Оружие',artifact:'Артефакт',ash:'Пепел войны',spirit:'Прах духов'};
+ const inventoryFilters=[['all','Все'],['weaponry','Вооружение'],['artifact','Артефакты'],['ash','Пеплы войны'],['spirit','Прахи духов'],['custom','Добавлено игроком']];
+ const inventoryFilterOf=item=>['weaponry','artifact','ash','spirit'].includes(item?.catalogType)?item.catalogType:'custom';
  function itemFacts(item){
   const category=item.category||catalogLabels[item.catalogType]||'Предмет';
   const qty=Math.max(0,Number(item.qty)||0);
@@ -71,13 +73,17 @@
   if(!root||!c)return;
   ensureCatalogSearch(root);
   const items=Array.isArray(c.items)?c.items:[];
-  root.innerHTML=items.length?'<div class="personal-catalog-items inventory-card-list">'+items.map((item,i)=>{
-   const category=item.category||catalogLabels[item.catalogType]||'Предмет';
+  const active=root.dataset.inventoryFilter||'all';
+  const counts=Object.fromEntries(inventoryFilters.map(([key])=>[key,key==='all'?items.length:items.filter(item=>inventoryFilterOf(item)===key).length]));
+  const visible=active==='all'?items:items.filter(item=>inventoryFilterOf(item)===active);
+  const filters='<div class="inventory-category-filters" role="group" aria-label="Фильтр снаряжения">'+inventoryFilters.map(([key,label])=>'<button type="button" class="inventory-category-filter'+(active===key?' is-active':'')+'" data-inventory-filter="'+key+'" aria-pressed="'+(active===key)+'">'+label+' <span>'+counts[key]+'</span></button>').join('')+'</div>';
+  root.innerHTML=filters+(visible.length?'<div class="personal-catalog-items inventory-card-list">'+visible.map(item=>{const i=items.indexOf(item);
+   const category=item.category||catalogLabels[item.catalogType]||'Личный предмет';
    const qty=Math.max(0,Number(item.qty)||0);
    const source=item.source||'Личный предмет';
    const tags=[category,'Количество: '+qty].filter(Boolean);
    return '<article class="lss-spell-card inventory-item-card" data-inventory-open="'+i+'" tabindex="0" role="button" aria-label="Открыть предмет '+escHtml(item.name||'Без названия')+'"><div class="lss-spell-main inventory-item-main"><div class="lss-spell-title">'+escHtml(item.name||'Без названия')+'</div><div class="lss-spell-sub">'+escHtml(source)+'</div><div class="inventory-item-tags">'+tags.map(t=>'<span>'+escHtml(t)+'</span>').join('')+'</div></div><div class="inventory-item-actions"><button class="btn secondary" type="button" data-inventory-transfer="'+i+'">В общее</button><button class="btn danger" type="button" data-inventory-remove="'+i+'" aria-label="Удалить предмет">×</button></div></article>';
-  }).join('')+'</div>':'<p class="muted">Личный инвентарь пуст.</p>';
+  }).join('')+'</div>':'<p class="muted inventory-filter-empty">'+(items.length?'В этой категории пока нет предметов.':'Личный инвентарь пуст.')+'</p>');
   bindListEvents(root);
  }
  function ensureModal(){
@@ -123,6 +129,8 @@
   if(root.dataset.inventoryCardsBound)return;
   root.dataset.inventoryCardsBound='1';
   root.addEventListener('click',e=>{
+   const filter=e.target.closest('[data-inventory-filter]');
+   if(filter){e.preventDefault();e.stopPropagation();root.dataset.inventoryFilter=filter.dataset.inventoryFilter;renderInventoryCards();return}
    const transfer=e.target.closest('[data-inventory-transfer]');
    if(transfer){e.preventDefault();e.stopPropagation();window.toShared?.(Number(transfer.dataset.inventoryTransfer));return}
    const remove=e.target.closest('[data-inventory-remove]');
@@ -140,6 +148,11 @@
   const style=document.createElement('style');style.id='eldenbeta-inventory-card-styles';
   style.textContent=`
    #personalList .inventory-card-list{display:grid;grid-template-columns:1fr;gap:7px}
+    #personalList .inventory-category-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+    #personalList .inventory-category-filter{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #75613c66;border-radius:6px;background:#ffffff05;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+    #personalList .inventory-category-filter span{font-size:9px;opacity:.75}
+    #personalList .inventory-category-filter.is-active{border-color:var(--gold2);background:#b18b4b22;color:var(--gold2)}
+    #personalList .inventory-filter-empty{padding:8px 2px;font-size:12px}
    #personalList .inventory-item-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center;gap:12px;margin:0;padding:10px 12px;min-width:0}
    #personalList .inventory-item-main{grid-column:1!important;grid-row:1!important;min-width:0;flex:1}
    #personalList .inventory-item-main .lss-spell-title{font-size:13px;overflow-wrap:anywhere}
