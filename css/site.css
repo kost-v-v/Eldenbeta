@@ -1188,222 +1188,57 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     line-height:1.68;
   }
 }
-/* v53: mobile text flow for weapon and artifact catalogue descriptions. */
-@media (max-width: 700px) {
-  #weaponryResults .db-entry-body,
-  #artifactResults .db-entry-body,
-  #weaponryResults .db-entry-body p,
-  #artifactResults .db-entry-body p {
-    display:block;
-    width:100%;
-    max-width:100%;
-    min-width:0;
-    text-align:left!important;
-    text-align-last:auto!important;
-    text-justify:auto!important;
-    white-space:normal!important;
-    word-spacing:normal!important;
-    letter-spacing:normal!important;
-    word-break:normal!important;
-    overflow-wrap:break-word!important;
-    hyphens:manual!important;
-    line-height:1.65!important;
-  }
-  #weaponryResults .db-entry-body p,
-  #artifactResults .db-entry-body p {margin:0 0 10px!important}
-  #weaponryResults .db-entry-body p:last-child,
-  #artifactResults .db-entry-body p:last-child {margin-bottom:0!important}
-  aside .navbtn[data-view="ashes"] {flex:0 0 auto}
-  #ashes {min-width:0}
-}
+/* v56: phone-only description layout for weapon and artifact cards.
+   Match the grimoire: natural left alignment, normal word spacing, clear paragraphs. */
+@media(max-width:700px){
+  aside .navbtn[data-view="ashes"]{flex:0 0 auto}
+  #ashes{min-width:0}
 
-/* Restore the original catalogue card appearance for artifacts only. */
-#artifactResults .db-entry{
-  min-width:0!important;
-  border:1px solid rgba(173,139,82,.28)!important;
-  border-radius:10px!important;
-  background:linear-gradient(180deg,rgba(37,32,24,.96),rgba(21,19,16,.98))!important;
-  overflow:hidden!important;
-  box-shadow:0 3px 12px rgba(0,0,0,.13)!important;
-}
-#artifactResults .db-entry[open]{border-color:rgba(202,162,91,.55)!important}
-#artifactResults .db-entry>summary{
-  list-style:none!important;
-  cursor:pointer!important;
-  padding:14px 16px!important;
-  display:flex!important;
-  align-items:flex-start!important;
-  gap:12px!important;
-  background:transparent!important;
-}
-#artifactResults .db-entry>summary::-webkit-details-marker{display:none!important}
-#artifactResults .db-entry>summary:after{
-  content:'＋'!important;
-  margin-left:auto!important;
-  color:#c6a66c!important;
-  font-size:17px!important;
-  line-height:1!important;
-}
-#artifactResults .db-entry[open]>summary:after{content:'−'!important}
-#artifactResults .db-entry .db-entry-title{
-  font-family:Georgia,serif!important;
-  font-weight:700!important;
-  color:#f0e6d3!important;
-  font-size:15px!important;
-  line-height:1.35!important;
-}
-#artifactResults .db-entry .db-entry-meta{
-  display:flex!important;
-  flex-wrap:wrap!important;
-  gap:6px!important;
-  margin-top:7px!important;
-}
-#artifactResults .db-entry .db-tag,
-#artifactResults .db-entry .db-entry-kind{
-  font-size:10px!important;
-  font-weight:400!important;
-  line-height:1.4!important;
-  padding:3px 7px!important;
-  border-radius:4px!important;
-  background:rgba(190,151,84,.12)!important;
-  border:1px solid rgba(190,151,84,.22)!important;
-  color:#c9ad79!important;
-}
-#artifactResults .db-entry .db-entry-body{
-  border-top:1px solid rgba(173,139,82,.2)!important;
-  padding:14px 16px 17px!important;
-  color:#d5cbb9!important;
-  font-size:13px!important;
-  line-height:1.72!important;
-  white-space:normal!important;
-}
-#artifactResults .db-entry .db-entry-body p{
-  margin:0 0 10px!important;
-  font-size:13px!important;
-  line-height:1.72!important;
-}
-#artifactResults .db-entry .db-entry-body p:last-child{margin-bottom:0!important}
-@media(max-width:520px){
-  #artifactResults .db-entry>summary{padding:12px!important}
-}
-
-
-/* Weapon catalogue uses its original db-entry styling; text typography remains normalized above. */
-#artifactResults>.db-entry{
-  min-width:0;
-  max-width:100%;
-  overflow:hidden;
-}
-#artifactResults>.db-entry .db-entry-body,
-#artifactResults>.db-entry .db-entry-body p{
-  display:block;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  box-sizing:border-box;
-  white-space:normal!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-  text-align:left!important;
-  text-align-last:auto!important;
-  word-spacing:normal!important;
-  letter-spacing:normal!important;
-}
-#artifactResults>.db-entry .db-entry-body{
-  overflow:hidden;
-  line-height:1.68;
-}
-
-/* v54: readable mobile typography for every weapon and artifact reference card. */
-@media (max-width:700px) {
-  #weaponryResults > .db-entry,
-  #artifactResults > .db-entry {
-    min-width:0;
-    max-width:100%;
-    overflow:hidden;
-  }
-  #weaponryResults > .db-entry .db-entry-body,
-  #artifactResults > .db-entry .db-entry-body,
-  #weaponryResults > .db-entry .db-entry-body p,
-  #artifactResults > .db-entry .db-entry-body p {
+  #weaponryResults > .db-entry > .db-entry-body,
+  #artifactResults > .db-entry > .db-entry-body{
     display:block;
     box-sizing:border-box;
     width:100%;
     max-width:100%;
     min-width:0;
+    padding:14px 16px 16px!important;
+    color:#d5cbb9!important;
+    font-family:Georgia,serif!important;
+    font-size:13px!important;
+    font-weight:400!important;
+    line-height:1.65!important;
+    text-align:left!important;
+    text-align-last:auto!important;
+    text-justify:auto!important;
     white-space:normal!important;
-    text-align:justify!important;
-    text-align-last:left!important;
-    text-justify:inter-word;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
     word-spacing:normal!important;
     letter-spacing:normal!important;
-    word-break:normal!important;
-    overflow-wrap:break-word!important;
-    hyphens:auto!important;
-    line-height:1.68!important;
   }
-  #weaponryResults > .db-entry .db-entry-body,
-  #artifactResults > .db-entry .db-entry-body {
-    padding:12px 14px 15px!important;
-  }
-  #weaponryResults > .db-entry .db-entry-body p,
-  #artifactResults > .db-entry .db-entry-body p {
-    margin:0 0 10px!important;
-  }
-  #weaponryResults > .db-entry .db-entry-body p:last-child,
-  #artifactResults > .db-entry .db-entry-body p:last-child {
-    margin-bottom:0!important;
-  }
-}
-
-
-/* v55: match the proven Ashes/Grimoire paragraph rhythm in weapon and artifact cards.
-   Scope is limited to their catalogue descriptions and their detail modal in the character sheet. */
-#weaponryResults > .db-entry > .db-entry-body,
-#artifactResults > .db-entry > .db-entry-body,
-#weaponryResults > .db-entry > .db-entry-body p,
-#artifactResults > .db-entry > .db-entry-body p,
-#inventoryItemInfoModal[data-item-catalog-type="weaponry"] .lss-spell-modal-description,
-#inventoryItemInfoModal[data-item-catalog-type="artifact"] .lss-spell-modal-description {
-  text-align:justify!important;
-  text-align-last:left!important;
-  text-justify:inter-word!important;
-  word-spacing:normal!important;
-  letter-spacing:normal!important;
-  white-space:pre-line;
-  overflow-wrap:break-word!important;
-  word-break:normal!important;
-  -webkit-hyphens:auto!important;
-  hyphens:auto!important;
-  line-height:1.72!important;
-}
-#weaponryResults > .db-entry > .db-entry-body p,
-#artifactResults > .db-entry > .db-entry-body p {
-  white-space:normal!important;
-  margin:0 0 10px!important;
-}
-#weaponryResults > .db-entry > .db-entry-body p:last-child,
-#artifactResults > .db-entry > .db-entry-body p:last-child {
-  margin-bottom:0!important;
-}
-#inventoryItemInfoModal[data-item-catalog-type="weaponry"] .lss-spell-modal-description,
-#inventoryItemInfoModal[data-item-catalog-type="artifact"] .lss-spell-modal-description {
-  white-space:pre-line!important;
-  overflow-wrap:anywhere!important;
-  padding:12px 2px 4px;
-}
-@media(max-width:700px) {
-  #weaponryResults > .db-entry > .db-entry-body,
-  #artifactResults > .db-entry > .db-entry-body {
-    padding:14px 16px 16px!important;
-  }
-  #weaponryResults > .db-entry > .db-entry-body,
-  #artifactResults > .db-entry > .db-entry-body,
   #weaponryResults > .db-entry > .db-entry-body p,
-  #artifactResults > .db-entry > .db-entry-body p,
-  #inventoryItemInfoModal[data-item-catalog-type="weaponry"] .lss-spell-modal-description,
-  #inventoryItemInfoModal[data-item-catalog-type="artifact"] .lss-spell-modal-description {
-    font-size:14px!important;
-    line-height:1.75!important;
+  #artifactResults > .db-entry > .db-entry-body p{
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    margin:0 0 10px!important;
+    padding:0!important;
+    font-family:Georgia,serif!important;
+    font-size:13px!important;
+    font-weight:400!important;
+    line-height:1.65!important;
+    text-align:left!important;
+    text-align-last:auto!important;
+    text-justify:auto!important;
+    white-space:normal!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+  }
+  #weaponryResults > .db-entry > .db-entry-body p:last-child,
+  #artifactResults > .db-entry > .db-entry-body p:last-child{
+    margin-bottom:0!important;
   }
 }
