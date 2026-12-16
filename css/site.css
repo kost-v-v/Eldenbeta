@@ -145,6 +145,7 @@ main{min-width:0;width:100%;padding:22px clamp(18px,2vw,34px)}
 .db-entry-title{font-weight:700;color:#f0e6d3;font-size:15px;line-height:1.35;flex:1}
 .db-entry-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .db-tag{font-size:10px;line-height:1.4;padding:3px 7px;border-radius:4px;background:rgba(190,151,84,.12);border:1px solid rgba(190,151,84,.22);color:#c9ad79}
+.db-entry-meta .db-entry-kind{font-size:11px;font-weight:700;color:#e3c98f;background:rgba(190,151,84,.18);border-color:rgba(210,174,105,.38)}
 .db-entry-body{border-top:1px solid rgba(173,139,82,.2);padding:14px 16px 17px;color:#d5cbb9;font-size:13px;line-height:1.65;white-space:pre-line}
 .db-entry-body p{margin:0 0 10px}.db-entry-body p:last-child{margin-bottom:0}
 .db-empty{grid-column:1/-1;padding:30px;text-align:center;color:#a99e8c;border:1px dashed #54452f;border-radius:10px}
