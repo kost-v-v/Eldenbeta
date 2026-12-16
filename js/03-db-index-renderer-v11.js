@@ -67,10 +67,8 @@
     });
    });
   };
-  if(!['weaponry','artifact'].includes(kind)){
-   if(!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',render)}
-   if(!sort.dataset.catalogBound){sort.dataset.catalogBound='1';sort.addEventListener('change',render)}
-  }
+  if(!search.dataset.catalogBound){search.dataset.catalogBound='1';search.addEventListener('input',render)}
+  if(!sort.dataset.catalogBound){sort.dataset.catalogBound='1';sort.addEventListener('change',render)}
   render();
  }
  function renderSpellbook(){
