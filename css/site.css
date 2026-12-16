@@ -1009,3 +1009,13 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     line-height: 1.75;
   }
 }
+
+
+/* Map: preserve the original image pixels while zooming and keep marker controls usable on touch screens. */
+#mapFrame{touch-action:none;overscroll-behavior:contain}
+#mapInner{width:max-content;height:max-content}
+#worldMapImage{display:block;max-width:none!important;width:auto!important;height:auto!important;image-rendering:auto;transform:translateZ(0)}
+#mapPins{position:absolute;inset:0;pointer-events:none}
+#mapPins .map-pin{pointer-events:auto;transform:translate(-50%,-50%);touch-action:manipulation}
+#mapAddMarker.active{background:linear-gradient(#6b542d,#332615);border-color:#d4b56c;color:#fff0c2}
+@media(max-width:700px){#mapAddMarker{min-height:40px}}
