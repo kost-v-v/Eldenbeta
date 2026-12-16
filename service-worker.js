@@ -43,10 +43,13 @@ self.addEventListener('fetch',event=>{
  }
  if(!STATIC_FILE.test(url.pathname))return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);
-  const update=fetch(request).then(response=>{if(response&&response.ok&&response.type==='basic')cache.put(request,response.clone());return response;}).catch(()=>null);
-  if(cached){event.waitUntil(update);return cached;}
-  const response=await update;
-  return response||new Response('',{status:504,statusText:'Offline'});
+  const cache=await caches.open(CACHE_NAME);
+  try{
+   const response=await fetch(request);
+   if(response&&response.ok&&response.type==='basic')await cache.put(request,response.clone());
+   return response;
+  }catch(_){
+   return await cache.match(request)||new Response('',{status:504,statusText:'Offline'});
+  }
  })());
 });
