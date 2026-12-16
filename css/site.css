@@ -1019,3 +1019,27 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 #mapPins .map-pin{pointer-events:auto;transform:translate(-50%,-50%);touch-action:manipulation}
 #mapAddMarker.active{background:linear-gradient(#6b542d,#332615);border-color:#d4b56c;color:#fff0c2}
 @media(max-width:700px){#mapAddMarker{min-height:40px}}
+
+
+/* Grimoire: add comfortable inner spacing around spell properties and description text. */
+#spellCatalog .spell-db-entry>summary{
+ padding:16px 20px!important;
+}
+#spellCatalog .spell-db-entry>summary>div{
+ min-width:0;
+ padding:0 2px;
+}
+#spellCatalog .spell-db-entry .db-entry-body{
+ padding:17px 21px 19px!important;
+}
+#spellCatalog .spell-db-entry .db-entry-body p{
+ margin:0 0 11px!important;
+}
+#spellCatalog .spell-db-entry .db-entry-body p:last-child{
+ margin-bottom:0!important;
+}
+@media(max-width:520px){
+ #spellCatalog .spell-db-entry>summary{padding:14px 15px!important}
+ #spellCatalog .spell-db-entry>summary>div{padding:0 1px}
+ #spellCatalog .spell-db-entry .db-entry-body{padding:14px 16px 16px!important}
+}
