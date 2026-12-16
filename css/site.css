@@ -1076,6 +1076,33 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 }
 
 
+/* Uniform typography inside catalogue descriptions only; character sheet is untouched. */
+#weaponryResults .db-entry-body,
+#artifactResults .db-entry-body,
+#ashResults .db-entry-body,
+#spiritResults .db-entry-body,
+#weaponryResults .db-entry-body p,
+#artifactResults .db-entry-body p,
+#ashResults .db-entry-body p,
+#spiritResults .db-entry-body p,
+#ashResults .ash-description,
+#ashResults .ash-description p,
+#spiritResults .spirit-detail {
+  font-family:Georgia,serif!important;
+  font-size:13px!important;
+  line-height:1.72!important;
+  font-weight:400!important;
+  letter-spacing:normal!important;
+  word-spacing:normal!important;
+}
+#weaponryResults .db-entry-body p,
+#artifactResults .db-entry-body p,
+#ashResults .db-entry-body p,
+#spiritResults .db-entry-body p {margin:0 0 10px!important}
+#weaponryResults .db-entry-body p:last-child,
+#artifactResults .db-entry-body p:last-child,
+#ashResults .db-entry-body p:last-child,
+#spiritResults .db-entry-body p:last-child {margin-bottom:0!important}
 /* v52: consistent natural text flow in expandable catalogue descriptions.
    Keep the original catalogue card structure; only normalize description typography. */
 .db-entry-body,
