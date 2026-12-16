@@ -1313,3 +1313,45 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
   overflow:hidden;
   line-height:1.68;
 }
+
+/* v54: readable mobile typography for every weapon and artifact reference card. */
+@media (max-width:700px) {
+  #weaponryResults > .db-entry,
+  #artifactResults > .db-entry {
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+  }
+  #weaponryResults > .db-entry .db-entry-body,
+  #artifactResults > .db-entry .db-entry-body,
+  #weaponryResults > .db-entry .db-entry-body p,
+  #artifactResults > .db-entry .db-entry-body p {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    white-space:normal!important;
+    text-align:justify!important;
+    text-align-last:left!important;
+    text-justify:inter-word;
+    word-spacing:normal!important;
+    letter-spacing:normal!important;
+    word-break:normal!important;
+    overflow-wrap:break-word!important;
+    hyphens:auto!important;
+    line-height:1.68!important;
+  }
+  #weaponryResults > .db-entry .db-entry-body,
+  #artifactResults > .db-entry .db-entry-body {
+    padding:12px 14px 15px!important;
+  }
+  #weaponryResults > .db-entry .db-entry-body p,
+  #artifactResults > .db-entry .db-entry-body p {
+    margin:0 0 10px!important;
+  }
+  #weaponryResults > .db-entry .db-entry-body p:last-child,
+  #artifactResults > .db-entry .db-entry-body p:last-child {
+    margin-bottom:0!important;
+  }
+}
