@@ -116,12 +116,12 @@
   const description=modal.querySelector('.lss-spell-modal-description');
   let descriptionText=item.description||'Для этого предмета подробное описание не добавлено.';
   if(item.catalogType==='ash')descriptionText=descriptionText.split(/\r?\n/).filter(line=>!/^\s*(?:Пепел|Сродство|Совместимое\s+оружие|Навык)\s*:/i.test(line)).join('\n').replace(/^\s+|\s+$/g,'').replace(/\n{3,}/g,'\n\n');
-  /* On phones, render weapon/artifact descriptions with the same paragraph
+  /* On phones, render weapon/artifact/Ash descriptions with the same paragraph
      formatter used by the spell grimoire. Desktop keeps its original plain-text flow. */
-  if((item.catalogType==='weaponry'||item.catalogType==='artifact')&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
+  if((item.catalogType==='weaponry'||item.catalogType==='artifact'||item.catalogType==='ash')&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
    const paragraphs=String(descriptionText).replace(/\r\n?/g,'\n').trim()
     .split(/\n[ \t]*\n+/)
-    .map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').trim())
+    .map(p=>p.replace(/[ \t]*\n[ \t]*/g,' ').replace(/[ \t]{2,}/g,' ').trim())
     .filter(Boolean);
    description.innerHTML=paragraphs.map(p=>'<p>'+escHtml(p)+'</p>').join('');
    description.style.whiteSpace='normal';
