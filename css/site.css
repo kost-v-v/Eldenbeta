@@ -1183,3 +1183,38 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     line-height:1.68;
   }
 }
+
+
+/* v53: mobile text flow for weapon and artifact catalogue; preserve card layout and actions. */
+@media (max-width: 700px) {
+  #weaponryResults .catalog-item-content .db-entry-body,
+  #artifactResults .catalog-item-content .db-entry-body,
+  #weaponryResults .catalog-item-content .db-entry-body p,
+  #artifactResults .catalog-item-content .db-entry-body p {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    text-align: left !important;
+    text-align-last: auto !important;
+    text-justify: auto !important;
+    white-space: normal !important;
+    word-spacing: normal !important;
+    letter-spacing: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: manual !important;
+    line-height: 1.65 !important;
+  }
+  #weaponryResults .catalog-item-content .db-entry-body p,
+  #artifactResults .catalog-item-content .db-entry-body p {
+    margin: 0 0 10px !important;
+  }
+  #weaponryResults .catalog-item-content .db-entry-body p:last-child,
+  #artifactResults .catalog-item-content .db-entry-body p:last-child {
+    margin-bottom: 0 !important;
+  }
+  /* Keep the Ashes of War entry reachable in the horizontally scrollable mobile navigation. */
+  aside .navbtn[data-view="ashes"] { flex: 0 0 auto; }
+  #ashes { min-width: 0; }
+}
