@@ -1313,3 +1313,7 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
   overflow:hidden;
   line-height:1.68;
 }
+
+/* Weapon catalogue: keep the filtered-card cover layout for the full list too. */
+#weaponryResults.db-results{grid-template-columns:minmax(0,1fr)!important;align-items:start}
+#weaponryResults>.db-entry{width:100%;min-width:0}
