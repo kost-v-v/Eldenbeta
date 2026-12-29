@@ -99,24 +99,34 @@
       .replace(/\bXP\b/g,'опыта');
   }
   function renderAbilityScores(lines) {
-    let start = lines.findIndex(line => abilityHeader.test(line) || abilityHeaderRu.test(line));
-    if (start < 0) {
-      start = lines.findIndex(line => /^(?:СИЛ|STR)\b/.test(line));
-    }
-    if (start < 0) return {html:'', consumed:new Set()};
-    const values = [];
-    const consumed = new Set([start]);
-    const sameLine = lines[start].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g) || [];
-    values.push(...sameLine);
-    for (let i=start+1; i<lines.length && values.length<6; i++) {
-      const found = lines[i].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g) || [];
-      if (found.length) { values.push(...found); consumed.add(i); }
-      else if (/^(?:ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|DEX|CON|INT|WIS|CHA)$/i.test(lines[i])) consumed.add(i);
-      else if (values.length===0 && !/^\d/.test(lines[i])) break;
-    }
+    // Russian stat blocks list six ability labels first, then six values.
+    // Do not use \\b after Cyrillic: JavaScript word-boundaries are ASCII-centric.
     const labels = ['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'];
-    const html = labels.map((label,i) => '<div class="beast-ability"><b>'+label+'</b><span>'+escHtml(values[i] || '—')+'</span></div>').join('');
-    return {html:'<div class="beast-ability-grid">'+html+'</div>',consumed};
+    const labelRe = /^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)(?:\\s|$)/i;
+    const scoreRe = /^\\d{1,2}\\s*\\([+-]\\d{1,2}\\)$/;
+    let start = lines.findIndex(line => labelRe.test(line));
+    if (start < 0) return {html:'', consumed:new Set()};
+    const consumed = new Set();
+    const values = [];
+    let i = start;
+    // consume label rows and then collect exactly six ability values
+    while (i < lines.length && values.length < 6) {
+      const line = lines[i].trim();
+      if (labelRe.test(line)) { consumed.add(i); i++; continue; }
+      const found = line.match(/\\d{1,2}\\s*\\([+-]\\d{1,2}\\)/g) || [];
+      if (found.length) {
+        values.push(...found);
+        consumed.add(i);
+        i++;
+        continue;
+      }
+      if (values.length === 0 && i - start < 12) { i++; continue; }
+      break;
+    }
+    const html = labels.map((label,index) =>
+      '<div class="beast-ability"><b>'+label+'</b><span>'+escHtml(values[index] || '—')+'</span></div>'
+    ).join('');
+    return {html:'<div class="beast-ability-grid" aria-label="Характеристики монстра">'+html+'</div>',consumed};
   }
   function formatFeature(line) {
     let text = translate(line);
@@ -125,8 +135,8 @@
     return '<p class="beast-entry">'+escHtml(text)+'</p>';
   }
   function buildStatBlock(raw) {
-    const lines = String(raw || '').replace(/\r/g,'').replace(/\u00a0/g,' ')
-      .split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const lines = String(raw || '').replace(/\\r/g,'').replace(/\\u00a0/g,' ')
+      .split(/\\n+/).map(x=>x.trim()).filter(Boolean);
     const abilities = renderAbilityScores(lines);
     const fields = [], groups = [];
     let active = {title:'Особенности',items:[]};
@@ -134,32 +144,45 @@
     const used = new Set(abilities.consumed);
     for (let i=0;i<lines.length;i++) {
       if (used.has(i)) { passedHeader = true; continue; }
-      let line = lines[i].replace(/\s+/g,' ').trim();
+      const line = lines[i].replace(/\\s+/g,' ').trim();
       const section = sectionNames.get(line.toLocaleLowerCase('ru').replace(/:$/,''));
       if (section) {
         if (active.items.length) groups.push(active);
         active = {title:section,items:[]};
+        passedHeader = true;
         continue;
       }
       const field = fieldNames.find(([,re])=>re.test(line));
       if (field) {
         passedHeader = true;
         const value = line.replace(field[1],'').trim();
-        if (value && !['Класс доспеха','Хиты','Скорость'].includes(field[0])) fields.push({label:field[0],value:translate(value)});
+        if (value && !['Класс доспеха','Хиты','Скорость'].includes(field[0])) {
+          fields.push({label:field[0],value:translate(value)});
+        }
         continue;
       }
-      if (!passedHeader) continue;
-      if (/^(?:Класс доспеха|Хиты|Скорость)\b/i.test(line)) continue;
-      if (/^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)$/i.test(line)) continue;
-      if (/^(?:\d{1,2}\s*\([+-]\d{1,2}\))$/.test(line)) continue;
-      if (/^(?:Опасность|Challenge)\b/i.test(line)) continue;
-      if (/^(?:Бонус мастерства|Proficiency Bonus)\b/i.test(line)) continue;
-      if (/^(?:Легендарные действия|Legendary Actions)\b/i.test(line)) { if(active.items.length)groups.push(active);active={title:'Легендарные действия',items:[]};continue; }
+      if (!passedHeader) {
+        if (/^(?:Класс\\s+доспеха|Хиты|Скорость|Опасность|Бонус\\s+мастерства)\\b/i.test(line)) continue;
+        // The first rows are name, size/type/alignment and headline stats already shown above.
+        continue;
+      }
+      if (/^(?:Класс\\s+доспеха|Хиты|Скорость|Опасность|Бонус\\s+мастерства)\\b/i.test(line)) continue;
+      if (/^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)(?:\\s|$)/i.test(line)) continue;
+      if (/^\\d{1,2}\\s*\\([+-]\\d{1,2}\\)$/.test(line)) continue;
+      if (/^(?:Легендарные действия|Legendary Actions)\\b/i.test(line)) {
+        if(active.items.length) groups.push(active);
+        active={title:'Легендарные действия',items:[]};
+        continue;
+      }
       active.items.push(line);
     }
     if (active.items.length) groups.push(active);
-    const fieldHtml = fields.length ? '<div class="beast-field-list">'+fields.map(f=>'<div class="beast-field"><b>'+escHtml(f.label)+'</b><span>'+escHtml(f.value)+'</span></div>').join('')+'</div>' : '';
-    const groupsHtml = groups.map(group=>'<section class="beast-section-block"><h4>'+escHtml(group.title)+'</h4>'+group.items.map(formatFeature).join('')+'</section>').join('');
+    const fieldHtml = fields.length
+      ? '<div class="beast-field-list">'+fields.map(f=>'<div class="beast-field"><b>'+escHtml(f.label)+'</b><span>'+escHtml(f.value)+'</span></div>').join('')+'</div>'
+      : '';
+    const groupsHtml = groups.map(group=>
+      '<section class="beast-section-block"><h4>'+escHtml(group.title)+'</h4>'+group.items.map(formatFeature).join('')+'</section>'
+    ).join('');
     return (abilities.html || '') + fieldHtml + groupsHtml;
   }
   function renderBestiaryPolished() {
