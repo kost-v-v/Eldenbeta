@@ -203,7 +203,7 @@
         pushGroup();active={title:headingMap.get(lower),items:[]};sectionSeen=true;skipBeforeActions=false;continue;
       }
       const field=fieldNames.find(([,re])=>re.test(line));
-      if(field){const value=line.replace(field[1],'').trim();if(value)fields.push({label:field[0],value:translate(value)});continue;}
+      if(field){const value=line.replace(field[1],'').trim();if(value)fields.push({label:field[0],value:translate(value)});if(field[0]==='Бонус мастерства')skipBeforeActions=false;continue;}
       if(/^(?:Armor Class|Hit Points?|Speed|Challenge|Класс доспеха|Хиты|Скорость|Опасность)\b/i.test(line))continue;
       if(/^Proficiency Bonus\b/i.test(line)){skipBeforeActions=false;continue;}
       if(/^Challenge\b/i.test(line)){skipBeforeActions=false;continue;}
