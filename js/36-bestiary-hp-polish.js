@@ -98,92 +98,135 @@
       .replace(/\bft\.?\b/gi,'фут.')
       .replace(/\bXP\b/g,'опыта');
   }
+  const RU_WORDS = [
+    [/\bArmor Class\b/gi,'Класс доспеха'],[/\bHit Points?\b/gi,'Хиты'],[/\bSpeed\b/gi,'Скорость'],
+    [/\bSTR\b/g,'СИЛ'],[/\bDEX\b/g,'ЛОВ'],[/\bCON\b/g,'ТЕЛ'],[/\bINT\b/g,'ИНТ'],[/\bWIS\b/g,'МДР'],[/\bCHA\b/g,'ХАР'],
+    [/\bSaving Throws?\b/gi,'Спасброски'],[/\bSkills\b/gi,'Навыки'],[/\bDamage Vulnerabilities\b/gi,'Уязвимость к урону'],
+    [/\bDamage Resistances\b/gi,'Сопротивление урону'],[/\bDamage Immunities\b/gi,'Иммунитет к урону'],
+    [/\bCondition Immunities\b/gi,'Иммунитет к состояниям'],[/\bSenses\b/gi,'Чувства'],[/\bLanguages\b/gi,'Языки'],
+    [/\bChallenge\b/gi,'Опасность'],[/\bProficiency Bonus\b/gi,'Бонус мастерства'],
+    [/\bTraits\b/gi,'Особенности'],[/\bActions\b/gi,'Действия'],[/\bBonus Actions\b/gi,'Бонусные действия'],
+    [/\bReactions\b/gi,'Реакции'],[/\bLegendary Actions\b/gi,'Легендарные действия'],[/\bLair Actions\b/gi,'Действия логова'],
+    [/\bMythic Actions\b/gi,'Мифические действия'],[/\bMultiattack\b/gi,'Мультиатака'],
+    [/\bMelee Weapon Attack\b/gi,'Рукопашная атака оружием'],[/\bRanged Weapon Attack\b/gi,'Дальнобойная атака оружием'],
+    [/\bMelee Spell Attack\b/gi,'Рукопашная атака заклинанием'],[/\bRanged Spell Attack\b/gi,'Дальнобойная атака заклинанием'],
+    [/\bto hit\b/gi,'к попаданию'],[/\breach\b/gi,'досягаемость'],[/\bHit:\s*/gi,'Попадание: '],
+    [/\bMiss:\s*/gi,'Промах: '],[/\bTarget\b/g,'цель'],[/\bone target\b/gi,'одна цель'],
+    [/\bEach creature\b/gi,'Каждое существо'],[/\bEach target\b/gi,'Каждая цель'],
+    [/\bcreature\b/gi,'существо'],[/\bcreatures\b/gi,'существа'],[/\btarget\b/gi,'цель'],
+    [/\bslashing damage\b/gi,'рубящего урона'],[/\bpiercing damage\b/gi,'колющего урона'],
+    [/\bbludgeoning damage\b/gi,'дробящего урона'],[/\bfire damage\b/gi,'урона огнём'],
+    [/\bcold damage\b/gi,'урона холодом'],[/\blightning damage\b/gi,'урона электричеством'],
+    [/\bthunder damage\b/gi,'урона звуком'],[/\bpoison damage\b/gi,'урона ядом'],
+    [/\bnecrotic damage\b/gi,'некротического урона'],[/\bradiant damage\b/gi,'урона излучением'],
+    [/\bpsychic damage\b/gi,'психического урона'],[/\bforce damage\b/gi,'урона силовым полем'],
+    [/\bStrength saving throw\b/gi,'спасбросок Силы'],[/\bDexterity saving throw\b/gi,'спасбросок Ловкости'],
+    [/\bConstitution saving throw\b/gi,'спасбросок Телосложения'],[/\bIntelligence saving throw\b/gi,'спасбросок Интеллекта'],
+    [/\bWisdom saving throw\b/gi,'спасбросок Мудрости'],[/\bCharisma saving throw\b/gi,'спасбросок Харизмы'],
+    [/\bsuccessful save\b/gi,'при успешном спасброске'],[/\bsaving throw\b/gi,'спасбросок'],
+    [/\bhalf as much damage\b/gi,'половину этого урона'],[/\bhalf damage\b/gi,'половину урона'],
+    [/\bon a failed save\b/gi,'при провале спасброска'],[/\bon a successful save\b/gi,'при успехе спасброска'],
+    [/\buntil the end of its next turn\b/gi,'до конца следующего хода этого существа'],
+    [/\bat the start of its turn\b/gi,'в начале своего хода'],[/\bat the end of its turn\b/gi,'в конце своего хода'],
+    [/\bthe target is grappled\b/gi,'цель становится схваченной'],[/\bis frightened\b/gi,'испугано'],
+    [/\bis poisoned\b/gi,'отравлено'],[/\bis restrained\b/gi,'опутано'],[/\bis prone\b/gi,'сбито с ног'],
+    [/\badvantage\b/gi,'преимущество'],[/\bdisadvantage\b/gi,'помеху'],
+    [/\bmagical\b/gi,'магический'],[/\bnonmagical\b/gi,'немагический'],[/\bweapon attacks\b/gi,'атаки оружием'],
+    [/\battack roll\b/gi,'бросок атаки'],[/\bmelee attack\b/gi,'рукопашная атака'],
+    [/\branged attack\b/gi,'дальнобойная атака'],[/\bbonus action\b/gi,'бонусное действие'],
+    [/\breaction\b/gi,'реакция'],[/\blegendary action\b/gi,'легендарное действие'],
+    [/\bshort rest\b/gi,'короткий отдых'],[/\blong rest\b/gi,'продолжительный отдых'],
+    [/\bwalk\b/gi,'ходьба'],[/\bfly\b/gi,'полёт'],[/\bswim\b/gi,'плавание'],[/\bclimb\b/gi,'лазание'],
+    [/\bft\.?\b/gi,'фт.'],[/\bfeet\b/gi,'футов'],[/\bfoot\b/gi,'фут'],[/\bXP\b/g,'опыта'],
+    [/\bmedium\b/gi,'средний'],[/\blarge\b/gi,'большой'],[/\bhuge\b/gi,'огромный'],[/\bgargantuan\b/gi,'исполинский'],
+    [/\bsmall\b/gi,'маленький'],[/\btiny\b/gi,'крошечный'],[/\bhumanoid\b/gi,'гуманоид'],
+    [/\bconstruct\b/gi,'конструкт'],[/\baberration\b/gi,'аберрация'],[/\bfey\b/gi,'фея'],
+    [/\bundead\b/gi,'нежить'],[/\bbeast\b/gi,'зверь'],[/\bmonstrosity\b/gi,'чудовище'],
+    [/\bdragon\b/gi,'дракон'],[/\bfiend\b/gi,'исчадие'],[/\bcelestial\b/gi,'небожитель'],
+    [/\bgiant\b/gi,'великан'],[/\bplant\b/gi,'растение'],[/\belemental\b/gi,'элементаль'],
+    [/\blawful evil\b/gi,'законно-злой'],[/\bneutral evil\b/gi,'нейтрально-злой'],
+    [/\bchaotic evil\b/gi,'хаотично-злой'],[/\blawful good\b/gi,'законно-добрый'],
+    [/\bneutral good\b/gi,'нейтрально-добрый'],[/\bchaotic good\b/gi,'хаотично-добрый'],
+    [/\blawful neutral\b/gi,'законно-нейтральный'],[/\bchaotic neutral\b/gi,'хаотично-нейтральный'],
+    [/\btrue neutral\b/gi,'нейтральный'],[/\bneutral\b/gi,'нейтральный'],
+    [/\bnone\b/gi,'отсутствуют'],[/\bCommon\b/g,'Общий'],[/\bperception\b/gi,'Восприятие'],
+    [/\bAthletics\b/gi,'Атлетика'],[/\bAcrobatics\b/gi,'Акробатика'],[/\bStealth\b/gi,'Скрытность'],
+    [/\bInsight\b/gi,'Проницательность'],[/\bSurvival\b/gi,'Выживание'],[/\bMedicine\b/gi,'Медицина'],
+    [/\bArcana\b/gi,'Магия'],[/\bHistory\b/gi,'История'],[/\bNature\b/gi,'Природа'],
+    [/\bReligion\b/gi,'Религия'],[/\bIntimidation\b/gi,'Запугивание'],[/\bPersuasion\b/gi,'Убеждение'],
+    [/\bDeception\b/gi,'Обман'],[/\bPerformance\b/gi,'Выступление'],[/\bInvestigation\b/gi,'Расследование'],
+    [/\bAnimal Handling\b/gi,'Уход за животными'],[/\bSleight of Hand\b/gi,'Ловкость рук']
+  ];
+  function translate(value) {
+    let s = String(value ?? '').trim();
+    if (typeof window.beastTranslate === 'function') s = window.beastTranslate(s);
+    for (const [pattern,replacement] of RU_WORDS) s = s.replace(pattern,replacement);
+    return s.replace(/\b(\d+)\s*ft\b/gi,'$1 фт.').replace(/\s{2,}/g,' ').trim();
+  }
+  const headingMap = new Map([
+    ['traits','Особенности'],['actions','Действия'],['bonus actions','Бонусные действия'],
+    ['reactions','Реакции'],['legendary actions','Легендарные действия'],
+    ['lair actions','Действия логова'],['mythic actions','Мифические действия']
+  ]);
   function renderAbilityScores(lines) {
-    // Russian stat blocks list six ability labels first, then six values.
-    // Do not use \\b after Cyrillic: JavaScript word-boundaries are ASCII-centric.
-    const labels = ['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'];
-    const labelRe = /^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)(?:\\s|$)/i;
-    const scoreRe = /^\\d{1,2}\\s*\\([+-]\\d{1,2}\\)$/;
-    let start = lines.findIndex(line => labelRe.test(line));
-    if (start < 0) return {html:'', consumed:new Set()};
-    const consumed = new Set();
-    const values = [];
-    let i = start;
-    // consume label rows and then collect exactly six ability values
-    while (i < lines.length && values.length < 6) {
-      const line = lines[i].trim();
-      if (labelRe.test(line)) { consumed.add(i); i++; continue; }
-      const found = line.match(/\\d{1,2}\\s*\\([+-]\\d{1,2}\\)/g) || [];
-      if (found.length) {
-        values.push(...found);
-        consumed.add(i);
-        i++;
-        continue;
-      }
-      if (values.length === 0 && i - start < 12) { i++; continue; }
+    const labels=['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'];
+    const labelRe=/^(?:STR|DEX|CON|INT|WIS|CHA|СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР)$/i;
+    const scoreRe=/^\d{1,2}\s*\([+-]\d{1,2}\)$/;
+    const consumed=new Set(), values=[];
+    let i=lines.findIndex(line=>labelRe.test(line.trim()));
+    if(i<0)return {html:'',consumed};
+    for(;i<lines.length&&values.length<6;i++){
+      const line=lines[i].trim();
+      if(labelRe.test(line)){consumed.add(i);continue;}
+      if(scoreRe.test(line)){values.push(line);consumed.add(i);continue;}
+      if(values.length===0)continue;
       break;
     }
-    const html = labels.map((label,index) =>
-      '<div class="beast-ability"><b>'+label+'</b><span>'+escHtml(values[index] || '—')+'</span></div>'
-    ).join('');
+    const html=labels.map((label,index)=>'<div class="beast-ability"><b>'+label+'</b><span>'+escHtml(values[index]||'—')+'</span></div>').join('');
     return {html:'<div class="beast-ability-grid" aria-label="Характеристики монстра">'+html+'</div>',consumed};
   }
-  function formatFeature(line) {
-    let text = translate(line);
-    const m = text.match(/^([^.!?]{2,100}[.!?])\s*(.*)$/);
-    if (m) return '<p class="beast-entry"><strong>'+escHtml(m[1])+'</strong>'+(m[2]?' '+escHtml(m[2]):'')+'</p>';
-    return '<p class="beast-entry">'+escHtml(text)+'</p>';
+  const fieldNames=[
+    ['Спасброски',/^(?:Saving Throws?)\s*/i],['Навыки',/^(?:Skills)\s*/i],
+    ['Уязвимость к урону',/^(?:Damage Vulnerabilities)\s*/i],['Сопротивление урону',/^(?:Damage Resistances)\s*/i],
+    ['Иммунитет к урону',/^(?:Damage Immunities)\s*/i],['Иммунитет к состояниям',/^(?:Condition Immunities)\s*/i],
+    ['Чувства',/^(?:Senses)\s*/i],['Языки',/^(?:Languages)\s*/i],['Бонус мастерства',/^(?:Proficiency Bonus)\s*/i]
+  ];
+  function formatFeature(text) {
+    const translated=translate(text);
+    const m=translated.match(/^([^.!?]{2,90}\.)\s*(.*)$/);
+    if(m)return '<p class="beast-entry"><strong>'+escHtml(m[1])+'</strong>'+(m[2]?' '+escHtml(m[2]):'')+'</p>';
+    return '<p class="beast-entry">'+escHtml(translated)+'</p>';
   }
   function buildStatBlock(raw) {
-    const lines = String(raw || '').replace(/\\r/g,'').replace(/\\u00a0/g,' ')
-      .split(/\\n+/).map(x=>x.trim()).filter(Boolean);
-    const abilities = renderAbilityScores(lines);
-    const fields = [], groups = [];
-    let active = {title:'Особенности',items:[]};
-    let passedHeader = false;
-    const used = new Set(abilities.consumed);
-    for (let i=0;i<lines.length;i++) {
-      if (used.has(i)) { passedHeader = true; continue; }
-      const line = lines[i].replace(/\\s+/g,' ').trim();
-      const section = sectionNames.get(line.toLocaleLowerCase('ru').replace(/:$/,''));
-      if (section) {
-        if (active.items.length) groups.push(active);
-        active = {title:section,items:[]};
-        passedHeader = true;
-        continue;
+    const lines=String(raw||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const abilities=renderAbilityScores(lines),used=new Set(abilities.consumed),fields=[],groups=[];
+    let active={title:'Особенности',items:[]},sectionSeen=false,skipBeforeActions=true;
+    const pushGroup=()=>{if(active.items.length)groups.push(active);};
+    const appendLine=(line)=>{
+      if(!line)return;
+      if(active.items.length && !/^[A-Z][^.!?]{0,65}\.\s/.test(line) && !/^(?:Cantrips?|\\d+(?:st|nd|rd|th) level|At will|Recharge)/i.test(line)){
+        active.items[active.items.length-1]+=' '+line;
+      }else active.items.push(line);
+    };
+    for(let i=0;i<lines.length;i++){
+      if(used.has(i))continue;
+      const line=lines[i].replace(/\s+/g,' ').trim();
+      if(/^(?:STR|DEX|CON|INT|WIS|CHA)$/i.test(line)||/^\d{1,2}\s*\([+-]\d{1,2}\)$/.test(line))continue;
+      const lower=line.toLowerCase().replace(/:$/,'');
+      if(headingMap.has(lower)){
+        pushGroup();active={title:headingMap.get(lower),items:[]};sectionSeen=true;skipBeforeActions=false;continue;
       }
-      const field = fieldNames.find(([,re])=>re.test(line));
-      if (field) {
-        passedHeader = true;
-        const value = line.replace(field[1],'').trim();
-        if (value && !['Класс доспеха','Хиты','Скорость'].includes(field[0])) {
-          fields.push({label:field[0],value:translate(value)});
-        }
-        continue;
-      }
-      if (!passedHeader) {
-        if (/^(?:Класс\\s+доспеха|Хиты|Скорость|Опасность|Бонус\\s+мастерства)\\b/i.test(line)) continue;
-        // The first rows are name, size/type/alignment and headline stats already shown above.
-        continue;
-      }
-      if (/^(?:Класс\\s+доспеха|Хиты|Скорость|Опасность|Бонус\\s+мастерства)\\b/i.test(line)) continue;
-      if (/^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)(?:\\s|$)/i.test(line)) continue;
-      if (/^\\d{1,2}\\s*\\([+-]\\d{1,2}\\)$/.test(line)) continue;
-      if (/^(?:Легендарные действия|Legendary Actions)\\b/i.test(line)) {
-        if(active.items.length) groups.push(active);
-        active={title:'Легендарные действия',items:[]};
-        continue;
-      }
-      active.items.push(line);
+      const field=fieldNames.find(([,re])=>re.test(line));
+      if(field){const value=line.replace(field[1],'').trim();if(value)fields.push({label:field[0],value:translate(value)});continue;}
+      if(/^(?:Armor Class|Hit Points?|Speed|Challenge)\b/i.test(line))continue;
+      if(/^Proficiency Bonus\b/i.test(line))continue;
+      if(skipBeforeActions&&!sectionSeen)continue;
+      appendLine(line);
     }
-    if (active.items.length) groups.push(active);
-    const fieldHtml = fields.length
-      ? '<div class="beast-field-list">'+fields.map(f=>'<div class="beast-field"><b>'+escHtml(f.label)+'</b><span>'+escHtml(f.value)+'</span></div>').join('')+'</div>'
-      : '';
-    const groupsHtml = groups.map(group=>
-      '<section class="beast-section-block"><h4>'+escHtml(group.title)+'</h4>'+group.items.map(formatFeature).join('')+'</section>'
-    ).join('');
-    return (abilities.html || '') + fieldHtml + groupsHtml;
+    pushGroup();
+    const fieldsHtml=fields.length?'<div class="beast-field-list">'+fields.map(f=>'<div class="beast-field"><b>'+escHtml(f.label)+'</b><span>'+escHtml(f.value)+'</span></div>').join('')+'</div>':'';
+    const groupsHtml=groups.map(g=>'<section class="beast-section-block"><h4>'+escHtml(g.title)+'</h4>'+g.items.map(formatFeature).join('')+'</section>').join('');
+    return (abilities.html||'')+fieldsHtml+groupsHtml;
   }
   function renderBestiaryPolished() {
     const target = $('bestiaryList');
