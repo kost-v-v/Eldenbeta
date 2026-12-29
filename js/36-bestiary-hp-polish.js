@@ -109,7 +109,8 @@
     const sameLine = lines[start].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g) || [];
     values.push(...sameLine);
     for (let i=start+1; i<lines.length && values.length<6; i++) {
-      if (abilityValue.test(lines[i])) { values.push(lines[i]); consumed.add(i); }
+      const found = lines[i].match(/\\d{1,2}\\s*\\([+-]\\d{1,2}\\)/g) || [];
+      if (found.length) { values.push(...found); consumed.add(i); }
       else if (/^(?:ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|DEX|CON|INT|WIS|CHA)$/i.test(lines[i])) consumed.add(i);
       else if (values.length===0 && !/^\d/.test(lines[i])) break;
     }
@@ -129,9 +130,10 @@
     const abilities = renderAbilityScores(lines);
     const fields = [], groups = [];
     let active = {title:'Особенности',items:[]};
+    let passedHeader = false;
     const used = new Set(abilities.consumed);
     for (let i=0;i<lines.length;i++) {
-      if (used.has(i)) continue;
+      if (used.has(i)) { passedHeader = true; continue; }
       let line = lines[i].replace(/\s+/g,' ').trim();
       const section = sectionNames.get(line.toLocaleLowerCase('ru').replace(/:$/,''));
       if (section) {
@@ -141,10 +143,12 @@
       }
       const field = fieldNames.find(([,re])=>re.test(line));
       if (field) {
+        passedHeader = true;
         const value = line.replace(field[1],'').trim();
-        if (value) fields.push({label:field[0],value:translate(value)});
+        if (value && !['Класс доспеха','Хиты','Скорость'].includes(field[0])) fields.push({label:field[0],value:translate(value)});
         continue;
       }
+      if (!passedHeader) continue;
       if (/^(?:Класс доспеха|Хиты|Скорость)\b/i.test(line)) continue;
       if (/^(?:СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|STR|DEX|CON|INT|WIS|CHA)$/i.test(line)) continue;
       if (/^(?:\d{1,2}\s*\([+-]\d{1,2}\))$/.test(line)) continue;
@@ -162,10 +166,11 @@
     const target = $('bestiaryList');
     if (!target || typeof BUILTIN_BESTIARY === 'undefined' || !Array.isArray(BUILTIN_BESTIARY)) return;
     const query = ($('beastSearch')?.value || '').trim().toLocaleLowerCase('ru');
-    const builtin = BUILTIN_BESTIARY.filter(x => [x.nameRu,x.name,x.kind,x.sizeType].join(' ').toLocaleLowerCase('ru').includes(query));
+    const russianTitle = x => x.nameRu || String(x.raw||'').split(/\\r?\\n/).map(v=>v.trim()).find(Boolean) || x.name || 'Безымянное существо';
+    const builtin = BUILTIN_BESTIARY.filter(x => [russianTitle(x),x.name,x.kind,x.sizeType].join(' ').toLocaleLowerCase('ru').includes(query));
     const custom = (data.bestiary || []).filter(x => [x.name,x.type].join(' ').toLocaleLowerCase('ru').includes(query));
     const cards = builtin.map(x => {
-      const title = x.nameRu || x.name || 'Безымянное существо';
+      const title = russianTitle(x);
       const kind = translate(x.kind || x.sizeType || '');
       const fields = [
         ['Класс доспеха',translate(x.ac)],['Хиты',translate(x.hp)],['Скорость',translate(x.speed)],
