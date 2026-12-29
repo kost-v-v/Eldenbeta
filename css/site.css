@@ -1510,3 +1510,90 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
  .bestiary-card .beast-body .beast-custom-description,
  .bestiary-card .beast-body .beast-custom-description p{font-size:14px!important;line-height:1.62!important}
 }
+
+
+/* v62: final contrast + stat-block visibility fix for bestiary cards. */
+#bestiary .bestiary-card,
+#bestiary details.bestiary-card{
+  background:#17150f!important;
+  border:1px solid #80683f!important;
+}
+#bestiary .bestiary-card > summary,
+#bestiary .bestiary-card > summary.beast-card-head{
+  background:linear-gradient(110deg,#292316,#1c1911)!important;
+  color:#f0e4cb!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#bestiary .bestiary-card > summary *,
+#bestiary .bestiary-card > summary .beast-card-title{
+  color:#f0d18a!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#bestiary .bestiary-card > summary .beast-card-kind{color:#e4d8c2!important}
+#bestiary .bestiary-card > summary .beast-card-cr{color:#f4d58d!important}
+#bestiary .bestiary-card .beast-body,
+#bestiary .bestiary-card .beast-body *{
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#bestiary .bestiary-card .beast-body{
+  background:#17150f!important;
+  color:#f0e8d8!important;
+}
+#bestiary .bestiary-card .beast-ability-grid{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin:14px 0!important;
+  padding:0!important;
+  visibility:visible!important;
+}
+#bestiary .bestiary-card .beast-ability{
+  display:flex!important;
+  min-height:58px!important;
+  justify-content:center!important;
+  background:#292316!important;
+  border:1px solid #927746!important;
+  color:#fff0d0!important;
+}
+#bestiary .bestiary-card .beast-ability b{color:#f1ce7d!important}
+#bestiary .bestiary-card .beast-ability span{color:#fff4df!important;font:600 16px/1.4 Georgia,serif!important}
+#bestiary .bestiary-card .beast-field-list{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+#bestiary .bestiary-card .beast-field{
+  display:block!important;
+  min-height:58px!important;
+  background:#292316!important;
+  border-left:3px solid #c39c52!important;
+  color:#fff0d0!important;
+}
+#bestiary .bestiary-card .beast-field b{color:#f1ce7d!important}
+#bestiary .bestiary-card .beast-field span{
+  display:block!important;
+  color:#fff4df!important;
+  font:14px/1.58 Georgia,serif!important;
+  white-space:normal!important;
+}
+#bestiary .bestiary-card .beast-entry{
+  display:block!important;
+  color:#f0e8d8!important;
+  font:15px/1.7 Georgia,serif!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  opacity:1!important;
+}
+#bestiary .bestiary-card .beast-entry strong{color:#ffe0a0!important}
+#bestiary .bestiary-card .beast-section-block h4{color:#f3d18b!important}
+@media(max-width:700px){
+  #bestiary .bestiary-card > summary{padding:13px!important}
+  #bestiary .bestiary-card .beast-ability-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #bestiary .bestiary-card .beast-field-list{grid-template-columns:1fr!important}
+  #bestiary .bestiary-card .beast-entry{font-size:14px!important;line-height:1.65!important}
+}
