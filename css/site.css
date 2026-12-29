@@ -1597,3 +1597,51 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
   #bestiary .bestiary-card .beast-field-list{grid-template-columns:1fr!important}
   #bestiary .bestiary-card .beast-entry{font-size:14px!important;line-height:1.65!important}
 }
+
+
+/* v63: Chronicles — readable long-form campaign journal cards and editor. */
+#chronicles .chronicle-editor{border-color:#80683f;background:linear-gradient(145deg,rgba(45,36,21,.55),rgba(24,21,16,.94))}
+#chronicles .chronicle-editor-heading,#chronicles .chronicle-archive-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+#chronicles .chronicle-editor-heading h3,#chronicles .chronicle-archive-heading h3{margin:4px 0}
+#chronicles .chronicle-editor label{display:block;margin:14px 0 0}
+#chronicles #chronTitle,#chronicles #chronBody{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-top:7px;background:#100f0c;color:#eee4d0;border:1px solid #75603a;border-radius:4px;padding:12px;font:15px/1.65 Georgia,serif}
+#chronicles #chronTitle{min-height:44px}
+#chronicles #chronBody{min-height:220px;resize:vertical;overflow-wrap:anywhere;white-space:pre-wrap}
+#chronicles #chronTitle:focus,#chronicles #chronBody:focus{outline:1px solid #c5a45e;border-color:#c5a45e}
+#chronicles .chronicle-format-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#chronicles .chronicle-format-toolbar .btn{min-height:34px;padding:6px 11px}
+#chronicles .chronicle-editor-hint{margin:9px 0 0}
+#chronicles .chronicle-editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#chronicles .chronicle-archive-panel{margin-top:18px}
+#chronicles .chronicle-count{font-size:12px;color:#c7ad76;white-space:nowrap}
+#chronicles .chronicle-list{display:grid;gap:12px}
+#chronicles .chronicle-entry{min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #59482d;border-radius:5px;padding:16px;background:linear-gradient(145deg,#211c14,#17140f);overflow:hidden}
+#chronicles .chronicle-entry-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid rgba(170,139,78,.35);padding-bottom:10px;margin-bottom:12px}
+#chronicles .chronicle-entry-head h4{margin:0;color:#e6ca8b;font:600 18px/1.4 Georgia,serif;overflow-wrap:anywhere}
+#chronicles .chronicle-entry-head time{flex:0 0 auto;color:#b9a77e;font-size:11px;padding-top:3px}
+#chronicles .chronicle-entry-content{position:relative;min-width:0;max-width:100%;color:#e7dece;font:15px/1.72 Georgia,serif;text-align:left;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+#chronicles .chronicle-entry-content.is-collapsed{max-height:11.2em;overflow:hidden}
+#chronicles .chronicle-entry-content.is-collapsed:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.3em;background:linear-gradient(transparent,#1b1812);pointer-events:none}
+#chronicles .chronicle-entry-content p{margin:0 0 12px}
+#chronicles .chronicle-entry-content p:last-child{margin-bottom:0}
+#chronicles .chronicle-entry-content h4{margin:16px 0 8px;padding-bottom:5px;color:#e5c77f;border-bottom:1px solid #665331;font:600 17px/1.4 Georgia,serif}
+#chronicles .chronicle-entry-content strong{color:#f1d89e}
+#chronicles .chronicle-entry-content blockquote{margin:12px 0;padding:9px 13px;border-left:3px solid #b18c4d;background:rgba(177,140,77,.1);color:#d8c69e;font-style:italic}
+#chronicles .chronicle-entry-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid rgba(170,139,78,.25)}
+#chronicles .chronicle-read-toggle{border:0;background:transparent;color:#dfbd73;padding:5px 0;font:600 13px Georgia,serif;cursor:pointer}
+#chronicles .chronicle-entry-actions{display:flex;gap:7px;flex-wrap:wrap}
+#chronicles .chronicle-entry-actions .btn{padding:6px 10px;min-height:32px;font-size:11px}
+#chronicles .chronicle-entry-content.is-expanded{max-height:none;overflow:visible}
+@media(max-width:700px){
+ #chronicles .chronicle-editor-heading,#chronicles .chronicle-archive-heading{align-items:flex-start}
+ #chronicles .chronicle-editor-heading{flex-direction:column;gap:4px}
+ #chronicles .chronicle-entry{padding:12px}
+ #chronicles .chronicle-entry-head{flex-direction:column;gap:4px}
+ #chronicles .chronicle-entry-head time{padding-top:0}
+ #chronicles .chronicle-entry-content{font-size:14px;line-height:1.68}
+ #chronicles .chronicle-entry-content.is-collapsed{max-height:10.1em}
+ #chronicles .chronicle-entry-footer{align-items:flex-start;flex-direction:column}
+ #chronicles .chronicle-entry-actions{width:100%}
+ #chronicles .chronicle-entry-actions .btn{flex:1}
+ #chronicles #chronBody{min-height:190px;font-size:16px}
+}
