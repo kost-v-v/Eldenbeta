@@ -150,9 +150,9 @@
     return s.replace(/\b(\d+)\s*ft\b/gi,'$1 фт.').replace(/\s{2,}/g,' ').trim();
   }
   const headingMap = new Map([
-    ['traits','Особенности'],['actions','Действия'],['bonus actions','Бонусные действия'],
-    ['reactions','Реакции'],['legendary actions','Легендарные действия'],
-    ['lair actions','Действия логова'],['mythic actions','Мифические действия']
+    ['traits','Особенности'],['особенности','Особенности'],['actions','Действия'],['действия','Действия'],['bonus actions','Бонусные действия'],['бонусные действия','Бонусные действия'],
+    ['reactions','Реакции'],['реакции','Реакции'],['legendary actions','Легендарные действия'],['легендарные действия','Легендарные действия'],
+    ['lair actions','Действия логова'],['действия логова','Действия логова'],['mythic actions','Мифические действия'],['мифические действия','Мифические действия']
   ]);
   function renderAbilityScores(lines) {
     const labels=['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'];
@@ -172,10 +172,10 @@
     return {html:'<div class="beast-ability-grid" aria-label="Характеристики монстра">'+html+'</div>',consumed};
   }
   const fieldNames=[
-    ['Спасброски',/^(?:Saving Throws?)\s*/i],['Навыки',/^(?:Skills)\s*/i],
-    ['Уязвимость к урону',/^(?:Damage Vulnerabilities)\s*/i],['Сопротивление урону',/^(?:Damage Resistances)\s*/i],
-    ['Иммунитет к урону',/^(?:Damage Immunities)\s*/i],['Иммунитет к состояниям',/^(?:Condition Immunities)\s*/i],
-    ['Чувства',/^(?:Senses)\s*/i],['Языки',/^(?:Languages)\s*/i],['Бонус мастерства',/^(?:Proficiency Bonus)\s*/i]
+    ['Спасброски',/^(?:Saving Throws?|Спасброски)\s*:?\s*/i],['Навыки',/^(?:Skills|Навыки)\s*:?\s*/i],
+    ['Уязвимость к урону',/^(?:Damage Vulnerabilities|Уязвимость к урону)\s*:?\s*/i],['Сопротивление урону',/^(?:Damage Resistances|Сопротивление урону)\s*:?\s*/i],
+    ['Иммунитет к урону',/^(?:Damage Immunities|Иммунитет к урону)\s*:?\s*/i],['Иммунитет к состояниям',/^(?:Condition Immunities|Иммунитет к состояниям)\s*:?\s*/i],
+    ['Чувства',/^(?:Senses|Чувства)\s*:?\s*/i],['Языки',/^(?:Languages|Языки)\s*:?\s*/i],['Бонус мастерства',/^(?:Proficiency Bonus|Бонус мастерства)\s*:?\s*/i]
   ];
   function formatFeature(text) {
     const translated=translate(text);
@@ -204,7 +204,7 @@
       }
       const field=fieldNames.find(([,re])=>re.test(line));
       if(field){const value=line.replace(field[1],'').trim();if(value)fields.push({label:field[0],value:translate(value)});continue;}
-      if(/^(?:Armor Class|Hit Points?|Speed|Challenge)\b/i.test(line))continue;
+      if(/^(?:Armor Class|Hit Points?|Speed|Challenge|Класс доспеха|Хиты|Скорость|Опасность)\b/i.test(line))continue;
       if(/^Proficiency Bonus\b/i.test(line)){skipBeforeActions=false;continue;}
       if(/^Challenge\b/i.test(line)){skipBeforeActions=false;continue;}
       if(skipBeforeActions&&!sectionSeen)continue;
