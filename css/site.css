@@ -1647,9 +1647,9 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
 }
 
 
-/* v64: slightly larger portraits in the mobile party roster only. */
+/* v65: give mobile party portraits more horizontal space. */
 @media(max-width:600px){
- #partyCards .party-character-card{grid-template-columns:124px minmax(0,1fr);min-height:164px}
+ #partyCards .party-character-card{grid-template-columns:150px minmax(0,1fr);min-height:164px}
  #partyCards .party-card-image,
  #partyCards .party-card-portrait,
  #partyCards .party-card-placeholder{min-height:164px}
