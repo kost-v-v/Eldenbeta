@@ -204,7 +204,7 @@
     const pushGroup=()=>{if(active.items.length)groups.push(active);};
     const appendLine=(line)=>{
       if(!line)return;
-      if(active.items.length && !/^[A-Z][^.!?]{0,65}\.\s/.test(line) && !/^(?:Cantrips?|\\d+(?:st|nd|rd|th) level|At will|Recharge)/i.test(line)){
+      if(active.items.length && !/^[A-Z][^.!?]{0,65}\.\s/.test(line) && !/^(?:Cantrips?|\d+(?:st|nd|rd|th) level|At will|Recharge)/i.test(line)){
         active.items[active.items.length-1]+=' '+line;
       }else active.items.push(line);
     };
@@ -219,7 +219,8 @@
       const field=fieldNames.find(([,re])=>re.test(line));
       if(field){const value=line.replace(field[1],'').trim();if(value)fields.push({label:field[0],value:translate(value)});continue;}
       if(/^(?:Armor Class|Hit Points?|Speed|Challenge)\b/i.test(line))continue;
-      if(/^Proficiency Bonus\b/i.test(line))continue;
+      if(/^Proficiency Bonus\b/i.test(line)){skipBeforeActions=false;continue;}
+      if(/^Challenge\b/i.test(line)){skipBeforeActions=false;continue;}
       if(skipBeforeActions&&!sectionSeen)continue;
       appendLine(line);
     }
