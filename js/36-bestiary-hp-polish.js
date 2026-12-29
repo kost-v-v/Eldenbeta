@@ -197,7 +197,7 @@
     const pushGroup=()=>{if(active.items.length)groups.push(active);};
     const appendLine=(line)=>{
       if(!line)return;
-      if(active.items.length && !/^[A-ZА-ЯЁ]^.!?]{0,65}\.\s/.test(line) && !/^(?:Cantrips?|\d+(?:st|nd|rd|th) level|At will|Recharge)/i.test(line)){
+      if(active.items.length && !/^[A-ZА-ЯЁ][^.!?]{0,65}\\.\\s/.test(line) && !/^(?:Cantrips?|\\d+(?:st|nd|rd|th) level|At will|Recharge)/i.test(line)){
         active.items[active.items.length-1]+=' '+line;
       }else active.items.push(line);
     };
