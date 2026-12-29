@@ -1401,3 +1401,78 @@ body:not(.is-master-account) #sheet .sheet-title-row select{display:none}
     margin-bottom:0!important;
   }
 }
+
+
+/* v60: Eldenbeta bestiary cards — readable stat blocks on desktop and mobile. */
+.bestiary-card{
+  border:1px solid #685638!important;
+  border-radius:9px!important;
+  background:linear-gradient(155deg,#262116 0%,#19170f 100%)!important;
+  box-shadow:0 7px 20px #0003;
+  margin:14px 0!important;
+  overflow:hidden;
+}
+.bestiary-card .beast-card-head{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto 18px;
+  gap:10px 14px!important;
+  align-items:center!important;
+  padding:15px 17px!important;
+  color:var(--text,#e5dbc6);
+  border-bottom:1px solid transparent;
+}
+.bestiary-card[open] .beast-card-head{border-bottom-color:#8a704255;background:#ffffff05}
+.beast-card-title{font:600 19px/1.3 Georgia,serif;color:var(--gold2,#d6b66b);min-width:0}
+.beast-card-kind{font:12px/1.4 Arial,sans-serif;color:#c5b99f}
+.beast-card-cr{font:11px/1.4 Arial,sans-serif;color:#e0c77e;white-space:nowrap}
+.beast-card-chevron{color:var(--gold);font-size:19px;transition:transform .18s}
+.bestiary-card[open] .beast-card-chevron{transform:rotate(180deg)}
+.bestiary-card .beast-body{padding:15px 18px 18px!important;border-top:0!important;color:#e2d8c7;min-width:0}
+.beast-core{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;margin:0 0 13px!important}
+.beast-core-stat{min-width:0;padding:10px 12px;border:1px solid #5d4c30;border-radius:6px;background:#17150f}
+.beast-core-stat b,.beast-field b{display:block;color:#d4b76d;font:600 10px/1.4 Arial,sans-serif;letter-spacing:.7px;text-transform:uppercase;margin-bottom:4px}
+.beast-core-stat span{font:14px/1.5 Georgia,serif;overflow-wrap:anywhere}
+.beast-ability-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}
+.beast-ability{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 5px;background:#211d14;border:1px solid #625033;border-radius:5px}
+.beast-ability b{font:600 10px Arial,sans-serif;color:#d7b96d}
+.beast-ability span{font:15px Georgia,serif;color:#eee4d1}
+.beast-field-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 16px}
+.beast-field{min-width:0;padding:9px 11px;border-left:2px solid #92733c;background:#ffffff06;border-radius:0 5px 5px 0}
+.beast-field span{display:block;font:13px/1.55 Georgia,serif;overflow-wrap:anywhere}
+.beast-section-block{margin:17px 0 0}
+.beast-section-block h4{margin:0 0 9px;padding:0 0 6px;border-bottom:1px solid #826a43;color:#d8bb78;font:600 15px/1.35 Georgia,serif;letter-spacing:.15px}
+.beast-entry{margin:0 0 9px;color:#e0d6c4;font:14px/1.62 Georgia,serif;white-space:normal;overflow-wrap:anywhere}
+.beast-entry strong{color:#f0e5cf;font-weight:700}
+.beast-page{margin-top:16px;padding-top:9px;border-top:1px solid #ffffff17;color:#a99b7d;font:11px/1.5 Arial,sans-serif}
+.beast-list-summary{margin:12px 0;color:var(--muted);font:11px/1.5 Arial,sans-serif}
+.beast-custom-meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.beast-custom-meta span{padding:7px 10px;background:#211d14;border:1px solid #625033;border-radius:5px;font:12px/1.4 Arial,sans-serif}
+.beast-custom-description{font:14px/1.65 Georgia,serif;color:#e0d6c4}
+.beast-custom-description p{margin:0 0 10px}
+.beast-custom-loot{margin:12px 0;color:#d9c48e;font:13px/1.55 Georgia,serif}
+#bestiary .inline-form{align-items:start}
+#bestiary .bestiary-card summary:focus-visible{outline:2px solid #c9a75c;outline-offset:-3px}
+@media(max-width:700px){
+  #bestiary{min-width:0}
+  #bestiary .inline-form{display:grid;grid-template-columns:1fr;gap:10px}
+  #bestiary .inline-form label{grid-column:auto!important;min-width:0}
+  #bestiary .row:has(#beastSearch){display:block}
+  #beastSearch{width:100%;min-width:0}
+  .bestiary-card .beast-card-head{grid-template-columns:minmax(0,1fr) auto 16px;gap:6px 9px!important;padding:12px 13px!important}
+  .beast-card-title{grid-column:1/3;font-size:17px}
+  .beast-card-kind{grid-column:1;grid-row:2;font-size:11px}
+  .beast-card-cr{grid-column:2;grid-row:2;font-size:10px}
+  .beast-card-chevron{grid-column:3;grid-row:1/3}
+  .bestiary-card .beast-body{padding:12px 13px 15px!important}
+  .beast-core{grid-template-columns:1fr;gap:6px!important}
+  .beast-core-stat{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px;align-items:start;padding:8px 9px}
+  .beast-core-stat b{margin:1px 0 0}
+  .beast-core-stat span{font-size:13px}
+  .beast-ability-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .beast-ability{padding:8px 4px}
+  .beast-field-list{grid-template-columns:1fr;gap:6px}
+  .beast-field{padding:8px 9px}
+  .beast-field span,.beast-entry,.beast-custom-description{font-size:14px;line-height:1.58}
+  .beast-section-block{margin-top:15px}
+  .beast-section-block h4{font-size:14px}
+}
