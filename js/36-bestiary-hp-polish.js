@@ -159,9 +159,14 @@
     const labelRe=/^(?:STR|DEX|CON|INT|WIS|CHA|СИЛ|ЛОВ|ТЕЛ|ИНТ|МДР|ХАР)$/i;
     const scoreRe=/^\d{1,2}\s*\([+-]\d{1,2}\)$/;
     const consumed=new Set(), values=[];
-    let i=lines.findIndex(line=>labelRe.test(line.trim()));
-    if(i<0)return {html:'',consumed};
-    for(;i<lines.length&&values.length<6;i++){
+    const inlineIndex=lines.findIndex(line=>/\bSTR\s+DEX\s+CON\s+INT\s+WIS\s+CHA\b/i.test(line));
+    if(inlineIndex>=0){
+      const found=lines[inlineIndex].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g)||[];
+      if(found.length>=6){values.push(...found.slice(0,6));consumed.add(inlineIndex);}
+    }
+    let i=values.length===6?-1:lines.findIndex(line=>labelRe.test(line.trim()));
+    if(i<0&&values.length<6)return {html:'',consumed};
+    for(;i>=0&&i<lines.length&&values.length<6;i++){
       const line=lines[i].trim();
       if(labelRe.test(line)){consumed.add(i);continue;}
       if(scoreRe.test(line)){values.push(line);consumed.add(i);continue;}
@@ -184,7 +189,9 @@
     return '<p class="beast-entry">'+escHtml(translated)+'</p>';
   }
   function buildStatBlock(raw) {
-    const lines=String(raw||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const normalized=String(raw||'').replace(/\r/g,'').replace(/\u00a0/g,' ')
+      .replace(/(?<!\n)\s+(?=(?:Armor Class|Hit Points?|Speed|Skills|Senses|Languages|Challenge|Proficiency Bonus|Actions|Bonus Actions|Reactions|STR\s+DEX)\b)/gi,'\n');
+    const lines=normalized.split(/\n+/).map(x=>x.trim()).filter(Boolean);
     const abilities=renderAbilityScores(lines),used=new Set(abilities.consumed),fields=[],groups=[];
     let active={title:'Особенности',items:[]},sectionSeen=false,skipBeforeActions=true;
     const pushGroup=()=>{if(active.items.length)groups.push(active);};
