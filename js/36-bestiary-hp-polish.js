@@ -160,7 +160,7 @@
   }
   function renderBestiaryPolished() {
     const target = $('bestiaryList');
-    if (!target || !Array.isArray(window.BUILTIN_BESTIARY)) return;
+    if (!target || typeof BUILTIN_BESTIARY === 'undefined' || !Array.isArray(BUILTIN_BESTIARY)) return;
     const query = ($('beastSearch')?.value || '').trim().toLocaleLowerCase('ru');
     const builtin = BUILTIN_BESTIARY.filter(x => [x.nameRu,x.name,x.kind,x.sizeType].join(' ').toLocaleLowerCase('ru').includes(query));
     const custom = (data.bestiary || []).filter(x => [x.name,x.type].join(' ').toLocaleLowerCase('ru').includes(query));
