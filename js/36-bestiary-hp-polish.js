@@ -109,7 +109,7 @@
     const sameLine = lines[start].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g) || [];
     values.push(...sameLine);
     for (let i=start+1; i<lines.length && values.length<6; i++) {
-      const found = lines[i].match(/\\d{1,2}\\s*\\([+-]\\d{1,2}\\)/g) || [];
+      const found = lines[i].match(/\d{1,2}\s*\([+-]\d{1,2}\)/g) || [];
       if (found.length) { values.push(...found); consumed.add(i); }
       else if (/^(?:ЛОВ|ТЕЛ|ИНТ|МДР|ХАР|DEX|CON|INT|WIS|CHA)$/i.test(lines[i])) consumed.add(i);
       else if (values.length===0 && !/^\d/.test(lines[i])) break;
@@ -166,7 +166,7 @@
     const target = $('bestiaryList');
     if (!target || typeof BUILTIN_BESTIARY === 'undefined' || !Array.isArray(BUILTIN_BESTIARY)) return;
     const query = ($('beastSearch')?.value || '').trim().toLocaleLowerCase('ru');
-    const russianTitle = x => x.nameRu || String(x.raw||'').split(/\\r?\\n/).map(v=>v.trim()).find(Boolean) || x.name || 'Безымянное существо';
+    const russianTitle = x => x.nameRu || String(x.raw||'').split(/\r?\n/).map(v=>v.trim()).find(Boolean) || x.name || 'Безымянное существо';
     const builtin = BUILTIN_BESTIARY.filter(x => [russianTitle(x),x.name,x.kind,x.sizeType].join(' ').toLocaleLowerCase('ru').includes(query));
     const custom = (data.bestiary || []).filter(x => [x.name,x.type].join(' ').toLocaleLowerCase('ru').includes(query));
     const cards = builtin.map(x => {
